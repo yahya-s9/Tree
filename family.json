@@ -53,7 +53,7 @@
   {"id": "a28", "ism": "al-Hasan", "ar": {"ism": "الحسن"}, "sex": "M", "parents": ["a29"]},
   {"id": "a29", "ism": "Mohammed", "laqab": ["Asala"], "ar": {"ism": "محمد", "laqab": ["عسلة"]}, "sex": "M", "parents": ["a30"]},
   {"id": "a30", "ism": "Ali", "laqab": ["al-Hazim"], "ar": {"ism": "علي", "laqab": ["الحازم"]}, "sex": "M", "parents": ["a31"]},
-  {"id": "a31", "ism": "Ahmed", "laqab": ["al-Murtada"], "ar": {"ism": "أحمد", "laqab": ["المرتضى"]}, "sex": "M", "parents": ["a32"]},
+  {"id": "a31", "ism": "Ahmed", "nasabStop": true, "laqab": ["al-Murtada"], "ar": {"ism": "أحمد", "laqab": ["المرتضى"]}, "sex": "M", "parents": ["a32"]},
   {"id": "a32", "ism": "Ali", "laqab": ["Abu al-Fada'il"], "ar": {"ism": "علي", "laqab": ["ابو الفضائل"]}, "sex": "M", "parents": ["a33"]},
   {"id": "a33", "ism": "al-Hasan", "laqab": ["Rifa'a", "al-Makki"], "ar": {"ism": "الحسن", "laqab": ["رفاعة", "المكي"]}, "sex": "M", "parents": ["a34"]},
   {"id": "a34", "ism": "Ali", "laqab": ["al-Mahdi"], "ar": {"ism": "علي", "laqab": ["المهدي"]}, "sex": "M", "parents": ["a35"]},
