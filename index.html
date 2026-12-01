@@ -295,7 +295,9 @@ function fullName(p, ar = false) {
   if (!n) return "";
   // Known by another name (Hashim, whose name was Amr): show both, "Amr (Hashim)". Not when that name is itself
   // a nasab (Ali ibn Abi Talib).
-  if (src.ism && src.shuhra && !/ (ibn|bint|بن|بنت) /.test(src.shuhra)) n = n.replace(src.ism, `${src.ism} (${src.shuhra})`);
+  // A known name that contains the given name (Izz al-Din Ahmad al-Sayyad) simply replaces it.
+  if (src.ism && src.shuhra && !/ (ibn|bint|بن|بنت) /.test(src.shuhra))
+    n = n.replace(src.ism, src.shuhra.includes(src.ism) ? src.shuhra : `${src.ism} (${src.shuhra})`);
   return [src.prefix, list(src.kunya)[0], n, nasab(p, ar), ...list(src.nisba), src.honorific].filter(Boolean).join(" ");
 }
 
