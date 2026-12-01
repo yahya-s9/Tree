@@ -1,3 +1,12 @@
 # Tree
 
-The page at yahya.build/tree. The site (Yahya.Build) includes this repo as a git submodule at `public/tree`, so `index.html` here is served at /tree.
+My family tree, shown at yahya.build/tree. The site (Yahya.Build) includes this repo as a git submodule at `public/tree`.
+
+- `family.json`: the record. One entry per person:
+  `{ "id": "sahar", "name": "Sahar", "sex": "F", "parents": ["salwa", "sahar-father"] }`
+  - `id`: a short unique key, used to refer to the person from other entries.
+  - `parents`: ids of their parents. Children, siblings and couples are worked out from this, so record each link once.
+  - `name`: `null` if not known yet; the card then reads e.g. "Sahar's father".
+  - Optional: `born`, `died` (shown on the card), `spouses` (for a couple with no children recorded).
+  - Half-siblings: give each their own parent pair. Sahar and Suzan share their mother but each has their own father entry.
+- `index.html`: the interactive view, drawn with family-chart (MIT, github.com/donatso/family-chart).

@@ -3,36 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tree · Yahya Builds</title>
+<title>Family Tree · Yahya Builds</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;500&display=swap">
+<!-- family-chart (MIT, github.com/donatso/family-chart) draws the tree; it needs d3. -->
+<link rel="stylesheet" href="https://unpkg.com/family-chart@0.9.0/dist/styles/family-chart.css">
+<script src="https://unpkg.com/d3@7.9.2/dist/d3.min.js"></script>
+<script src="https://unpkg.com/family-chart@0.9.0/dist/family-chart.min.js"></script>
 <style>
   /* Same pixel type and night sky as the rest of yahya.build. */
-  html, body { margin: 0; min-height: 100%; }
+  html, body { margin: 0; height: 100%; }
   body {
-    display: grid; place-items: center; min-height: 100vh;
+    display: flex; flex-direction: column;
     color: #F0F4F8; font-family: "Pixelify Sans", monospace; -webkit-font-smoothing: antialiased;
     background:
       linear-gradient(rgba(11, 13, 24, .55), rgba(11, 13, 24, .82)),
       #0f1420 url(/prayer/isha-sky.jpg) 54% center / cover no-repeat fixed;
   }
-  main { text-align: center; padding: 24px; }
-  h1 { font: 700 28px/1.2 "Silkscreen", monospace; letter-spacing: .12em; margin: 0 0 12px; }
-  p { color: rgba(240, 244, 248, .62); margin: 0 0 28px; }
-  a { font: 700 12px/1 "Silkscreen", monospace; letter-spacing: .2em; text-transform: uppercase;
-      color: rgba(240, 244, 248, .62); text-decoration: none; }
-  a:hover { color: #e2bb77; }
+  header { display: flex; align-items: baseline; gap: 24px; padding: 20px 24px 0; }
+  h1 { font: 700 20px/1.2 "Silkscreen", monospace; letter-spacing: .12em; margin: 0; }
+  header p { margin: 0; color: rgba(240, 244, 248, .62); font-size: 14px; }
+  .home { margin-left: auto; font: 700 12px/1 "Silkscreen", monospace; letter-spacing: .2em; text-transform: uppercase;
+          color: rgba(240, 244, 248, .62); text-decoration: none; }
+  .home:hover { color: #e2bb77; }
+
+  /* The chart: transparent over the sky, cards as the site's arcade tiles. */
+  #tree.f3 {
+    flex: 1; min-height: 0; background: transparent;
+    --background-color: transparent; --text-color: #F0F4F8;
+    --male-color: #1d2a40; --female-color: #34203a; --genderless-color: #2a2a33;
+  }
+  #tree.f3 div.card-inner {
+    font-family: "Pixelify Sans", monospace; border: 2px solid #e8dfce; border-radius: 0;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, .45);
+  }
+  #tree.f3 div.card-main div.card-inner { border-color: #e2bb77; }
+  #tree.f3 div.card-inner .name { font-size: 15px; }
+  #tree.f3 div.card-inner .unknown { color: rgba(240, 244, 248, .5); font-style: italic; }
+  #tree.f3 div.card-inner .dates { font-size: 12px; color: rgba(240, 244, 248, .62); }
+  #tree.f3 .link { stroke: rgba(232, 223, 206, .55); }
 </style>
 </head>
 <body>
-<main>
-  <h1>Tree</h1>
-  <p>Coming soon.</p>
-  <a href="/">← Home</a>
-</main>
+<header>
+  <h1>Family Tree</h1>
+  <p>Click a person to centre the tree on them. Drag to pan, scroll to zoom.</p>
+  <a class="home" href="/">← Home</a>
+</header>
+<div id="tree" class="f3"></div>
+<script>
+// family.json is the record: one entry per person, listing only their parents (and, optionally, spouses).
+// Children, siblings and couples are worked out here, so each relationship is written down once.
+const BASE = location.pathname.replace(/\/(index\.html)?$/, "") + "/";
+
+function toChartData(people) {
+  const byId = Object.fromEntries(people.map(p => [p.id, {
+    id: p.id,
+    data: { gender: p.sex === "F" ? "F" : "M", ...p },
+    rels: { parents: [...(p.parents || [])], spouses: [...(p.spouses || [])], children: [] },
+  }]));
+  const link = (list, id) => { if (!list.includes(id)) list.push(id); };
+  for (const d of Object.values(byId)) {
+    for (const pid of d.rels.parents) {
+      if (!byId[pid]) throw new Error(`${d.id}: unknown parent "${pid}"`);
+      link(byId[pid].rels.children, d.id);
+    }
+    for (const sid of d.rels.spouses) link(byId[sid].rels.spouses, d.id);
+    // Two parents of the same child are drawn as a couple.
+    const [a, b] = d.rels.parents;
+    if (a && b) { link(byId[a].rels.spouses, b); link(byId[b].rels.spouses, a); }
+  }
+  return Object.values(byId);
+}
+
+let PEOPLE = {};
+// A person whose name isn't recorded yet is shown by their place in the family, e.g. "Sahar's father".
+function label(p) {
+  if (p.name) return `<div class="name">${p.name}</div>`;
+  const child = Object.values(PEOPLE).find(c => (c.parents || []).includes(p.id) && c.name);
+  const role = p.sex === "F" ? "mother" : "father";
+  return `<div class="name unknown">${child ? `${child.name}'s ${role}` : "Unknown"}</div>`;
+}
+
+function cardHtml(d) {
+  const p = d.data.data;
+  const name = label(p);
+  const dates = p.born || p.died ? `<div class="dates">${p.born || "?"}${p.died ? " – " + p.died : ""}</div>` : "";
+  return `<div class="card-inner card-image-rect" style="padding:10px 14px;width:150px;min-height:44px">${name}${dates}</div>`;
+}
+
+fetch(BASE + "family.json").then(r => r.json()).then(people => {
+  PEOPLE = Object.fromEntries(people.map(p => [p.id, p]));
+  const chart = f3.createChart("#tree", toChartData(people))
+    .setTransitionTime(700)
+    .setCardXSpacing(220)
+    .setCardYSpacing(130)
+    .setShowSiblingsOfMain(true);
+  chart.setCardHtml()
+    .setCardInnerHtmlCreator(cardHtml)
+    .setMiniTree(true)
+    .setOnHoverPathToMain();
+  chart.updateMainId("yahya");
+  chart.updateTree({ initial: true });
+});
+</script>
 </body>
 </html>

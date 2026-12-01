@@ -1,0 +1,13 @@
+[
+  { "id": "yahya",   "name": "Yahya",   "sex": "M", "parents": ["sufyan", "sahar"] },
+  { "id": "youssef", "name": "Youssef", "sex": "M", "parents": ["sufyan", "sahar"] },
+  { "id": "salma",   "name": "Salma",   "sex": "F", "parents": ["sufyan", "sahar"] },
+
+  { "id": "sufyan",  "name": "Sufyan",  "sex": "M", "parents": [] },
+  { "id": "sahar",   "name": "Sahar",   "sex": "F", "parents": ["salwa", "sahar-father"] },
+  { "id": "suzan",   "name": "Suzan",   "sex": "F", "parents": ["salwa", "suzan-father"] },
+
+  { "id": "salwa",        "name": "Salwa", "sex": "F", "parents": [] },
+  { "id": "sahar-father", "name": null,    "sex": "M", "parents": [] },
+  { "id": "suzan-father", "name": null,    "sex": "M", "parents": [] }
+]
