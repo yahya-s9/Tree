@@ -92,6 +92,10 @@
   }
   nav button:hover { border-color: #e2bb77; color: #f6e2b5; }
   nav button.gold { border-color: #e2bb77; }
+  /* The selected person's full name. */
+  #fullname { padding: 12px 24px 0; min-height: 22px; max-width: 1100px; }
+  #fullname .en { font-size: 15px; color: #f6e2b5; }
+  #fullname .ar { font: 400 19px/1.6 "Amiri", serif; direction: rtl; text-align: left; unicode-bidi: plaintext; color: #ecd6a4; }
 </style>
 </head>
 <body>
@@ -101,6 +105,7 @@
   <a class="home" href="/">← Home</a>
 </header>
 <nav id="jumps"></nav>
+<div id="fullname"></div>
 <div id="tree" class="f3"></div>
 <script>
 // family.json is the record: one entry per person, listing only their parents (and, optionally, spouses).
@@ -128,25 +133,92 @@ function toChartData(people) {
 }
 
 let PEOPLE = {};
-// A person whose name isn't recorded yet is shown by their place in the family, e.g. "Sahar's father".
-function label(p) {
-  if (p.name) return `<div class="name${p.placeholder ? " unknown" : ""}">${p.name}${p.honorific ? " " + p.honorific : ""}` +
-    `${p.laqab ? ` <span class="laqab">“${p.laqab}”</span>` : ""}</div>`;
-  const child = Object.values(PEOPLE).find(c => (c.parents || []).includes(p.id) && c.name);
-  const role = p.sex === "F" ? "mother" : "father";
-  return `<div class="name unknown">${child ? `${child.name}'s ${role}` : "Unknown"}</div>`;
+
+// ---- Names. Each person may have the parts of a classical Arabic name (see README):
+// ism, kunya [], laqab [], nisba [], shuhra (the name they're known by), honorific, title, and the same in "ar".
+// The nasab (ibn/bint chain) is not stored: it is built from each person's father in family.json, and continues
+// with a stored "nasab" string where the line in the file ends (e.g. Ali: "ibn Abi Talib").
+const list = v => v == null ? [] : Array.isArray(v) ? v : [v];
+const nameOf = p => p.ism ?? p.name ?? null;                  // "name" is the older field; still read
+const known = p => p && nameOf(p) && !p.placeholder;
+const fatherOf = p => (p.parents || []).map(id => PEOPLE[id]).find(q => q && q.sex !== "F");
+
+// After ibn/bint, Abu becomes Abi (genitive): Ali ibn Abi Talib, علي بن أبي طالب.
+// A nickname-style laqab is quoted ("Fadl Allah"); an epithet with the article (al-Zahra, الزهراء) is not.
+const quoteLaqab = (x, ar) => /^(al-|ال)/.test(x) ? x : ar ? `«${x}»` : `"${x}"`;
+const genitive = (n, ar) => ar ? n.replace(/^أبو /, "أبي ") : n.replace(/^Abu\b/, "Abi");
+
+// One link of a chain: a forefather's name as it appears in someone's nasab, with his first laqab.
+function linkName(q, ar) {
+  const src = ar ? (q.ar || {}) : q;
+  const n = src.ism ?? (ar ? null : q.name) ?? src.shuhra;
+  if (!n) return null;
+  const lq = list(src.laqab)[0];
+  return genitive(n, ar) + (lq ? " " + quoteLaqab(lq, ar) : "");
 }
+
+// The nasab of p: "bint Sharaf ibn Mohammed "Fadl Allah" ibn Ahmed ..." (English) or "بنت ... بن ..." (Arabic).
+function nasab(p, ar = false) {
+  const parts = []; let cur = p, word = p.sex === "F" ? (ar ? "بنت" : "bint") : (ar ? "بن" : "ibn");
+  for (let f = fatherOf(cur); known(f); f = fatherOf(f)) {
+    const n = linkName(f, ar);
+    if (!n) return parts.join(" ");                               // stop where the Arabic isn't recorded yet
+    parts.push(`${word} ${n}`); word = ar ? "بن" : "ibn"; cur = f;
+  }
+  if (!known(fatherOf(cur))) {                                    // the line in the file ends: use the stored rest
+    const rest = ar ? (cur.ar || {}).nasab : cur.nasab;
+    if (rest) parts.push(rest);
+  }
+  return parts.join(" ");
+}
+
+// Full name in the classical order: kunya, ism "laqab", nasab, nisba, honorific.
+function fullName(p, ar = false) {
+  const src = ar ? (p.ar || {}) : p;
+  const n = src.ism ?? (ar ? null : p.name);
+  if (!n) return "";
+  const lq = list(src.laqab);
+  return [list(src.kunya)[0], n + (lq.length ? " " + lq.map(x => quoteLaqab(x, ar)).join(" ") : ""),
+          nasab(p, ar), ...list(src.nisba), src.honorific].filter(Boolean).join(" ");
+}
+
+// The card: the name they're known by, first laqab in gold, honorific. A person whose name isn't recorded
+// yet is shown by their place in the family, e.g. "Sahar's father".
+function label(p) {
+  const n = p.shuhra ?? nameOf(p);
+  if (n) {
+    const lq = list(p.laqab)[0];
+    const lqHtml = lq ? ` <span class="laqab">${/^al-/.test(lq) ? lq : `“${lq}”`}</span>` : "";
+    return `<div class="name${p.placeholder ? " unknown" : ""}">${n}${lqHtml}${p.honorific ? " " + p.honorific : ""}</div>`;
+  }
+  const child = Object.values(PEOPLE).find(c => (c.parents || []).includes(p.id) && nameOf(c));
+  const role = p.sex === "F" ? "mother" : "father";
+  return `<div class="name unknown">${child ? `${nameOf(child)}'s ${role}` : "Unknown"}</div>`;
+}
+
+const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 function cardHtml(d) {
   const p = d.data.data;
   const name = label(p);
   const dates = p.born || p.died ? `<div class="dates">${p.born || "?"}${p.died ? " – " + p.died : ""}</div>` : "";
   const title = p.title ? `<div class="title">${p.title}</div>` : "";
-  const arabic = p.arabic ? `<div class="arabic">${p.arabic}</div>` : "";
+  const a = p.ar || {};
+  const arLq = list(a.laqab)[0];
+  const arName = [a.shuhra ?? a.ism, !a.shuhra && arLq ? quoteLaqab(arLq, true) : null, a.title].filter(Boolean).join(" ");
+  const arabic = arName ? `<div class="arabic">${arName}</div>` : "";
   const frame = p.frame ? ` frame-${p.frame}` : "";
   // The Prophet's ﷺ card leads with the Arabic; the others put it under the English name.
   const body = p.frame === "prophet" ? arabic + name + title : name + title + arabic;
-  return `<div class="card-inner card-image-rect${frame}" style="display:block;padding:10px 14px;width:150px;min-height:44px">${body}${dates}</div>`;
+  const tip = [fullName(p), fullName(p, true)].filter(Boolean).join("\n");
+  return `<div class="card-inner card-image-rect${frame}" title="${esc(tip)}" style="display:block;padding:10px 14px;width:150px;min-height:44px">${body}${dates}</div>`;
+}
+
+// The panel under the buttons: the selected person's full name, in English and Arabic.
+function showFullName(p) {
+  const en = fullName(p), ar = fullName(p, true);
+  document.getElementById("fullname").innerHTML =
+    (en ? `<div class="en">${esc(en)}</div>` : "") + (ar ? `<div class="ar">${esc(ar)}</div>` : "");
 }
 
 fetch(BASE + "family.json").then(r => r.json()).then(people => {
@@ -163,6 +235,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     .setCardInnerHtmlCreator(cardHtml)
     .setMiniTree(true)
     .setOnHoverPathToMain();
+  chart.setAfterUpdate(() => showFullName(PEOPLE[chart.getMainDatum().id]));
   chart.updateMainId("yahya");
   chart.updateTree({ initial: true, tree_position: "main_to_middle" });
 
@@ -175,7 +248,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   for (const p of [PEOPLE.yahya, ...people.filter(p => p.jump)]) {
     const b = document.createElement("button");
     b.dataset.id = p.id;
-    b.textContent = p.id === "yahya" ? "↓ Me" : `↑ ${p.name}${p.honorific ? " " + p.honorific : ""}`;
+    b.textContent = p.id === "yahya" ? "↓ Me" : `↑ ${p.shuhra ?? nameOf(p)}${p.honorific ? " " + p.honorific : ""}`;
     if (p.frame) b.className = "gold";
     b.onclick = () => jumpTo(p.id);
     nav.append(b);

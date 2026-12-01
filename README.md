@@ -2,15 +2,49 @@
 
 My family tree, shown at yahya.build/tree. The site (Yahya.Build) includes this repo as a git submodule at `public/tree`.
 
-- `family.json`: the record. One entry per person:
-  `{ "id": "sahar", "name": "Sahar", "sex": "F", "parents": ["salwa", "sahar-father"] }`
-  - `id`: a short unique key, used to refer to the person from other entries.
-  - `parents`: ids of their parents. Children, siblings and couples are worked out from this, so record each link once.
-  - `name`: `null` if not known yet; the card then reads e.g. "Sahar's father".
-  - `placeholder: true`: a stand-in name (e.g. "Ancestor 12"), shown greyed out; replace the name and drop the flag once known.
-  - `frame`: `"gold"` for a gold-bordered card, `"prophet"` for the Prophet's ﷺ card.
-  - `jump: true`: adds a button above the tree that jumps to this person (it selects their child in the line, so the view shows them with their spouse and both sets of parents).
-  - `honorific` (e.g. "(RA)", "ﷺ", shown after the name), `arabic` (name in Arabic script), `title` (a line under the name).
-  - Optional: `laqab` (shown in quotes after the name), `born`, `died`, `spouses` (for a couple with no children recorded).
-  - Half-siblings: give each their own parent pair. Sahar and Suzan share their mother but each has their own father entry.
-- `index.html`: the interactive view, drawn with family-chart (MIT, github.com/donatso/family-chart).
+## family.json
+
+One entry per person. Only `id`, `sex` and `parents` are required.
+
+```json
+{ "id": "ali", "ism": "Ali", "shuhra": "Ali ibn Abi Talib", "nasab": "ibn Abi Talib",
+  "kunya": ["Abu al-Hasan", "Abu Turab"], "nisba": ["al-Hashimi", "al-Qurashi"], "honorific": "(RA)",
+  "ar": { "ism": "علي", "shuhra": "علي بن أبي طالب", "nasab": "بن أبي طالب", "kunya": ["أبو الحسن", "أبو تراب"],
+          "nisba": ["الهاشمي", "القرشي"], "honorific": "رضي الله عنه" },
+  "frame": "gold", "jump": true, "sex": "M", "parents": [] }
+```
+
+Relations
+- `id`: a short unique key, used to refer to the person from other entries.
+- `parents`: ids of their parents. Children, siblings and couples are worked out from this, so record each link once.
+  Half-siblings: give each their own parent pair (Sahar and Suzan share Salwa but each has her own father entry).
+- `spouses`: only for a couple with no children recorded.
+
+Name (the parts of a classical Arabic name)
+- `ism`: the given name. `null` if not known yet; the card then reads e.g. "Sahar's father".
+- `kunya`: list, e.g. `["Abu al-Hasan"]`. The first is used in the full name.
+- `laqab`: list of epithets or nicknames. Nicknames are shown in quotes ("Fadl Allah"); epithets with the article
+  (al-Zahra) are not. The first is shown on the card and in the nasab of descendants.
+- `nisba`: list of attributions to a tribe, place or school, e.g. `["al-Hashimi", "al-Qurashi"]`.
+- `shuhra`: the name they're best known by, if not the ism. Shown on the card instead of the ism.
+- nasab: **not stored**; built from each person's father: "Salwa bint Sharaf ibn Mohammed "Fadl Allah" ibn ...".
+  Where the line in the file ends, a stored `nasab` string continues it (Ali: "ibn Abi Talib"). "Abu" becomes
+  "Abi" after ibn/bint (أبو → أبي). The chain stops at a placeholder or an unknown name.
+- `honorific`: after the name, e.g. "(RA)", "ﷺ". `title`: a line under the name, e.g. "Rasul Allah".
+- `ar`: the same fields in Arabic script. The Arabic nasab uses بن / بنت and stops at the first forefather
+  without an Arabic `ism`.
+- The older `name` field is still read, as the ism.
+
+Display
+- The panel under the buttons shows the selected person's full name, in the order kunya, ism, laqab, nasab, nisba,
+  honorific, in English and Arabic. Hovering a card shows the same.
+- `placeholder: true`: a stand-in name (e.g. "Ancestor 12"), greyed out and left out of nasabs; replace it and
+  drop the flag once known.
+- `frame`: `"gold"` for a gold-bordered card, `"prophet"` for the Prophet's ﷺ card.
+- `jump: true`: a button above the tree that jumps to this person (it selects their child in the line, so the view
+  shows them with their spouse and both sets of parents).
+- `born`, `died`: shown on the card.
+
+## index.html
+
+The interactive view, drawn with family-chart (MIT, github.com/donatso/family-chart).
