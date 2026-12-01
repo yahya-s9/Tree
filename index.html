@@ -119,17 +119,57 @@
   #fullname.long .more { display: inline-block; }
   #fullname .en { font-size: 15px; color: #f6e2b5; }
   #fullname .ar { font: 400 19px/1.6 "Amiri", serif; direction: rtl; text-align: left; unicode-bidi: plaintext; color: #ecd6a4; }
+
+  /* The person panel: opens on the right when a card is clicked (a sheet from the bottom on phones). */
+  #panel {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); z-index: 20; overflow-y: auto;
+    background: rgba(14, 18, 30, .97); border-left: 3px solid #e8dfce; box-shadow: -8px 0 0 rgba(0, 0, 0, .35);
+    transform: translateX(105%); transition: transform .25s ease-out; padding: 20px 22px 32px;
+  }
+  #panel.open { transform: none; }
+  @media (max-width: 640px) {
+    #panel { top: auto; left: 0; width: auto; height: 72vh; border-left: 0; border-top: 3px solid #e8dfce;
+             box-shadow: 0 -8px 0 rgba(0, 0, 0, .35); transform: translateY(105%); padding: 16px 16px 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #panel { transition: none; } }
+  #panel .close { position: absolute; top: 12px; right: 14px; background: none; border: 0; cursor: pointer;
+    color: rgba(240, 244, 248, .62); font: 700 18px/1 "Silkscreen", monospace; padding: 6px; }
+  #panel .close:hover { color: #e2bb77; }
+  #panel h2 { font: 700 17px/1.35 "Pixelify Sans", monospace; margin: 0 34px 2px 0; color: #f6e2b5; }
+  #panel .h2ar { font: 700 22px/1.5 "Amiri", serif; direction: rtl; text-align: left; unicode-bidi: plaintext; color: #ecd6a4; }
+  #panel .dates { color: rgba(240, 244, 248, .62); font-size: 14px; margin-top: 4px; }
+  #panel h3 { font: 700 11px/1 "Silkscreen", monospace; letter-spacing: .18em; text-transform: uppercase;
+    color: rgba(240, 244, 248, .55); margin: 24px 0 10px; padding-bottom: 6px; border-bottom: 2px solid rgba(232, 223, 206, .2); }
+  #panel dl { margin: 0; display: grid; grid-template-columns: 92px 1fr; gap: 10px 12px; }
+  #panel dt { font-size: 14px; color: #e2bb77; }
+  #panel dt small { display: block; font-size: 11px; color: rgba(240, 244, 248, .45); }
+  #panel dd { margin: 0; font-size: 14px; line-height: 1.4; }
+  #panel dd .ar { font: 400 18px/1.5 "Amiri", serif; direction: rtl; text-align: left; unicode-bidi: plaintext; color: #ecd6a4; }
+  #panel dd.none, #panel .none { color: rgba(240, 244, 248, .42); font-style: italic; }
+  #panel .nasab.long { max-height: 12em; overflow-y: auto; }   /* a 47-generation nasab scrolls in its box */
+  #panel .bio p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; }
+  #panel .bio .ar { font: 400 18px/1.7 "Amiri", serif; direction: rtl; text-align: right; color: #ecd6a4; }
+  #panel .map { height: 240px; border: 2px solid rgba(232, 223, 206, .5); background: #141a29; position: relative; }
+  #panel .map .empty { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none;
+    color: rgba(240, 244, 248, .7); font-size: 14px; text-shadow: 0 1px 3px #000; }
+  #panel ol.places { margin: 10px 0 0; padding-left: 22px; font-size: 14px; line-height: 1.45; }
+  #panel ol.places li { margin-bottom: 6px; }
+  #panel ol.places .when { color: #e2bb77; }
+  #panel ol.places .note { color: rgba(240, 244, 248, .62); }
+  .pin { width: 22px; height: 22px; border-radius: 50%; background: #e2bb77; color: #141a29; border: 2px solid #141a29;
+    display: grid; place-items: center; font: 700 11px/1 "Pixelify Sans", monospace; box-shadow: 0 0 0 2px rgba(226, 187, 119, .5); }
 </style>
 </head>
 <body>
 <header>
   <h1>Family Tree</h1>
-  <p>Click a person to centre the tree on them; click the top of a line to climb further. Drag to pan, scroll to zoom.</p>
+  <p>Click a person to centre the tree on them and open their details; click the top of a line to climb further. Drag to pan, scroll to zoom.</p>
   <a class="home" href="/">← Home</a>
 </header>
 <nav id="jumps"></nav>
 <div id="fullname"></div>
 <div id="tree" class="f3"></div>
+<aside id="panel" aria-label="Person details"></aside>
 <script>
 // family.json is the record: one entry per person, listing only their parents (and, optionally, spouses).
 // Children, siblings and couples are worked out here, so each relationship is written down once.
@@ -244,6 +284,107 @@ function cardHtml(d) {
   return `<div class="card-inner card-image-rect${frame}" title="${esc(tip)}" style="display:block;padding:10px 14px;width:150px;min-height:44px">${body}${dates}</div>`;
 }
 
+// ---- The person panel: the name taken apart, a biography, and a map of where and when they lived.
+// family.json fields it reads (all optional): bio (text; blank lines between paragraphs), ar.bio,
+// born, died, places: [{ "place": "Hebron", "lat": 31.52, "lon": 35.10, "from": "1300", "to": "1340", "note": "" }].
+const PARTS = [   // [field, label, gloss]
+  ["prefix", "Title", ""], ["kunya", "Kunya", "Abu / Umm …"], ["ism", "Ism", "given name"],
+  ["laqab", "Laqab", "epithet"], ["nasab", "Nasab", "lineage"], ["nisba", "Nisba", "tribe, place, school"],
+  ["shuhra", "Shuhra", "known as"], ["honorific", "Honorific", ""],
+];
+function partValue(p, field, ar) {
+  if (field === "nasab") return nasab(p, ar);
+  const src = ar ? (p.ar || {}) : p;
+  if (field === "ism") return src.ism ?? (ar ? null : (p.placeholder ? null : p.name));
+  return list(src[field]).join(ar ? "، " : ", ");
+}
+const paras = t => String(t).split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+
+let MAP = null, MAP_LOADING = null, MARKERS = [];
+function loadMapLibre() {   // only fetched the first time a panel opens
+  if (MAP_LOADING) return MAP_LOADING;
+  const css = document.createElement("link");
+  css.rel = "stylesheet"; css.href = "https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css";
+  document.head.append(css);
+  return MAP_LOADING = new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = "https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"; s.onload = ok; s.onerror = fail;
+    document.head.append(s);
+  });
+}
+async function drawMap(el, places) {
+  await loadMapLibre();
+  if (!MAP || MAP.getContainer() !== el) {
+    if (MAP) MAP.remove();
+    MAP = new maplibregl.Map({ container: el, style: "https://tiles.openfreemap.org/styles/dark",
+      center: [39, 27], zoom: 2.2, attributionControl: { compact: true } });
+    MAP.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  }
+  MARKERS.forEach(m => m.remove()); MARKERS = [];
+  const pts = places.filter(q => typeof q.lat === "number" && typeof q.lon === "number");
+  const route = { type: "Feature", geometry: { type: "LineString", coordinates: pts.map(q => [q.lon, q.lat]) } };
+  const addRoute = () => {
+    if (MAP.getSource("route")) MAP.getSource("route").setData(route);
+    else {
+      MAP.addSource("route", { type: "geojson", data: route });
+      MAP.addLayer({ id: "route", type: "line", source: "route",
+        paint: { "line-color": "#e2bb77", "line-width": 2, "line-dasharray": [2, 2], "line-opacity": .8 } });
+    }
+  };
+  MAP.isStyleLoaded() ? addRoute() : MAP.once("load", addRoute);
+  pts.forEach((q, i) => {
+    const dot = document.createElement("div"); dot.className = "pin"; dot.textContent = i + 1;
+    const when = [q.from, q.to].filter(Boolean).join("–");
+    MARKERS.push(new maplibregl.Marker({ element: dot }).setLngLat([q.lon, q.lat])
+      .setPopup(new maplibregl.Popup({ offset: 14 }).setText(`${q.place}${when ? ", " + when : ""}`)).addTo(MAP));
+  });
+  MAP.resize();
+  if (pts.length === 1) MAP.jumpTo({ center: [pts[0].lon, pts[0].lat], zoom: 6 });
+  else if (pts.length > 1) {
+    const b = new maplibregl.LngLatBounds(); pts.forEach(q => b.extend([q.lon, q.lat]));
+    MAP.fitBounds(b, { padding: { top: 36, bottom: 48, left: 36, right: 56 }, maxZoom: 7, duration: 0 });   // clear of the zoom buttons and credits
+  } else MAP.jumpTo({ center: [39, 27], zoom: 2.2 });
+}
+
+function openPanel(id) {
+  const p = PEOPLE[id], a = p.ar || {}, panel = document.getElementById("panel");
+  const head = p.shuhra ?? nameOf(p) ?? "Unknown";
+  const arHead = a.shuhra ?? named(p, true, { all: false }) ?? "";
+  const life = p.born || p.died ? `${p.born || "?"} – ${p.died || "?"}` : "";
+  const rows = PARTS.map(([f, label, gloss]) => {
+    const en = partValue(p, f, false), ar = partValue(p, f, true);
+    if (!en && !ar && f !== "nasab") return "";
+    const body = en || ar ? `${en ? `<div>${esc(en)}</div>` : ""}${ar ? `<div class="ar">${esc(ar)}</div>` : ""}`
+                          : "not recorded";
+    return `<dt>${label}${gloss ? `<small>${gloss}</small>` : ""}</dt>` +
+           `<dd class="${en || ar ? "" : "none"} ${f === "nasab" ? "nasab" + ((en + ar).length > 300 ? " long" : "") : ""}">${body}</dd>`;
+  }).join("");
+  const bio = [...paras(p.bio || "").map(t => `<p>${esc(t)}</p>`), ...paras(a.bio || "").map(t => `<p class="ar">${esc(t)}</p>`)].join("");
+  const places = p.places || [];
+  const list_ = places.map(q => {
+    const when = [q.from, q.to].filter(Boolean).join("–");
+    return `<li>${esc(q.place || "")}${when ? ` <span class="when">${esc(when)}</span>` : ""}${q.note ? ` <span class="note">· ${esc(q.note)}</span>` : ""}</li>`;
+  }).join("");
+  panel.innerHTML = `<button class="close" type="button" aria-label="Close">✕</button>
+    <h2>${esc(`${p.prefix ? p.prefix + " " : ""}${head}${p.honorific ? " " + p.honorific : ""}`)}</h2>
+    ${arHead ? `<div class="h2ar">${esc(arHead)}</div>` : ""}
+    ${life ? `<div class="dates">${esc(life)}</div>` : ""}
+    <h3>Name</h3><dl>${rows}</dl>
+    <h3>Biography</h3><div class="bio">${bio || `<p class="none">No biography yet.</p>`}</div>
+    <h3>Where and when</h3>
+    <div class="map">${places.length ? "" : `<div class="empty">No places recorded yet.</div>`}</div>
+    ${list_ ? `<ol class="places">${list_}</ol>` : ""}`;
+  panel.querySelector(".close").onclick = closePanel;
+  panel.classList.add("open");
+  panel.scrollTop = 0;
+  const mapEl = panel.querySelector(".map");
+  const host = document.createElement("div"); host.style.cssText = "position:absolute;inset:0"; mapEl.append(host);
+  if (MAP) { MAP.remove(); MAP = null; }
+  drawMap(host, places).catch(() => { mapEl.innerHTML = `<div class="empty">The map couldn't load.</div>`; });
+}
+function closePanel() { document.getElementById("panel").classList.remove("open"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePanel(); });
+
 // The panel under the buttons: the selected person's full name, in English and Arabic.
 function showFullName(p) {
   const en = fullName(p), ar = fullName(p, true);
@@ -269,7 +410,10 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     .setSingleParentEmptyCard(false)    // no blank card for a parent not in family.json
     .setAncestryDepth(5)                // the paternal line runs 40 generations: show 5 at a time,
     .setProgenyDepth(3);                // click the top card to climb further
-  chart.setCardHtml()
+  const card = chart.setCardHtml();
+  // Clicking a card still centres the tree on that person (the library's default), and opens their panel.
+  card.setOnCardClick((e, d) => { card.onCardClickDefault(e, d); openPanel(d.data.id); });
+  card
     .setCardInnerHtmlCreator(cardHtml)
     .setMiniTree(true)
     .setOnHoverPathToMain();

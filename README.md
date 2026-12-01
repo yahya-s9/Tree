@@ -48,7 +48,14 @@ Display
 - `frame`: `"gold"` for a gold-bordered card, `"prophet"` for the Prophet's ﷺ card.
 - `jump: true`: a button above the tree that jumps to this person (it selects their child in the line, so the view
   shows them with their spouse and both sets of parents).
-- `born`, `died`: shown on the card.
+- `born`, `died`: shown on the card and in the panel.
+- `bio`: a biography, shown in the panel when the card is clicked; leave a blank line between paragraphs.
+  `ar.bio` for one in Arabic.
+- `places`: where and when they lived, in order, drawn on the panel's map as numbered pins joined by a line:
+  `[{ "place": "Hebron", "lat": 31.524, "lon": 35.111, "from": "1300", "to": "1340", "note": "taught here" }]`.
+
+Clicking a card opens a panel with the name taken apart (title, kunya, ism, laqab, nasab, nisba, shuhra,
+honorific, in English and Arabic), the biography and the map.
 
 ## index.html
 
