@@ -37,8 +37,9 @@
   }
 
   /* The chart: transparent over the sky, cards as the site's arcade tiles. */
+  #stage { flex: 1; min-height: 0; display: flex; position: relative; }
   #tree.f3 {
-    flex: 1; min-height: 0; background: transparent;
+    flex: 1; min-width: 0; min-height: 0; background: transparent;
     --background-color: transparent; --text-color: #F0F4F8;
     --male-color: #1d2a40; --female-color: #34203a; --genderless-color: #2a2a33;
   }
@@ -161,17 +162,44 @@
   #panel ol.places .note { color: rgba(240, 244, 248, .62); }
   .pin { width: 22px; height: 22px; border-radius: 50%; background: #e2bb77; color: #141a29; border: 2px solid #141a29;
     display: grid; place-items: center; font: 700 11px/1 "Pixelify Sans", monospace; box-shadow: 0 0 0 2px rgba(226, 187, 119, .5); }
+
+  /* The generation rail: the paternal line from you (bottom) to its oldest forefather (top). */
+  #rail { position: relative; width: 44px; flex: none; margin: 14px 0 18px 14px; }
+  #gen { position: absolute; left: 12px; top: 0; height: 100%; width: 20px; margin: 0;
+    writing-mode: vertical-lr; direction: rtl; appearance: none; -webkit-appearance: none; background: none; cursor: pointer; }
+  #gen::-webkit-slider-runnable-track { width: 4px; background: rgba(232, 223, 206, .35); border-radius: 0; }
+  #gen::-moz-range-track { width: 4px; background: rgba(232, 223, 206, .35); }
+  #gen::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-left: -7px; background: #e2bb77;
+    border: 2px solid #141a29; box-shadow: 0 0 0 2px #e2bb77; }
+  #gen::-moz-range-thumb { width: 14px; height: 14px; background: #e2bb77; border: 2px solid #141a29; border-radius: 0; }
+  #gen:focus-visible { outline: 2px solid #e2bb77; outline-offset: 4px; }
+  #marks button { position: absolute; left: 30px; transform: translateY(50%); white-space: nowrap; z-index: 3;
+    padding: 1px 5px; border: 0; background: rgba(14, 18, 30, .8); cursor: pointer;
+    font: 400 12px/1.3 "Pixelify Sans", monospace; color: rgba(240, 244, 248, .7); }
+  #marks button::before { content: ""; position: absolute; left: -12px; top: 50%; width: 8px; height: 2px; background: rgba(232, 223, 206, .6); }
+  #marks button:hover, #marks button.gold { color: #f6e2b5; }
+  #genlabel { position: absolute; left: 30px; transform: translateY(50%); z-index: 4; pointer-events: none; white-space: nowrap;
+    padding: 3px 7px; background: #e2bb77; color: #141a29; font: 500 13px/1.2 "Pixelify Sans", monospace; display: none; }
+  #rail.dragging #genlabel { display: block; }
+  @media (max-width: 640px) { #rail { width: 30px; margin-left: 6px; } #marks button { display: none; } }
 </style>
 </head>
 <body>
 <header>
   <h1>Family Tree</h1>
-  <p>Click a person to centre the tree on them and open their details; click the top of a line to climb further. Drag to pan, scroll to zoom.</p>
+  <p>Click a person to centre on them and open their details. Drag the rail on the left to move through the generations. Drag to pan, scroll to zoom.</p>
   <a class="home" href="/">← Home</a>
 </header>
 <nav id="jumps"></nav>
 <div id="fullname"></div>
-<div id="tree" class="f3"></div>
+<div id="stage">
+  <div id="rail" aria-label="Generations of the paternal line">
+    <input type="range" id="gen" min="0" max="0" step="1" aria-label="Generation">
+    <div id="marks"></div>
+    <div id="genlabel" aria-live="polite"></div>
+  </div>
+  <div id="tree" class="f3"></div>
+</div>
 <aside id="panel" aria-label="Person details"></aside>
 <script>
 // family.json is the record: one entry per person, listing only their parents (and, optionally, spouses).
@@ -463,14 +491,58 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     .setProgenyDepth(3);                // click the top card to climb further
   const card = chart.setCardHtml();
   // Clicking a card still centres the tree on that person (the library's default), and opens their panel.
-  card.setOnCardClick((e, d) => { card.onCardClickDefault(e, d); openPanel(d.data.id); });
+  card.setOnCardClick((e, d) => { goTo(d.data.id); openPanel(d.data.id); });
   card
     .setCardInnerHtmlCreator(cardHtml)
     .setMiniTree(true)
     .setOnHoverPathToMain();
-  chart.setAfterUpdate(() => showFullName(PEOPLE[chart.getMainDatum().id]));
   chart.updateMainId("yahya");
-  chart.updateTree({ initial: true, tree_position: "main_to_middle" });
+  chart.updateTree({ initial: true });
+  // Centre on a person at full size (the library's default zooms out to fit the whole view, which gets unreadable).
+  const scaleFor = () => window.innerWidth < 640 ? .8 : 1;
+  function goTo(id, transition_time = 700) {
+    chart.updateMainId(id);
+    chart.updateTree({ tree_position: "main_to_middle", scale: scaleFor(), transition_time });
+  }
+
+  // ---- The generation rail: your father's line, you at the bottom, its oldest forefather at the top.
+  const LINE = [];
+  for (let p = PEOPLE.yahya; p; p = fatherOf(p)) LINE.push(p);
+  const gen = document.getElementById("gen"), rail = document.getElementById("rail"), glabel = document.getElementById("genlabel");
+  gen.max = LINE.length - 1; gen.value = 0;
+  const short = p => p.shuhra ? `${p.prefix ? p.prefix + " " : ""}${p.shuhra}` : named(p, false, { all: false }) ?? "?";
+  // Where along the rail generation i sits, as a CSS bottom offset (the thumb is 18px tall).
+  const at = i => `calc(9px + (100% - 18px) * ${i / (LINE.length - 1)})`;
+  const marks = document.getElementById("marks");
+  LINE.forEach((p, i) => {   // label the landmarks: you, founders, special frames, jump targets, the oldest
+    if (!(i === 0 || i === LINE.length - 1 || p.frame || p.jump || p.nasabStop)) return;
+    const b = document.createElement("button"); b.type = "button";
+    b.textContent = i === 0 ? "Me" : short(p);
+    if (p.frame) b.className = "gold";
+    b.style.bottom = at(i);
+    b.onclick = () => { gen.value = i; goTo(p.id); };
+    marks.append(b);
+  });
+  const showLabel = () => {
+    const i = +gen.value;
+    glabel.textContent = `${i === 0 ? "Me" : i + " up"} · ${short(LINE[i])}`;
+    glabel.style.bottom = at(i);
+  };
+  let t;
+  gen.addEventListener("input", () => {   // move as you drag, settling on each generation
+    rail.classList.add("dragging"); showLabel();
+    clearTimeout(t); t = setTimeout(() => goTo(LINE[+gen.value].id, 300), 120);
+  });
+  const done = () => setTimeout(() => rail.classList.remove("dragging"), 600);
+  gen.addEventListener("change", done); gen.addEventListener("pointerup", done);
+  // Keep the rail in step when the tree is moved some other way (a card click, a button).
+  chart.setAfterUpdate(() => {
+    const id = chart.getMainDatum().id;
+    showFullName(PEOPLE[id]);
+    const i = LINE.findIndex(p => p.id === id);
+    if (i >= 0) gen.value = i;
+  });
+  goTo("yahya", 0);
 
   // Buttons that jump straight to a person: "Me", plus anyone marked "jump": true in family.json.
   // The chart shows the selected person's ancestors, so a jump selects the jump person's child in the line:
@@ -494,7 +566,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   const jumpTo = id => {
     const child = childOf(id);
     chart.updateMainId(child?.id || id);
-    if (!child) { chart.updateTree({ tree_position: "fit" }); return; }   // e.g. "Me": the whole view, as on first load
+    if (!child) { goTo(id); return; }   // e.g. "Me"
     chart.updateTree({ tree_position: "inherit" });
     fitGroup(id);
   };
