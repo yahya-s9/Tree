@@ -223,8 +223,12 @@ function named(p, ar, { all = true, gen = false, prefix = true } = {}) {
   return src.prefix && prefix ? `${src.prefix} ${body}` : body;
 }
 // In a nasab the kunya leads (ibn Abi al-Qasim Mohammed), unless the person is known by a shuhra.
+// A forefather with a shuhra appears by it (ibn Abd al-Muttalib, not ibn Shaybah), unless that shuhra is itself
+// a nasab (Ali ibn Abi Talib): then his ism is used and the chain carries on.
 function linkName(q, ar) {
-  const n = named(q, ar, { gen: true }); if (!n) return null;
+  const sh = (ar ? (q.ar || {}) : q).shuhra;
+  const byShuhra = sh && !/ (ibn|bint|بن|بنت) /.test(sh);
+  const n = byShuhra ? genitive(sh, ar) : named(q, ar, { gen: true }); if (!n) return null;
   const k = q.shuhra ? null : list((ar ? (q.ar || {}) : q).kunya)[0];
   return k ? `${genitive(k, ar)} ${n}` : n;
 }
@@ -429,7 +433,8 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   // the Prophet's ﷺ card isn't left above the top of the screen. Never zooms in past 100%.
   function fitGroup(id) {
     const want = new Set([id, ...(PEOPLE[id].parents || []), ...people.filter(q => (q.parents || []).includes(id))
-      .flatMap(c => [c.id, ...(c.parents || [])])]);
+      .flatMap(c => [c.id, ...(c.parents || [])])
+      .flatMap(x => [x, ...((PEOPLE[x] || {}).parents || [])])]);
     const pts = chart.store.getTree().data.filter(d => want.has(d.data.id));
     if (!pts.length) return;
     const HW = 110, HH = 70;   // half a card plus a margin, in tree units
