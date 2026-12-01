@@ -500,7 +500,10 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   chart.updateTree({ initial: true });
   // Centre on a person at full size (the library's default zooms out to fit the whole view, which gets unreadable).
   const scaleFor = () => window.innerWidth < 640 ? .8 : 1;
+  // Someone marked "jump" (Ali) is shown through his child, so his wife's father (the Prophet ﷺ) is in view too:
+  // the same view as the jump button, whether you get there by a card, the rail or the button.
   function goTo(id, transition_time = 700) {
+    if (PEOPLE[id].jump && childOf(id)) return jumpTo(id);
     chart.updateMainId(id);
     chart.updateTree({ tree_position: "main_to_middle", scale: scaleFor(), transition_time });
   }
@@ -547,7 +550,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   // Buttons that jump straight to a person: "Me", plus anyone marked "jump": true in family.json.
   // The chart shows the selected person's ancestors, so a jump selects the jump person's child in the line:
   // that view shows them with their spouse and both sides' parents (Ali, Fatima, and the Prophet ﷺ above her).
-  const childOf = id => people.find(c => (c.parents || []).includes(id));
+  function childOf(id) { return people.find(c => (c.parents || []).includes(id)); }
   // Then zoom to fit that group (the jump person, their spouse, their parents and the child), so on a phone
   // the Prophet's ﷺ card isn't left above the top of the screen. Never zooms in past 100%.
   function fitGroup(id) {
@@ -563,13 +566,13 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     f3.handlers.treeFit({ svg: chart.svg, svg_dim: chart.svg.getBoundingClientRect(), transition_time: 700,
       tree_dim: { width: maxX - minX, height: maxY - minY, x_off: -minX, y_off: -minY } });
   }
-  const jumpTo = id => {
+  function jumpTo(id) {
     const child = childOf(id);
     chart.updateMainId(child?.id || id);
     if (!child) { goTo(id); return; }   // e.g. "Me"
     chart.updateTree({ tree_position: "inherit" });
     fitGroup(id);
-  };
+  }
   const nav = document.getElementById("jumps");
   for (const p of [PEOPLE.yahya, ...people.filter(p => p.jump)]) {
     const b = document.createElement("button");
