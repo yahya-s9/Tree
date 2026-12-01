@@ -323,7 +323,8 @@ function cardHtml(d) {
   const dates = p.born || p.died ? `<div class="dates">${p.died ? `${p.born ? yr(p.born) : "?"} – ${yr(p.died)}` : `b. ${yr(p.born)}`}</div>` : "";
   const title = p.title ? `<div class="title">${p.title}</div>` : "";
   const a = p.ar || {};
-  const arName = [a.shuhra ?? named(p, true, { all: false }), a.title].filter(Boolean).join(" ");
+  // The Arabic title is shown only on the Prophet's ﷺ card; on others the English title line is enough.
+  const arName = [a.shuhra ?? named(p, true, { all: false }), p.frame === "prophet" ? a.title : null].filter(Boolean).join(" ");
   const arabic = arName ? `<div class="arabic">${arName}</div>` : "";
   const frame = p.frame ? ` frame-${p.frame}` : "";
   // The Prophet's ﷺ card leads with the Arabic; the others put it under the English name.
@@ -557,7 +558,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   const chart = f3.createChart("#tree", toChartData(people))
     .setTransitionTime(700)
     .setCardXSpacing(220)
-    .setCardYSpacing(130)
+    .setCardYSpacing(150)
     .setShowSiblingsOfMain(true)
     .setSingleParentEmptyCard(false)    // no blank card for a parent not in family.json
     .setAncestryDepth(5)                // the paternal line runs 40 generations: show 5 at a time,
