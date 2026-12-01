@@ -323,11 +323,55 @@ function cardHtml(d) {
   return `<div class="card-inner card-image-rect${frame}" title="${esc(tip)}" style="display:block;padding:10px 14px;width:150px;min-height:44px">${body}${dates}</div>`;
 }
 
+// ---- Repeated descendants. Looking down from Abd al-Muttalib, Ali comes in under Abu Talib with a copy of Fatima as
+// his wife, and Fatima under the Prophet ﷺ with a copy of Ali as her husband. Drop the spouse copies, draw the
+// marriage between the two real cards, hang their children under the couple, and draw anyone reached twice once.
+function joinProgeny(tree, S, L) {
+  const prog = tree.filter(d => !d.is_ancestry && d.data);
+  const remove = n => {   // a node, everything hanging under it, and its spouse copies
+    const gone = new Set(), st = [n];
+    while (st.length) {
+      const x = st.pop(); if (gone.has(x)) continue; gone.add(x);
+      st.push(...(x.children || []), ...(x.spouses || []).filter(s => s.added));
+    }
+    for (let i = tree.length; i--;) if (gone.has(tree[i])) tree.splice(i, 1);
+    tree.forEach(x => { if (x.children) x.children = x.children.filter(c => !gone.has(c)); });
+  };
+  const reals = {};
+  prog.filter(d => !d.added).forEach(d => (reals[d.data.id] ||= []).push(d));
+  for (const copies of Object.values(reals)) {   // someone reached by two lines: keep the one under his/her father
+    if (copies.length < 2) continue;
+    const keep = copies.find(d => d.parent && d.parent.data.data.gender === "M") || copies[0];
+    copies.filter(d => d !== keep).forEach(remove);
+  }
+  const realOf = id => tree.find(d => !d.is_ancestry && !d.added && d.data && d.data.id === id);
+  for (const s of prog.filter(d => d.added)) {
+    const r = realOf(s.data.id), p = s.spouse;
+    if (!r || !tree.includes(s) || !tree.includes(p) || r === p) continue;
+    tree.splice(tree.indexOf(s), 1);
+    p.spouses = p.spouses.filter(x => x !== s);
+    if (!p.spouses.includes(r) && !(r.spouses || []).includes(p)) p.spouses.push(r);
+    // Their children drop from the middle of the marriage line, one row below the lower of the two.
+    const mid = (p.x + r.x) / 2, low = Math.max(p.y, r.y);
+    r.sx = p.sx = mid; r.sy = p.sy = low; r.my = p.my = (p.y + r.y) / 2;
+    const kids = tree.filter(c => !c.is_ancestry && !c.added && c.data &&
+      c.data.rels.parents.includes(p.data.id) && c.data.rels.parents.includes(r.data.id));
+    kids.forEach(c => {
+      const dy = low + L - c.y, dx = kids.length === 1 ? mid - c.x : 0;
+      if (dy <= 0 && !dx) return;
+      const st = [c], seen = new Set();
+      while (st.length) { const x = st.pop(); if (seen.has(x)) continue; seen.add(x);
+        x.y += Math.max(dy, 0); x.x += dx; if (x.sx !== undefined) x.sx += dx; st.push(...(x.children || []), ...(x.spouses || [])); }
+    });
+  }
+}
+
 // ---- Repeated ancestors. When two lines meet at one forefather (Ali's and the Prophet's ﷺ, at Abd al-Muttalib),
 // the library draws him once on each line. Keep the highest copy, drop the other with anything above it, and move
 // the dropped copy's child up beside his sibling under their shared father, so the two lines visibly join.
 globalThis.f3PostLayout = (tree, { node_separation: S, level_separation: L, is_horizontal }) => {
   if (is_horizontal) return;
+  joinProgeny(tree, S, L);
   const groups = {};
   tree.filter(d => d.is_ancestry && d.data).forEach(d => (groups[d.data.id] ||= []).push(d));
   for (const copies of Object.values(groups)) {

@@ -1216,7 +1216,10 @@
                 const sx = other_parent.sx;
                 if (typeof sx !== 'number')
                     throw new Error('sx is not a number');
-                const parent_pos = !is_horizontal ? { x: sx, y: d.y } : { x: d.x, y: sx };
+                // PATCH (yahya.build/tree): a couple on different rows (joined by f3PostLayout) sets my, the middle
+                // of their marriage line, so the children's line starts on it.
+                const py = typeof other_parent.my === 'number' ? other_parent.my : d.y;
+                const parent_pos = !is_horizontal ? { x: sx, y: py } : { x: d.x, y: sx };
                 links.push({
                     d: Link(child, parent_pos),
                     _d: () => Link(parent_pos, { x: _or(parent_pos, 'x'), y: _or(parent_pos, 'y') }),
