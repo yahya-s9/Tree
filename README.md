@@ -26,7 +26,12 @@ Name (the parts of a classical Arabic name)
 - `laqab`: list of epithets or nicknames. Nicknames are shown in quotes ("Fadl Allah"); epithets with the article
   (al-Zahra) are not. The first is shown on the card and in the nasab of descendants.
 - `nisba`: list of attributions to a tribe, place or school, e.g. `["al-Hashimi", "al-Qurashi"]`.
-- `shuhra`: the name they're best known by, if not the ism. Shown on the card instead of the ism.
+- `laqabFirst: true`: the laqab goes before the name (Shams al-Din Mohammed), not after it (Mohammed "Fadl Allah").
+- `prefix`: a title before the name everywhere, including in descendants' nasabs: "Imam" / "الإمام".
+- `shuhra`: the name they're best known by, if not the ism. Shown on the card instead of the ism. A person known
+  only by a kunya (Abu al-Qasim) can have just a `shuhra`.
+- In a nasab each forefather appears with his prefix, kunya (unless he has a shuhra) and all his laqabs:
+  "ibn Abi al-Qasim Mohammed", "ibn Imam Musa al-Kazim".
 - nasab: **not stored**; built from each person's father: "Salwa bint Sharaf ibn Mohammed "Fadl Allah" ibn ...".
   Where the line in the file ends, a stored `nasab` string continues it (Ali: "ibn Abi Talib"). "Abu" becomes
   "Abi" after ibn/bint (أبو → أبي). The chain stops at a placeholder or an unknown name.
