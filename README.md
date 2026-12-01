@@ -30,11 +30,12 @@ Name (the parts of a classical Arabic name)
 - `prefix`: a title before the name everywhere, including in descendants' nasabs: "Imam" / "الإمام".
 - `shuhra`: the name they're best known by, if not the ism. Shown on the card instead of the ism. A person known
   only by a kunya (Abu al-Qasim) can have just a `shuhra`.
-- In a nasab each forefather appears with his prefix, kunya (unless he has a shuhra) and all his laqabs:
+- In a nasab each forefather appears with his prefix and all his laqabs (and his kunya if `kunyaInNasab`):
   "ibn Abi al-Qasim Mohammed", "ibn Imam Musa al-Kazim".
 - nasab: **not stored**; built from each person's father: "Salwa bint Sharaf ibn Mohammed "Fadl Allah" ibn ...".
   Where the line in the file ends, a stored `nasab` string continues it (Ali: "ibn Abi Talib"). "Abu" becomes
   "Abi" after ibn/bint (أبو → أبي). The chain stops at a placeholder or an unknown name.
+- `kunyaInNasab: true`: his kunya is written before his name in descendants' nasabs (ibn Abi al-Qasim Mohammed).
 - `nasabStop: true`: descendants' nasabs end at this forefather (Nasr "Qutaysh", founder of the Qteishat), in the
   full-name line and the panel; the panel's "full lineage" button shows the whole chain.
 - `honorific`: after the name, e.g. "(RA)", "ﷺ". `title`: a line under the name, e.g. "Rasul Allah".
@@ -53,8 +54,11 @@ Display
 - `born`, `died`: shown in the panel (the card shows just the years). `bornHijri`, `diedHijri`: the Hijri dates, shown beside them.
 - `bio`: a biography, shown in the panel when the card is clicked; leave a blank line between paragraphs.
   `ar.bio` for one in Arabic.
+- `sources`: `[{ "title": "al-Zirikli, al-A'lam 4:154", "url": "https://qaf.ai/passages/…" }]`, listed as links under the biography.
 - `places`: where and when they lived, in order, drawn on the panel's map as numbered pins joined by a line:
   `[{ "place": "Hebron", "lat": 31.524, "lon": 35.111, "from": "1300", "to": "1340", "note": "taught here" }]`.
+  `note` is any short description shown beside the place and in its pin: "born here", "lived here", "studied here",
+  "taught here", "died here", "buried here".
 
 Clicking a card opens a panel with the name taken apart (title, kunya, ism, laqab, nasab, nisba, shuhra,
 honorific, in English and Arabic), the biography and the map.

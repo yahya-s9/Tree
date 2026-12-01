@@ -156,6 +156,10 @@
   #panel .map { height: 240px; border: 2px solid rgba(232, 223, 206, .5); background: #141a29; position: relative; }
   #panel .map .empty { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none;
     color: rgba(240, 244, 248, .7); font-size: 14px; text-shadow: 0 1px 3px #000; }
+  #panel ol.sources { margin: 0; padding-left: 22px; font-size: 13px; line-height: 1.45; }
+  #panel ol.sources li { margin-bottom: 5px; }
+  #panel ol.sources a { color: #ddb58c; text-decoration: none; border-bottom: 1px solid rgba(221, 181, 140, .35); }
+  #panel ol.sources a:hover { color: #f6e2b5; }
   #panel ol.places { margin: 10px 0 0; padding-left: 22px; font-size: 14px; line-height: 1.45; }
   #panel ol.places li { margin-bottom: 6px; }
   #panel ol.places .when { color: #e2bb77; }
@@ -254,14 +258,14 @@ function named(p, ar, { all = true, gen = false, prefix = true } = {}) {
   const body = p.laqabFirst ? [...lq, n].join(" ") : [n, ...lq.map(x => quoteLaqab(x, ar))].join(" ");
   return src.prefix && prefix ? `${src.prefix} ${body}` : body;
 }
-// In a nasab the kunya leads (ibn Abi al-Qasim Mohammed), unless the person is known by a shuhra.
+// In a nasab a kunya appears only for someone marked kunyaInNasab (ibn Abi al-Qasim Mohammed).
 // A forefather with a shuhra appears by it (ibn Abd al-Muttalib, not ibn Shaybah), unless that shuhra is itself
 // a nasab (Ali ibn Abi Talib): then his ism is used and the chain carries on.
 function linkName(q, ar) {
   const sh = (ar ? (q.ar || {}) : q).shuhra;
   const byShuhra = sh && !/ (ibn|bint|بن|بنت) /.test(sh);
   const n = byShuhra ? genitive(sh, ar) : named(q, ar, { gen: true }); if (!n) return null;
-  const k = q.shuhra ? null : list((ar ? (q.ar || {}) : q).kunya)[0];
+  const k = q.kunyaInNasab ? list((ar ? (q.ar || {}) : q).kunya)[0] : null;   // only where the chain names him so
   return k ? `${genitive(k, ar)} ${n}` : n;
 }
 
@@ -448,34 +452,41 @@ async function drawMap(el, places) {
     }
   };
   MAP.isStyleLoaded() ? addRoute() : MAP.once("load", addRoute);
-  // Places closer than about 50 km (Lafayette and Berkeley) share one pin, labelled with both numbers.
-  const groups = [];
-  pts.forEach((q, i) => {
-    const g = groups.find(g => Math.hypot(g.lat - q.lat, g.lon - q.lon) < .45);
-    g ? g.items.push([i, q]) : groups.push({ lat: q.lat, lon: q.lon, items: [[i, q]] });
-  });
-  groups.forEach(g => {
-    const dot = document.createElement("div"); dot.className = "pin";
-    dot.textContent = g.items.map(([i]) => i + 1).join("·");
-    if (g.items.length > 1) dot.style.width = "auto", dot.style.padding = "0 5px", dot.style.borderRadius = "11px";
-    const text = g.items.map(([, q]) => { const when = [q.from, q.to].filter(Boolean).join("–"); return `${q.place}${when ? ", " + when : ""}`; }).join("\n");
-    const pop = new maplibregl.Popup({ offset: 14 }).setText(text);
-    pop.getElement?.()?.style?.setProperty("white-space", "pre-line");
-    MARKERS.push(new maplibregl.Marker({ element: dot }).setLngLat([g.lon, g.lat]).setPopup(pop).addTo(MAP));
-  });
+  // Pins closer than about 26 pixels on screen share one, labelled with both numbers (Lafayette and Berkeley at
+  // world zoom); they're regrouped on every zoom, so zooming in splits them back into their own pins.
+  const pinText = q => [q.place, [q.from, q.to].filter(Boolean).join("–"), q.note].filter(Boolean).join(" · ");
+  const renderPins = () => {
+    MARKERS.forEach(m => m.remove()); MARKERS = [];
+    const groups = [];
+    pts.forEach((q, i) => {
+      const at = MAP.project([q.lon, q.lat]);
+      const g = groups.find(g => Math.hypot(g.at.x - at.x, g.at.y - at.y) < 26);
+      g ? g.items.push([i, q]) : groups.push({ at, q, items: [[i, q]] });
+    });
+    groups.forEach(g => {
+      const dot = document.createElement("div"); dot.className = "pin";
+      dot.textContent = g.items.map(([i]) => i + 1).join("·");
+      if (g.items.length > 1) dot.style.width = "auto", dot.style.padding = "0 5px", dot.style.borderRadius = "11px";
+      const pop = new maplibregl.Popup({ offset: 14 }).setText(g.items.map(([i, q]) => `${i + 1}. ${pinText(q)}`).join("\n"));
+      MARKERS.push(new maplibregl.Marker({ element: dot }).setLngLat([g.q.lon, g.q.lat]).setPopup(pop).addTo(MAP));
+    });
+  };
+  if (MAP._pinHandler) MAP.off("zoomend", MAP._pinHandler);
+  MAP._pinHandler = renderPins; MAP.on("zoomend", renderPins);
   MAP.resize();
   if (pts.length === 1) MAP.jumpTo({ center: [pts[0].lon, pts[0].lat], zoom: 6 });
   else if (pts.length > 1) {
     const b = new maplibregl.LngLatBounds(); pts.forEach(q => b.extend([q.lon, q.lat]));
     MAP.fitBounds(b, { padding: { top: 36, bottom: 48, left: 36, right: 56 }, maxZoom: 7, duration: 0 });   // clear of the zoom buttons and credits
   } else MAP.jumpTo({ center: [39, 27], zoom: 2.2 });
+  renderPins();
 }
 
 function openPanel(id) {
   const p = PEOPLE[id], a = p.ar || {}, panel = document.getElementById("panel");
-  const head = p.shuhra ?? nameOf(p) ?? "Unknown";
+  const head = p.shuhra ?? named(p, false, { all: false, prefix: false }) ?? nameOf(p) ?? "Unknown";
   const arHead = a.shuhra ?? named(p, true, { all: false }) ?? "";
-  const withHijri = (d, h) => d && h ? `${d} (${h})` : d || h;
+  const withHijri = (d, h) => d && h ? `${d} (${String(h).replace(/\s*\((.*?)\)/, ", $1")})` : d || h;
   const b = withHijri(p.born, p.bornHijri), dd = withHijri(p.died, p.diedHijri);
   const life = dd ? `${b || "?"} – ${dd}` : b ? `Born ${b}` : "";
   const rows = PARTS.map(([f, label, gloss]) => {
@@ -499,6 +510,8 @@ function openPanel(id) {
     ${life ? `<div class="dates">${esc(life)}</div>` : ""}
     <h3>Name</h3><dl>${rows}</dl>
     <h3>Biography</h3><div class="bio">${bio || `<p class="none">No biography yet.</p>`}</div>
+    ${(p.sources || []).length ? `<h3>Sources</h3><ol class="sources">${p.sources.map(s =>
+      `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join("")}</ol>` : ""}
     <h3>Where and when</h3>
     <div class="map">${places.length ? "" : `<div class="empty">No places recorded yet.</div>`}</div>
     ${list_ ? `<ol class="places">${list_}</ol>` : ""}`;

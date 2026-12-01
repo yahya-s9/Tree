@@ -53,37 +53,198 @@
   {"id": "a28", "ism": "al-Hasan", "ar": {"ism": "الحسن"}, "sex": "M", "parents": ["a29"]},
   {"id": "a29", "ism": "Mohammed", "laqab": ["Asala"], "ar": {"ism": "محمد", "laqab": ["عسلة"]}, "sex": "M", "parents": ["a30"]},
   {"id": "a30", "ism": "Ali", "laqab": ["al-Hazim"], "ar": {"ism": "علي", "laqab": ["الحازم"]}, "sex": "M", "parents": ["a31"]},
-  {"id": "a31", "ism": "Ahmed", "nasabStop": true, "laqab": ["al-Murtada"], "ar": {"ism": "أحمد", "laqab": ["المرتضى"]}, "sex": "M", "parents": ["a32"]},
-  {"id": "a32", "ism": "Ali", "laqab": ["Abu al-Fada'il"], "ar": {"ism": "علي", "laqab": ["ابو الفضائل"]}, "sex": "M", "parents": ["a33"]},
-  {"id": "a33", "ism": "al-Hasan", "laqab": ["Rifa'a", "al-Makki"], "ar": {"ism": "الحسن", "laqab": ["رفاعة", "المكي"]}, "sex": "M", "parents": ["a34"]},
-  {"id": "a34", "ism": "Ali", "laqab": ["al-Mahdi"], "ar": {"ism": "علي", "laqab": ["المهدي"]}, "sex": "M", "parents": ["a35"]},
-  {"id": "a35", "ism": "Mohammed", "kunya": ["Abu al-Qasim"], "ar": {"ism": "محمد", "kunya": ["ابو القاسم"]}, "sex": "M", "parents": ["a36"]},
-  {"id": "a36", "ism": "al-Hasan", "laqab": ["al-Qasim"], "ar": {"ism": "الحسن", "laqab": ["القاسم"]}, "sex": "M", "parents": ["a37"]},
-  {"id": "a37", "ism": "al-Husayn", "laqab": ["al-Muhaddith"], "ar": {"ism": "الحسين", "laqab": ["المحدث"]}, "sex": "M", "parents": ["a38"]},
-  {"id": "a38", "ism": "Ahmed", "laqab": ["al-Salih al-Akbar"], "ar": {"ism": "أحمد", "laqab": ["الصالح الاكبر"]}, "sex": "M", "parents": ["a39"]},
-  {"id": "a39", "ism": "Musa", "laqab": ["Abu Subha"], "ar": {"ism": "موسى", "laqab": ["ابو سبحه"]}, "sex": "M", "parents": ["a40"]},
-  {"id": "a40", "ism": "Ibrahim", "laqab": ["al-Murtada"], "ar": {"ism": "إبراهيم", "laqab": ["المرتضى"]}, "sex": "M", "parents": ["a41"]},
-  {"id": "a41", "ism": "Musa", "laqab": ["al-Kazim"], "prefix": "Imam", "ar": {"ism": "موسى", "laqab": ["الكاظم"], "prefix": "الإمام"}, "sex": "M", "parents": ["a42"]},
-  {"id": "a42", "ism": "Jafar", "laqab": ["al-Sadiq"], "prefix": "Imam", "ar": {"ism": "جعفر", "laqab": ["الصادق"], "prefix": "الإمام"}, "sex": "M", "parents": ["a43"]},
-  {"id": "a43", "ism": "Mohammed", "laqab": ["al-Baqir"], "prefix": "Imam", "ar": {"ism": "محمد", "laqab": ["الباقر"], "prefix": "الإمام"}, "sex": "M", "parents": ["a44"]},
-  {"id": "a44", "ism": "Ali", "laqab": ["Zayn al-Abidin"], "prefix": "Imam", "ar": {"ism": "علي", "laqab": ["زين العابدين"], "prefix": "الإمام"}, "sex": "M", "parents": ["a45"]},
-  {"id": "a45", "ism": "al-Husayn", "laqab": ["al-Shahid"], "prefix": "Imam", "ar": {"ism": "الحسين", "laqab": ["الشهيد"], "prefix": "الإمام"}, "sex": "M", "parents": ["ali", "fatima"]},
-  { "id": "ali", "ism": "Ali", "shuhra": "Ali ibn Abi Talib", "prefix": "Imam", "laqab": ["al-Ghalib"], "laqabFirst": true, "kunya": ["Abu al-Hasan", "Abu Turab"],
-    "nisba": ["al-Hashimi", "al-Qurashi"], "honorific": "(RA)", "frame": "gold", "jump": true,
-    "ar": { "ism": "علي", "shuhra": "علي بن أبي طالب", "prefix": "الإمام", "laqab": ["الغالب"], "kunya": ["أبو الحسن", "أبو تراب"], "nisba": ["الهاشمي", "القرشي"], "honorific": "رضي الله عنه" },
-    "sex": "M", "parents": ["abu-talib"] },
-  { "id": "abu-talib", "shuhra": "Abu Talib", "nisba": ["al-Hashimi", "al-Qurashi"],
-    "ar": { "shuhra": "أبو طالب", "nisba": ["الهاشمي", "القرشي"] }, "sex": "M", "parents": ["abd-al-muttalib"] },
-  { "id": "abd-al-muttalib", "ism": "Shaybah", "shuhra": "Abd al-Muttalib", "nasab": "ibn Hashim", "nisba": ["al-Hashimi", "al-Qurashi"],
-    "ar": { "ism": "شيبة", "shuhra": "عبد المطلب", "nasab": "بن هاشم", "nisba": ["الهاشمي", "القرشي"] }, "sex": "M", "parents": [] },
-  { "id": "abd-allah", "ism": "Abd Allah", "nisba": ["al-Hashimi", "al-Qurashi"],
-    "ar": { "ism": "عبد الله", "nisba": ["الهاشمي", "القرشي"] }, "sex": "M", "parents": ["abd-al-muttalib"] },
-  { "id": "fatima", "ism": "Fatima", "laqab": ["al-Zahra"], "nisba": ["al-Hashimiyya"], "honorific": "(RA)", "frame": "gold",
-    "ar": { "ism": "فاطمة", "laqab": ["الزهراء"], "nisba": ["الهاشمية"], "honorific": "رضي الله عنها" },
-    "sex": "F", "parents": ["muhammad"] },
-  { "id": "muhammad", "ism": "Muhammad", "kunya": ["Abu al-Qasim"],
-    "nisba": ["al-Hashimi", "al-Qurashi"], "honorific": "ﷺ", "title": "Rasul Allah", "frame": "prophet",
-    "ar": { "ism": "محمد", "kunya": ["أبو القاسم"], "nisba": ["الهاشمي", "القرشي"],
-            "title": "رسول الله ﷺ", "honorific": "ﷺ" },
-    "sex": "M", "parents": ["abd-allah"] }
+  {"id": "a31", "ism": "Ahmed", "laqab": ["al-Murtada"], "ar": {"ism": "أحمد", "laqab": ["المرتضى"]}, "nasabStop": true, "sex": "M", "parents": ["a32"],
+    "bio": "Son of Ali Abu al-Fada'il and father of Ali al-Hazim Abu al-Fawaris, through whom the Rifa'i sayyids descend. Al-Bitar gives the line from him down to Abd al-Rahim Mumahhid al-Dawla, the father of Ahmad al-Sayyad, exactly as in this tree: Abd al-Rahim ibn Uthman ibn Hasan ibn Asala ibn al-Hazim ibn Ahmad ibn Ali ibn Rifa'a.",
+    "sources": [
+      {"title": "al-Tayyib, Mawsu'at al-Qaba'il al-Arabiyya 12:388", "url": "https://qaf.ai/passages/ec9dd4d2-407d-5203-add3-2af2ce16b28d"},
+      {"title": "al-Bitar, Hilyat al-Bashar 1:75", "url": "https://qaf.ai/passages/9eeab01d-a98c-536f-9c1e-0d8e801e4860"}
+    ] },
+  {"id": "a32", "ism": "Ali", "laqab": ["Abu al-Fada'il"], "ar": {"ism": "علي", "laqab": ["ابو الفضائل"]}, "sex": "M", "parents": ["a33"],
+    "bio": "Son of Rifa'a al-Hasan al-Makki; named \"Ali Abu al-Fada'il\" in the Rifa'i family isnad. His father had settled near Seville, and his great-grandson Hazim is called al-Ishbili (\"of Seville\").",
+    "sources": [
+      {"title": "Ahmad ibn al-Siddiq al-Ghumari, al-Mudawi 1:249", "url": "https://qaf.ai/passages/074ccd0b-1018-5594-9bc8-6e6bc4dd4455"},
+      {"title": "al-Bitar, Hilyat al-Bashar 1:211", "url": "https://qaf.ai/passages/c26e2860-abc0-5363-af54-1738f4714874"}
+    ] },
+  {"id": "a33", "ism": "al-Hasan", "laqab": ["Rifa'a", "al-Makki"], "ar": {"ism": "الحسن", "laqab": ["رفاعة", "المكي"]}, "sex": "M", "parents": ["a34"],
+    "bio": "Known as Rifa'a; the forefather from whom the Rifa'i sayyids take their name. Born to the family in Mecca (al-Makki), he moved to al-Andalus and settled in the countryside around Seville. One account has him emigrating from Mecca to Seville in 317 AH (929); the encyclopaedia that reports it advises caution with these traditions.",
+    "places": [
+      {"place": "Mecca", "lat": 21.4225, "lon": 39.8233, "to": "317 AH", "note": "al-Makki: of Mecca"},
+      {"place": "Seville", "lat": 37.3886, "lon": -5.995, "from": "317 AH", "note": "settled near here"}
+    ],
+    "sources": [
+      {"title": "al-Bitar, Hilyat al-Bashar 1:211", "url": "https://qaf.ai/passages/c26e2860-abc0-5363-af54-1738f4714874"},
+      {"title": "al-Tayyib, Mawsu'at al-Qaba'il al-Arabiyya 12:388", "url": "https://qaf.ai/passages/ec9dd4d2-407d-5203-add3-2af2ce16b28d"},
+      {"title": "Mujaz Da'irat al-Ma'arif al-Islamiyya 16:5173", "url": "https://qaf.ai/passages/e1ecf9fc-2ef2-5fff-893c-6e73d7fed700"}
+    ] },
+  {"id": "a34", "ism": "Ali", "laqab": ["al-Mahdi"], "ar": {"ism": "علي", "laqab": ["المهدي"]}, "sex": "M", "parents": ["a35"],
+    "bio": "Named al-Mahdi, between Abu al-Qasim Muhammad and Rifa'a al-Hasan, in the Rifa'i genealogies given by al-Bitar and al-Tayyib. The family isnad quoted by al-Ghumari omits him and makes Rifa'a the son of Abu al-Qasim Muhammad directly.",
+    "sources": [
+      {"title": "al-Bitar, Hilyat al-Bashar 1:211", "url": "https://qaf.ai/passages/c26e2860-abc0-5363-af54-1738f4714874"},
+      {"title": "al-Tayyib, Mawsu'at al-Qaba'il al-Arabiyya 12:388", "url": "https://qaf.ai/passages/ec9dd4d2-407d-5203-add3-2af2ce16b28d"}
+    ] },
+  {"id": "a35", "kunyaInNasab": true, "ism": "Mohammed", "kunya": ["Abu al-Qasim"], "ar": {"ism": "محمد", "kunya": ["ابو القاسم"]}, "sex": "M", "parents": ["a36"],
+    "bio": "Named in the Rifa'i family isnad as \"Abu al-Qasim Muhammad al-Baghdadi, who settled in Mecca\".",
+    "places": [
+      {"place": "Baghdad", "lat": 33.3153, "lon": 44.3661, "note": "his nisba, al-Baghdadi"},
+      {"place": "Mecca", "lat": 21.4225, "lon": 39.8233, "note": "settled here"}
+    ],
+    "sources": [
+      {"title": "Ahmad ibn al-Siddiq al-Ghumari, al-Mudawi 1:249", "url": "https://qaf.ai/passages/074ccd0b-1018-5594-9bc8-6e6bc4dd4455"}
+    ] },
+  {"id": "a36", "ism": "al-Hasan", "kunya": ["Abu Musa"], "laqab": ["al-Qasim"], "ar": {"ism": "الحسن", "laqab": ["القاسم"], "kunya": ["أبو موسى"]}, "sex": "M", "parents": ["a37"],
+    "bio": "Named in the same Rifa'i family isnad as \"al-Hasan al-Qasim Abu Musa al-Ra'is\".",
+    "sources": [
+      {"title": "Ahmad ibn al-Siddiq al-Ghumari, al-Mudawi 1:249", "url": "https://qaf.ai/passages/074ccd0b-1018-5594-9bc8-6e6bc4dd4455"}
+    ] },
+  {"id": "a37", "ism": "al-Husayn", "laqab": ["al-Muhaddith"], "ar": {"ism": "الحسين", "laqab": ["المحدث"]}, "sex": "M", "parents": ["a38"],
+    "bio": "Named in a family isnad cited by Sayyid Ahmad al-Rifa'i as \"al-Husayn Abd al-Rahman al-Rida al-Muhaddith al-Qusay'i\"; the epithet al-Muhaddith marks him as a transmitter of hadith. Al-Ghumari, quoting this isnad, notes that it needs scrutiny.",
+    "sources": [
+      {"title": "Ahmad ibn al-Siddiq al-Ghumari, al-Mudawi 1:249", "url": "https://qaf.ai/passages/074ccd0b-1018-5594-9bc8-6e6bc4dd4455"}
+    ] },
+  {"id": "a38", "ism": "Ahmed", "laqab": ["al-Salih al-Akbar"], "ar": {"ism": "أحمد", "laqab": ["الصالح الاكبر"]}, "sex": "M", "parents": ["a39"],
+    "bio": "Son of Musa al-Thani; named Ahmad al-Akbar (\"the elder\") in the Rifa'i genealogies, and Abu Abd Allah Ahmad by al-Bayhaqi, who records that his line continued.",
+    "sources": [
+      {"title": "al-Bitar, Hilyat al-Bashar 1:211", "url": "https://qaf.ai/passages/c26e2860-abc0-5363-af54-1738f4714874"},
+      {"title": "al-Bayhaqi, Lubab al-Ansab 1:68", "url": "https://qaf.ai/passages/3e491df4-caa5-5ee0-8545-0b63dad4fddb"}
+    ] },
+  {"id": "a39", "ism": "Musa", "laqab": ["Abu Subha"], "ar": {"ism": "موسى", "laqab": ["ابو سبحه"]}, "sex": "M", "parents": ["a40"],
+    "bio": "Son of Ibrahim al-Murtada, known to genealogists as Musa al-Thani (\"the second Musa\", after his grandfather al-Kazim). Al-Bayhaqi lists among his sons with descendants Abu Abd Allah Ahmad (this line), Abu Ja'far Muhammad al-A'raj and Abu Abd Allah al-Husayn al-Akbar.",
+    "sources": [
+      {"title": "al-Bayhaqi, Lubab al-Ansab 1:68", "url": "https://qaf.ai/passages/3e491df4-caa5-5ee0-8545-0b63dad4fddb"},
+      {"title": "al-Bitar, Hilyat al-Bashar 1:211", "url": "https://qaf.ai/passages/c26e2860-abc0-5363-af54-1738f4714874"}
+    ] },
+  {"id": "a40", "ism": "Ibrahim", "laqab": ["al-Murtada"], "ar": {"ism": "إبراهيم", "laqab": ["المرتضى"]}, "died": "after 837", "diedHijri": "after 222", "sex": "M", "parents": ["a41"],
+    "bio": "Son of Musa al-Kazim and brother of Ali al-Rida; called \"al-Amir al-Kabir\" in the Rifa'i family isnad. He lived in Mecca. When the revolt of Abu al-Saraya broke out in Iraq (around 200 AH), he went to Yemen, entered Sa'da in 200 AH and took control of the country; his harshness there earned him the name al-Jazzar. He returned and took Mecca by force, and after al-Ma'mun named his brother Ali al-Rida heir, al-Ma'mun made him governor of Mecca. He led the pilgrimage in 202 AH and again in 222 AH. Accounts of his end differ. The famous al-Sharif al-Radi and al-Sharif al-Murtada descend from him.",
+    "places": [
+      {"place": "Mecca", "lat": 21.4225, "lon": 39.8233, "to": "222 AH", "note": "lived here; governor; led the pilgrimage"},
+      {"place": "Sa'da, Yemen", "lat": 16.94, "lon": 43.7592, "from": "200 AH", "note": "entered Yemen here"}
+    ],
+    "sources": [
+      {"title": "al-Zirikli, al-A'lam 1:75", "url": "https://qaf.ai/passages/1d2001cb-5cdb-56c9-9735-c98170d627f5"},
+      {"title": "al-Taqi al-Fasi, al-Iqd al-Thamin 3:166", "url": "https://qaf.ai/passages/7dd37205-1745-575c-8b9c-d141e926bf71"},
+      {"title": "Ibn Khaldun, Tarikh 4:147", "url": "https://qaf.ai/passages/21c3cdc8-88e4-5d52-8519-519ba380db96"}
+    ] },
+  {"id": "a41", "ism": "Musa", "prefix": "Imam", "kunya": ["Abu al-Hasan", "Abu Ibrahim"], "laqab": ["al-Kazim"], "ar": {"ism": "موسى", "laqab": ["الكاظم"], "prefix": "الإمام", "kunya": ["أبو الحسن", "أبو إبراهيم"]}, "born": "745", "bornHijri": "7 Safar 128", "died": "799", "diedHijri": "Rajab 183", "sex": "M", "parents": ["a42"],
+    "bio": "Son of Ja'far al-Sadiq; his mother was Hamida. Called al-Kazim (\"who restrains his anger\") for his patience under those who wronged him, and al-Abd al-Salih; one of the most devout and generous of Banu Hashim.\n\nBorn at al-Abwa between Mecca and Medina, he lived in Medina. The caliph al-Mahdi brought him to Baghdad and then sent him back. In 179 AH Harun al-Rashid, told that people were pledging allegiance to him, took him to Basra, where he was held for a year, and then to Baghdad, where he died in prison in Rajab 183 AH. He was buried in the Quraysh cemetery of Baghdad.",
+    "places": [
+      {"place": "al-Abwa", "lat": 23.1093, "lon": 39.0943, "from": "128 AH", "note": "born here"},
+      {"place": "Medina", "lat": 24.47, "lon": 39.61, "to": "179 AH", "note": "lived here"},
+      {"place": "Basra", "lat": 30.515, "lon": 47.81, "from": "179 AH", "to": "180 AH", "note": "held here for a year"},
+      {"place": "Baghdad", "lat": 33.3153, "lon": 44.3661, "from": "180 AH", "to": "183 AH", "note": "died in prison; buried here"}
+    ],
+    "sources": [
+      {"title": "al-Zirikli, al-A'lam 7:321", "url": "https://qaf.ai/passages/6fbf8bb3-6eea-567e-a087-11f19623f13a"},
+      {"title": "al-Isami, Simt al-Nujum al-Awali 4:143", "url": "https://qaf.ai/passages/55d9aa05-d491-5c6f-81af-17d44c08af9b"},
+      {"title": "Ibn al-Futi, Majma' al-Adab 4:9", "url": "https://qaf.ai/passages/957ef960-c759-5535-b12c-bc543f9e4b90"}
+    ] },
+  {"id": "a42", "ism": "Jafar", "prefix": "Imam", "kunya": ["Abu Abd Allah"], "laqab": ["al-Sadiq"], "ar": {"ism": "جعفر", "laqab": ["الصادق"], "prefix": "الإمام", "kunya": ["أبو عبد الله"]}, "born": "699", "bornHijri": "80 (some say 83)", "died": "765", "diedHijri": "Shawwal 148", "sex": "M", "parents": ["a43"],
+    "bio": "Son of al-Baqir; his mother was Umm Farwa, daughter of al-Qasim ibn Muhammad ibn Abi Bakr, so he was 'Alawi through his father and Bakri through his mother. Called al-Sadiq (\"the truthful\") for the truth of his speech; Malik ibn Anas, Sufyan al-Thawri and Yahya ibn Sa'id al-Ansari narrated from him, and his student Jabir ibn Hayyan collected five hundred of his treatises.\n\nBorn in Medina in 80 AH (some say 83), he died there in Shawwal 148 AH and was buried at al-Baqi' in the same grave as his father, his grandfather Zayn al-Abidin and al-Hasan ibn Ali.",
+    "places": [
+      {"place": "Medina", "lat": 24.47, "lon": 39.61, "from": "80 AH", "note": "born and lived here"},
+      {"place": "al-Baqi', Medina", "lat": 24.4669, "lon": 39.6164, "to": "148 AH", "note": "buried here"}
+    ],
+    "sources": [
+      {"title": "Ibn Khallikan, Wafayat al-A'yan 1:327", "url": "https://qaf.ai/passages/65bbe94b-ddd2-5938-a856-d5c9b5c19fbe"},
+      {"title": "Bamakhrama, Qiladat al-Nahr 2:164", "url": "https://qaf.ai/passages/c42ec121-4b26-56fd-8481-b3f54cbc21bd"},
+      {"title": "al-Yafi'i, Mir'at al-Jinan 1:238", "url": "https://qaf.ai/passages/55befec4-8d6f-53d2-97a5-3e15c3b157a8"}
+    ] },
+  {"id": "a43", "ism": "Mohammed", "prefix": "Imam", "kunya": ["Abu Ja'far"], "laqab": ["al-Baqir"], "ar": {"ism": "محمد", "laqab": ["الباقر"], "prefix": "الإمام", "kunya": ["أبو جعفر"]}, "born": "676", "bornHijri": "56 or 57", "died": "732", "diedHijri": "114 (other dates are given)", "sex": "M", "parents": ["a44"],
+    "bio": "Son of Zayn al-Abidin; his mother was Umm Abd Allah, daughter of al-Hasan ibn Ali, so he descended from both grandsons of the Prophet ﷺ. He was three when his grandfather al-Husayn was killed. He was called al-Baqir because he \"split open\" knowledge, mastering it broadly, and was the leading man of Banu Hashim in his time. His son Ja'far, al-Awza'i, al-A'mash, Ibn Jurayj and al-Zuhri narrated from him.\n\nHe died, by Ibn Khallikan's account at al-Humayma, around 114 AH, and was carried to Medina and buried at al-Baqi' with his father.",
+    "places": [
+      {"place": "Medina", "lat": 24.47, "lon": 39.61, "from": "56 AH", "note": "born and lived here"},
+      {"place": "al-Baqi', Medina", "lat": 24.4669, "lon": 39.6164, "to": "114 AH", "note": "buried here"}
+    ],
+    "sources": [
+      {"title": "Ibn Khallikan, Wafayat al-A'yan 4:174", "url": "https://qaf.ai/passages/ec926530-c2ac-546c-8e5d-db963bb37cc0"},
+      {"title": "Ibn Hajar, Tahdhib al-Tahdhib 5:209", "url": "https://qaf.ai/passages/0e01557c-f712-5361-94e0-b739e806f980"},
+      {"title": "Ibn Abd al-Hadi, Tabaqat Ulama al-Hadith 1:198", "url": "https://qaf.ai/passages/d706d939-e831-51da-ac55-c66f36fdcab2"}
+    ] },
+  {"id": "a44", "ism": "Ali", "prefix": "Imam", "kunya": ["Abu al-Hasan"], "laqab": ["Zayn al-Abidin"], "ar": {"ism": "علي", "laqab": ["زين العابدين"], "prefix": "الإمام", "kunya": ["أبو الحسن"]}, "born": "658", "bornHijri": "38", "died": "712", "diedHijri": "94", "sex": "M", "parents": ["a45"],
+    "bio": "Son of al-Husayn; his mother was Sulafa. Called Zayn al-Abidin (\"adornment of the worshippers\") and al-Sajjad for his devotion; one of the great Successors (tabi'in) of Medina. He was with his father at Karbala, aged twenty-three, but was ill and did not fight; he was taken with the family to Damascus and then sent back to Medina.\n\nAl-Husayn's line continues only through him. He died in Medina in 94 AH (some say 92 or 93) and was buried at al-Baqi', in the grave of his uncle al-Hasan.",
+    "places": [
+      {"place": "Medina", "lat": 24.47, "lon": 39.61, "from": "38 AH", "note": "born here"},
+      {"place": "Karbala", "lat": 32.6167, "lon": 44.0333, "from": "61 AH", "note": "with his father"},
+      {"place": "Damascus", "lat": 33.5131, "lon": 36.3094, "from": "61 AH", "note": "taken here with the family"},
+      {"place": "al-Baqi', Medina", "lat": 24.4669, "lon": 39.6164, "to": "94 AH", "note": "died; buried here"}
+    ],
+    "sources": [
+      {"title": "Mujir al-Din al-Ulaymi, al-Tarikh al-Mu'tabar 3:53", "url": "https://qaf.ai/passages/2c294565-c11d-51fb-a7cd-a585321bb64d"},
+      {"title": "Yasir al-Hamdani, Hayat al-Tabi'in 1:1898", "url": "https://qaf.ai/passages/54c070fe-e888-5870-9419-941f7a5d6fb1"}
+    ] },
+  {"id": "a45", "ism": "al-Husayn", "prefix": "Imam", "kunya": ["Abu Abd Allah"], "laqab": ["al-Shahid"], "ar": {"ism": "الحسين", "laqab": ["الشهيد"], "prefix": "الإمام", "kunya": ["أبو عبد الله"]}, "born": "626", "bornHijri": "5 Sha'ban 4", "died": "680", "diedHijri": "Friday 10 Muharram 61", "sex": "M", "parents": ["ali", "fatima"],
+    "bio": "Grandson of the Prophet ﷺ, son of Fatima. Born in Medina; the Prophet ﷺ named him Husayn and said: \"al-Hasan and al-Husayn are the masters of the youth of Paradise.\" He was known for much fasting, prayer and pilgrimage.\n\nWhen Mu'awiya died and his son Yazid succeeded, al-Husayn refused allegiance and went to Mecca. Invited by supporters in Kufa, he set out with his family and about eighty men, and was intercepted at Karbala, where he was killed on Friday, the day of Ashura, 10 Muharram 61 AH. Where his head was buried is disputed.",
+    "places": [
+      {"place": "Medina", "lat": 24.47, "lon": 39.61, "from": "4 AH", "to": "60 AH", "note": "born and raised here"},
+      {"place": "Mecca", "lat": 21.4225, "lon": 39.8233, "from": "60 AH", "to": "61 AH", "note": "stayed some months"},
+      {"place": "Karbala", "lat": 32.6167, "lon": 44.0333, "from": "61 AH", "note": "killed here on Ashura"}
+    ],
+    "sources": [
+      {"title": "al-Zirikli, al-A'lam 2:243", "url": "https://qaf.ai/passages/fca4d659-e5ad-5713-b638-5756e96fb4df"},
+      {"title": "al-Maqrizi, al-Khitat 2:411", "url": "https://qaf.ai/passages/7457f482-d55e-512c-bdf5-2eba37c2dda1"},
+      {"title": "Ibn al-Athir, Jami' al-Usul 12:294", "url": "https://qaf.ai/passages/2e01e9ad-3c44-5f17-8658-01f724750603"}
+    ] },
+  {"id": "ali", "ism": "Ali", "shuhra": "Ali ibn Abi Talib", "prefix": "Imam", "kunya": ["Abu al-Hasan", "Abu Turab"], "laqab": ["al-Ghalib"], "laqabFirst": true, "nisba": ["al-Hashimi", "al-Qurashi"], "honorific": "(RA)", "ar": {"ism": "علي", "shuhra": "علي بن أبي طالب", "prefix": "الإمام", "laqab": ["الغالب"], "kunya": ["أبو الحسن", "أبو تراب"], "nisba": ["الهاشمي", "القرشي"], "honorific": "رضي الله عنه"}, "born": "600", "bornHijri": "23 BH", "died": "661", "diedHijri": "Ramadan 40", "frame": "gold", "jump": true, "sex": "M", "parents": ["abu-talib"],
+    "bio": "Born in Mecca, in the quarter (shi'b) of Banu Hashim, and raised in the Prophet's ﷺ household; he accepted Islam as a boy of eight or nine. He fought at Badr at about twenty and married Fatima, the Prophet's ﷺ daughter. The Prophet ﷺ gave him the kunya Abu Turab and, when he paired his Companions as brothers, told Ali: \"You are my brother.\"\n\nHe became caliph after the killing of Uthman in 35 AH and ruled from Kufa for nearly five years, through the battles of the Camel, Siffin and Nahrawan. Abd al-Rahman ibn Muljam struck him at dawn in the great mosque of Kufa in Ramadan 40 AH, and he died of the wound aged sixty-three. His son al-Hasan prayed over him, and he was buried at night in Kufa, his grave hidden for fear of the Kharijites.",
+    "places": [
+      {"place": "Mecca", "lat": 21.4225, "lon": 39.8233, "from": "23 BH", "note": "born here"},
+      {"place": "Medina", "lat": 24.47, "lon": 39.61, "to": "35 AH", "note": "married Fatima here"},
+      {"place": "Kufa", "lat": 32.03, "lon": 44.4, "from": "35 AH", "to": "40 AH", "note": "his capital; killed and buried here"}
+    ],
+    "sources": [
+      {"title": "Ibn Asakir, Tarikh Dimashq 42:575", "url": "https://qaf.ai/passages/f193187f-0fd5-567f-9262-f4d5a704475d"},
+      {"title": "Abu Nu'aym, Ma'rifat al-Sahaba 4:1968", "url": "https://qaf.ai/passages/3afdec7c-4151-5513-9580-dade110d9607"},
+      {"title": "Kahhala, Mu'jam al-Mu'allifin 7:112", "url": "https://qaf.ai/passages/5433d338-e1ff-54b2-b4e7-08e50fd7e528"}
+    ] },
+  {"id": "abu-talib", "ism": "Abd Manaf", "shuhra": "Abu Talib", "nisba": ["al-Hashimi", "al-Qurashi"], "ar": {"shuhra": "أبو طالب", "nisba": ["الهاشمي", "القرشي"], "ism": "عبد مناف"}, "born": "c. 540", "bornHijri": "85 BH", "died": "620", "diedHijri": "3 BH", "sex": "M", "parents": ["abd-al-muttalib"],
+    "bio": "Full brother of Abd Allah (they shared a mother). Abd al-Muttalib entrusted him with the orphaned Prophet ﷺ, who grew up in his house and travelled with him to Syria as a boy. He was a chief and orator of Banu Hashim and held the feeding of the pilgrims.\n\nWhen the Prophet ﷺ began calling to Islam, Abu Talib protected him from Quraysh, and the Prophet ﷺ said Quraysh never harmed him as they wished until Abu Talib died, about three years before the Hijra. Whether he accepted Islam is disputed: Sunni sources hold that he did not; the Imamiyya and most Zaydis hold that he did and kept it hidden from Quraysh. He was born and died in Mecca.",
+    "places": [
+      {"place": "Mecca", "lat": 21.4225, "lon": 39.8233, "from": "c. 540", "to": "620", "note": "born, lived and died here"}
+    ],
+    "sources": [
+      {"title": "al-Zirikli, al-A'lam 4:166", "url": "https://qaf.ai/passages/6a475642-405f-5e68-86a3-4022facc8dbc"},
+      {"title": "al-Zirikli, Tarajim al-Awa'il wal-Khulafa 1:41", "url": "https://qaf.ai/passages/5de91c89-2e4f-5bc5-b472-202287b4b17d"},
+      {"title": "Ibn Hibban, al-Sira al-Nabawiyya 1:401", "url": "https://qaf.ai/passages/178dab57-263f-529a-8d10-4dbec9160147"}
+    ] },
+  {"id": "abd-al-muttalib", "ism": "Shaybah", "shuhra": "Abd al-Muttalib", "kunya": ["Abu al-Harith"], "nisba": ["al-Hashimi", "al-Qurashi"], "nasab": "ibn Hashim", "ar": {"ism": "شيبة", "shuhra": "عبد المطلب", "nasab": "بن هاشم", "nisba": ["الهاشمي", "القرشي"], "kunya": ["أبو الحارث"]}, "born": "c. 500", "bornHijri": "c. 127 BH", "died": "579", "diedHijri": "45 BH", "sex": "M", "parents": [],
+    "bio": "Born Shaybah in Medina, among his mother Salma's people, the Banu al-Najjar, after his father Hashim died at Gaza. When he was about seven his uncle al-Muttalib brought him to Mecca riding behind him, and people took him for al-Muttalib's servant, calling him \"Abd al-Muttalib\"; the name stuck.\n\nHe became the leader of Quraysh, holding the watering and feeding of the pilgrims (al-siqaya and al-rifada), and he re-dug the well of Zamzam. He was the grandfather and guardian of the Prophet ﷺ. He died in Mecca in the Prophet's eighth year, at about eighty or older (accounts of his age differ), and was buried at al-Hajun.",
+    "places": [
+      {"place": "Medina", "lat": 24.47, "lon": 39.61, "from": "c. 500", "note": "born here, raised by his mother's family"},
+      {"place": "Mecca", "lat": 21.4225, "lon": 39.8233, "to": "579", "note": "leader of Quraysh; died and buried at al-Hajun"}
+    ],
+    "sources": [
+      {"title": "al-Zirikli, Tarajim al-Awa'il wal-Khulafa 1:37", "url": "https://qaf.ai/passages/fa86373d-cf65-564a-9eff-ec7cc89b9d62"},
+      {"title": "al-Zirikli, al-A'lam 4:154", "url": "https://qaf.ai/passages/c69c6f37-2516-5fb6-b947-82622e445d85"},
+      {"title": "Badr al-Din al-Ayni, Umdat al-Qari 16:301", "url": "https://qaf.ai/passages/f3805130-c0ea-5823-8bcb-52d489681f32"}
+    ] },
+  {"id": "abd-allah", "ism": "Abd Allah", "nisba": ["al-Hashimi", "al-Qurashi"], "ar": {"ism": "عبد الله", "nisba": ["الهاشمي", "القرشي"]}, "sex": "M", "parents": ["abd-al-muttalib"],
+    "bio": "Father of the Prophet ﷺ. Returning from a trading caravan to Gaza, he fell ill and stayed in Medina with his father's maternal relatives, the Banu Adi ibn al-Najjar. He died there after about a month, aged twenty-five, and was buried in the house of al-Nabigha. By the soundest account the Prophet ﷺ was still unborn. He left Umm Ayman, five camels and some sheep, which the Prophet ﷺ inherited.",
+    "places": [
+      {"place": "Medina", "lat": 24.47, "lon": 39.61, "note": "died here, buried in the house of al-Nabigha"}
+    ],
+    "sources": [
+      {"title": "al-Dhahabi, Tarikh al-Islam 1:44", "url": "https://qaf.ai/passages/fc05537b-8d65-5afe-806d-5bf56f4603ae"},
+      {"title": "Ibn Kathir, al-Bidaya wal-Nihaya 3:382", "url": "https://qaf.ai/passages/fd76f7d7-084d-5678-82a4-26e31c083dd3"}
+    ] },
+  {"id": "fatima", "ism": "Fatima", "kunya": ["Umm Abiha"], "laqab": ["al-Zahra"], "nisba": ["al-Hashimiyya"], "honorific": "(RA)", "ar": {"ism": "فاطمة", "laqab": ["الزهراء"], "nisba": ["الهاشمية"], "honorific": "رضي الله عنها", "kunya": ["أم أبيها"]}, "born": "605", "bornHijri": "18 BH", "died": "632", "diedHijri": "3 Ramadan 11", "frame": "gold", "sex": "F", "parents": ["muhammad"],
+    "bio": "Daughter of the Prophet ﷺ and Khadija, and the dearest of his daughters to him. She married Ali after Badr, in 2 AH, and bore him al-Hasan, al-Husayn, Zaynab and Umm Kulthum. The Prophet ﷺ called her the leader of the women of Paradise, and his descendants come only through her.\n\nShe lived six months after her father (other reports say less) and died in Medina, by al-Mada'ini's account on 3 Ramadan 11 AH, aged about twenty-nine.",
+    "places": [
+      {"place": "Mecca", "lat": 21.4225, "lon": 39.8233, "from": "18 BH", "note": "born here"},
+      {"place": "Medina", "lat": 24.47, "lon": 39.61, "from": "2 AH", "to": "11 AH", "note": "married Ali here; died here"}
+    ],
+    "sources": [
+      {"title": "al-Zirikli, al-A'lam 5:132", "url": "https://qaf.ai/passages/426db7db-e9dd-5fc9-80dc-ded284f5ad6a"},
+      {"title": "al-Qastallani, Irshad al-Sari 6:141", "url": "https://qaf.ai/passages/4bd7d8e2-6ddc-5d52-b857-d20ae33c7de4"},
+      {"title": "Fatawa al-Shabaka al-Islamiyya 8:264", "url": "https://qaf.ai/passages/4d40efae-68a6-59fa-8185-42054fd8945f"}
+    ] },
+  {"id": "muhammad", "ism": "Muhammad", "kunya": ["Abu al-Qasim"], "nisba": ["al-Hashimi", "al-Qurashi"], "honorific": "ﷺ", "title": "Rasul Allah", "ar": {"ism": "محمد", "kunya": ["أبو القاسم"], "nisba": ["الهاشمي", "القرشي"], "title": "رسول الله ﷺ", "honorific": "ﷺ"}, "born": "Year of the Elephant", "bornHijri": "Monday, Rabi' al-Awwal", "died": "632", "diedHijri": "Monday 12 Rabi' al-Awwal 11", "frame": "prophet", "sex": "M", "parents": ["abd-allah"],
+    "bio": "Born in Mecca on a Monday in Rabi' al-Awwal in the Year of the Elephant (the 12th is the best-known date). Revelation came to him at forty. He lived fifty-three years in Mecca, emigrated to Medina, and lived there ten years. He died in Medina on Monday 12 Rabi' al-Awwal 11 AH, aged sixty-three. His descendants come only through his daughter Fatima.",
+    "places": [
+      {"place": "Mecca", "lat": 21.4225, "lon": 39.8233, "from": "Year of the Elephant", "to": "1 AH", "note": "born here; 53 years"},
+      {"place": "Medina", "lat": 24.47, "lon": 39.61, "from": "1 AH", "to": "11 AH", "note": "emigrated here; died here"}
+    ],
+    "sources": [
+      {"title": "Ibn Abd al-Barr, al-Tamhid 3:24", "url": "https://qaf.ai/passages/6c9d393f-c375-5d6a-b877-c9eaf4ab429c"},
+      {"title": "Ibn al-Mulaqqin, al-Tawdih 2:21", "url": "https://qaf.ai/passages/d4cd5a53-4c3e-5dfc-b9a9-faef91c2902a"},
+      {"title": "Fatawa al-Lajna al-Da'ima 4:381", "url": "https://qaf.ai/passages/22142842-3233-5caa-a4f3-dca015d653b8"}
+    ] }
 ]
