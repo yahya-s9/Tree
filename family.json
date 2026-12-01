@@ -48,7 +48,7 @@
   {"id": "a23", "shuhra": "Abu al-Qasim", "ar": {"shuhra": "ابو القاسم"}, "sex": "M", "parents": ["a24"]},
   {"id": "a24", "ism": "Ahmed", "laqab": ["Qutb al-Din"], "laqabFirst": true, "ar": {"ism": "احمد", "laqab": ["قطب الدين"]}, "sex": "M", "parents": ["a25"]},
   {"id": "a25", "ism": "Mohammed", "laqab": ["Shams al-Din"], "ar": {"ism": "محمد", "laqab": ["شمس الدين"]}, "sex": "M", "parents": ["a26"]},
-  {"id": "a26", "ism": "Abd al-Rahim", "laqab": ["Mumahhid al-Dawla"], "ar": {"ism": "عبد الرحيم", "laqab": ["ممهد الدولة"]}, "sex": "M", "parents": ["a27"]},
+  {"id": "a26", "ism": "Abd al-Rahim", "nasabStop": true, "laqab": ["Mumahhid al-Dawla"], "ar": {"ism": "عبد الرحيم", "laqab": ["ممهد الدولة"]}, "sex": "M", "parents": ["a27"]},
   {"id": "a27", "ism": "Uthman", "laqab": ["Sayf al-Din"], "laqabFirst": true, "ar": {"ism": "عثمان", "laqab": ["سيف الدين"]}, "sex": "M", "parents": ["a28"]},
   {"id": "a28", "ism": "al-Hasan", "ar": {"ism": "الحسن"}, "sex": "M", "parents": ["a29"]},
   {"id": "a29", "ism": "Mohammed", "laqab": ["Asala"], "ar": {"ism": "محمد", "laqab": ["عسلة"]}, "sex": "M", "parents": ["a30"]},
