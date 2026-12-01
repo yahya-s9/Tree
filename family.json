@@ -54,6 +54,11 @@
   { "id": "a36", "name": "Ancestor 36", "placeholder": true, "sex": "M", "parents": ["a37"] },
   { "id": "a37", "name": "Ancestor 37", "placeholder": true, "sex": "M", "parents": ["a38"] },
   { "id": "a38", "name": "Ancestor 38", "placeholder": true, "sex": "M", "parents": ["a39"] },
-  { "id": "a39", "name": "Ancestor 39", "placeholder": true, "sex": "M", "parents": ["ali"] },
-  { "id": "ali", "name": "Ali ibn Abi Talib", "sex": "M", "parents": [] }
+  { "id": "a39", "name": "Ancestor 39", "placeholder": true, "sex": "M", "parents": ["ali", "fatima"] },
+  { "id": "ali", "name": "Ali ibn Abi Talib", "honorific": "(RA)", "arabic": "عليّ بن أبي طالب", "frame": "gold", "jump": true,
+    "sex": "M", "parents": [] },
+  { "id": "fatima", "name": "Fatima al-Zahra", "honorific": "(RA)", "arabic": "فاطمة الزهراء", "frame": "gold",
+    "sex": "F", "parents": ["muhammad"] },
+  { "id": "muhammad", "name": "Muhammad", "honorific": "ﷺ", "title": "Rasul Allah", "arabic": "محمد رسول الله ﷺ", "frame": "prophet",
+    "sex": "M", "parents": [] }
 ]

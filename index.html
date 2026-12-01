@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="/apple-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;500&family=Amiri:wght@400;700&display=swap">
 <!-- family-chart (MIT, github.com/donatso/family-chart) draws the tree; it needs d3. -->
 <link rel="stylesheet" href="https://unpkg.com/family-chart@0.9.0/dist/styles/family-chart.css">
 <script src="https://unpkg.com/d3@7.9.2/dist/d3.min.js"></script>
@@ -47,6 +47,51 @@
   #tree.f3 div.card-inner .laqab { color: #e2bb77; }
   #tree.f3 div.card-inner .dates { font-size: 12px; color: rgba(240, 244, 248, .62); }
   #tree.f3 .link { stroke: rgba(232, 223, 206, .55); }
+  #tree.f3 div.card-inner .title { font-size: 12px; color: rgba(240, 244, 248, .7); letter-spacing: .04em; }
+  #tree.f3 div.card-inner .arabic { font: 700 17px/1.5 "Amiri", serif; direction: rtl; color: #ecd6a4; }
+
+  /* Special frames, set per person with "frame" in family.json. */
+  /* gold: a gold border with a soft glow and a faint gold wash. */
+  #tree.f3 div.card div.card-inner.frame-gold {
+    border: 2px solid #e2bb77;
+    background: linear-gradient(160deg, rgba(226, 187, 119, .22), rgba(29, 42, 64, .95) 55%), #1d2a40;
+    box-shadow: 0 0 0 1px #0b0d18, 0 0 0 4px rgba(226, 187, 119, .55), 0 0 18px rgba(226, 187, 119, .45);
+  }
+  #tree.f3 div.card div.card-inner.frame-gold .name { color: #f6e2b5; }
+
+  /* prophet: deep green, a double gold frame with corner ornaments, and a slow breathing glow. */
+  #tree.f3 div.card div.card-inner.frame-prophet {
+    position: relative; text-align: center; padding: 14px 16px !important; width: 190px !important;
+    border: 3px double #f0cf86; color: #fbf3df;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(240, 207, 134, .28), transparent 70%),
+      linear-gradient(180deg, #17513f, #0c3328);
+    box-shadow: 0 0 0 2px #0b0d18, 0 0 0 5px #c9a45c, 0 0 0 7px #0b0d18, 0 0 0 8px rgba(240, 207, 134, .6),
+                0 0 34px rgba(240, 207, 134, .55);
+    animation: noor 4s ease-in-out infinite;
+  }
+  #tree.f3 div.card div.card-inner.frame-prophet::before,
+  #tree.f3 div.card div.card-inner.frame-prophet::after {
+    content: "✦"; position: absolute; top: 3px; color: #f0cf86; font-size: 11px; line-height: 1;
+  }
+  #tree.f3 div.card div.card-inner.frame-prophet::before { left: 5px; }
+  #tree.f3 div.card div.card-inner.frame-prophet::after { right: 5px; }
+  #tree.f3 div.card div.card-inner.frame-prophet .name { font-size: 17px; color: #fff4d6; }
+  #tree.f3 div.card div.card-inner.frame-prophet .arabic { font-size: 22px; color: #f0cf86; }
+  @keyframes noor {
+    50% { box-shadow: 0 0 0 2px #0b0d18, 0 0 0 5px #c9a45c, 0 0 0 7px #0b0d18, 0 0 0 8px rgba(240, 207, 134, .8),
+                      0 0 52px rgba(240, 207, 134, .8); }
+  }
+  @media (prefers-reduced-motion: reduce) { #tree.f3 div.card div.card-inner.frame-prophet { animation: none; } }
+
+  /* Jump buttons: same pixel tiles as the cards. */
+  nav { display: flex; gap: 10px; padding: 14px 24px 0; flex-wrap: wrap; }
+  nav button {
+    font: 400 14px/1 "Pixelify Sans", monospace; color: #F0F4F8; cursor: pointer; padding: 8px 12px;
+    background: #141a29; border: 2px solid #e8dfce; box-shadow: 3px 3px 0 rgba(0, 0, 0, .45);
+  }
+  nav button:hover { border-color: #e2bb77; color: #f6e2b5; }
+  nav button.gold { border-color: #e2bb77; }
 </style>
 </head>
 <body>
@@ -55,6 +100,7 @@
   <p>Click a person to centre the tree on them; click the top of a line to climb further. Drag to pan, scroll to zoom.</p>
   <a class="home" href="/">← Home</a>
 </header>
+<nav id="jumps"></nav>
 <div id="tree" class="f3"></div>
 <script>
 // family.json is the record: one entry per person, listing only their parents (and, optionally, spouses).
@@ -84,7 +130,8 @@ function toChartData(people) {
 let PEOPLE = {};
 // A person whose name isn't recorded yet is shown by their place in the family, e.g. "Sahar's father".
 function label(p) {
-  if (p.name) return `<div class="name${p.placeholder ? " unknown" : ""}">${p.name}${p.laqab ? ` <span class="laqab">“${p.laqab}”</span>` : ""}</div>`;
+  if (p.name) return `<div class="name${p.placeholder ? " unknown" : ""}">${p.name}${p.honorific ? " " + p.honorific : ""}` +
+    `${p.laqab ? ` <span class="laqab">“${p.laqab}”</span>` : ""}</div>`;
   const child = Object.values(PEOPLE).find(c => (c.parents || []).includes(p.id) && c.name);
   const role = p.sex === "F" ? "mother" : "father";
   return `<div class="name unknown">${child ? `${child.name}'s ${role}` : "Unknown"}</div>`;
@@ -94,7 +141,12 @@ function cardHtml(d) {
   const p = d.data.data;
   const name = label(p);
   const dates = p.born || p.died ? `<div class="dates">${p.born || "?"}${p.died ? " – " + p.died : ""}</div>` : "";
-  return `<div class="card-inner card-image-rect" style="padding:10px 14px;width:150px;min-height:44px">${name}${dates}</div>`;
+  const title = p.title ? `<div class="title">${p.title}</div>` : "";
+  const arabic = p.arabic ? `<div class="arabic">${p.arabic}</div>` : "";
+  const frame = p.frame ? ` frame-${p.frame}` : "";
+  // The Prophet's ﷺ card leads with the Arabic; the others put it under the English name.
+  const body = p.frame === "prophet" ? arabic + name + title : name + title + arabic;
+  return `<div class="card-inner card-image-rect${frame}" style="display:block;padding:10px 14px;width:150px;min-height:44px">${body}${dates}</div>`;
 }
 
 fetch(BASE + "family.json").then(r => r.json()).then(people => {
@@ -113,6 +165,21 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     .setOnHoverPathToMain();
   chart.updateMainId("yahya");
   chart.updateTree({ initial: true, tree_position: "main_to_middle" });
+
+  // Buttons that jump straight to a person: "Me", plus anyone marked "jump": true in family.json.
+  // The chart shows the selected person's ancestors, so a jump selects the jump person's child in the line:
+  // that view shows them with their spouse and both sides' parents (Ali, Fatima, and the Prophet ﷺ above her).
+  const childOf = id => people.find(c => (c.parents || []).includes(id));
+  const jumpTo = id => { chart.updateMainId(childOf(id)?.id || id); chart.updateTree({ tree_position: "main_to_middle" }); };
+  const nav = document.getElementById("jumps");
+  for (const p of [PEOPLE.yahya, ...people.filter(p => p.jump)]) {
+    const b = document.createElement("button");
+    b.dataset.id = p.id;
+    b.textContent = p.id === "yahya" ? "↓ Me" : `↑ ${p.name}${p.honorific ? " " + p.honorific : ""}`;
+    if (p.frame) b.className = "gold";
+    b.onclick = () => jumpTo(p.id);
+    nav.append(b);
+  }
 });
 </script>
 </body>
