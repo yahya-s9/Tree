@@ -30,6 +30,11 @@
   .home { margin-left: auto; font: 700 12px/1 "Silkscreen", monospace; letter-spacing: .2em; text-transform: uppercase;
           color: rgba(240, 244, 248, .62); text-decoration: none; }
   .home:hover { color: #e2bb77; }
+  @media (max-width: 640px) {   /* phones: the hint goes on its own line under the title */
+    header { flex-wrap: wrap; gap: 8px 16px; padding: 16px 16px 0; }
+    header p { order: 3; flex-basis: 100%; font-size: 13px; }
+    nav, #fullname { padding-left: 16px; padding-right: 16px; }
+  }
 
   /* The chart: transparent over the sky, cards as the site's arcade tiles. */
   #tree.f3 {
@@ -246,7 +251,26 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   // The chart shows the selected person's ancestors, so a jump selects the jump person's child in the line:
   // that view shows them with their spouse and both sides' parents (Ali, Fatima, and the Prophet ﷺ above her).
   const childOf = id => people.find(c => (c.parents || []).includes(id));
-  const jumpTo = id => { chart.updateMainId(childOf(id)?.id || id); chart.updateTree({ tree_position: "main_to_middle" }); };
+  // Then zoom to fit that group (the jump person, their spouse, their parents and the child), so on a phone
+  // the Prophet's ﷺ card isn't left above the top of the screen. Never zooms in past 100%.
+  function fitGroup(id) {
+    const want = new Set([id, ...(PEOPLE[id].parents || []), ...people.filter(q => (q.parents || []).includes(id))
+      .flatMap(c => [c.id, ...(c.parents || [])])]);
+    const pts = chart.store.getTree().data.filter(d => want.has(d.data.id));
+    if (!pts.length) return;
+    const HW = 110, HH = 70;   // half a card plus a margin, in tree units
+    const minX = Math.min(...pts.map(d => d.x)) - HW, maxX = Math.max(...pts.map(d => d.x)) + HW;
+    const minY = Math.min(...pts.map(d => d.y)) - HH, maxY = Math.max(...pts.map(d => d.y)) + HH;
+    f3.handlers.treeFit({ svg: chart.svg, svg_dim: chart.svg.getBoundingClientRect(), transition_time: 700,
+      tree_dim: { width: maxX - minX, height: maxY - minY, x_off: -minX, y_off: -minY } });
+  }
+  const jumpTo = id => {
+    const child = childOf(id);
+    chart.updateMainId(child?.id || id);
+    if (!child) { chart.updateTree({ tree_position: "fit" }); return; }   // e.g. "Me": the whole view, as on first load
+    chart.updateTree({ tree_position: "inherit" });
+    fitGroup(id);
+  };
   const nav = document.getElementById("jumps");
   for (const p of [PEOPLE.yahya, ...people.filter(p => p.jump)]) {
     const b = document.createElement("button");
