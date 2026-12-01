@@ -44,6 +44,7 @@
   #tree.f3 div.card-main div.card-inner { border-color: #e2bb77; }
   #tree.f3 div.card-inner .name { font-size: 15px; }
   #tree.f3 div.card-inner .unknown { color: rgba(240, 244, 248, .5); font-style: italic; }
+  #tree.f3 div.card-inner .laqab { color: #e2bb77; }
   #tree.f3 div.card-inner .dates { font-size: 12px; color: rgba(240, 244, 248, .62); }
   #tree.f3 .link { stroke: rgba(232, 223, 206, .55); }
 </style>
@@ -83,7 +84,7 @@ function toChartData(people) {
 let PEOPLE = {};
 // A person whose name isn't recorded yet is shown by their place in the family, e.g. "Sahar's father".
 function label(p) {
-  if (p.name) return `<div class="name">${p.name}</div>`;
+  if (p.name) return `<div class="name">${p.name}${p.laqab ? ` <span class="laqab">“${p.laqab}”</span>` : ""}</div>`;
   const child = Object.values(PEOPLE).find(c => (c.parents || []).includes(p.id) && c.name);
   const role = p.sex === "F" ? "mother" : "father";
   return `<div class="name unknown">${child ? `${child.name}'s ${role}` : "Unknown"}</div>`;
@@ -102,7 +103,8 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     .setTransitionTime(700)
     .setCardXSpacing(220)
     .setCardYSpacing(130)
-    .setShowSiblingsOfMain(true);
+    .setShowSiblingsOfMain(true)
+    .setSingleParentEmptyCard(false);   // no blank card for a parent not in family.json
   chart.setCardHtml()
     .setCardInnerHtmlCreator(cardHtml)
     .setMiniTree(true)
