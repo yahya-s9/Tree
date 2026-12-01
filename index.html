@@ -291,8 +291,11 @@ function nasab(p, ar = false, full = false) {
 // Full name in the classical order: (Imam) kunya, ism "laqab", nasab, nisba, honorific.
 function fullName(p, ar = false) {
   const src = ar ? (p.ar || {}) : p;
-  const n = named(p, ar, { prefix: false });
+  let n = named(p, ar, { prefix: false });
   if (!n) return "";
+  // Known by another name (Hashim, whose name was Amr): show both, "Amr (Hashim)". Not when that name is itself
+  // a nasab (Ali ibn Abi Talib).
+  if (src.ism && src.shuhra && !/ (ibn|bint|بن|بنت) /.test(src.shuhra)) n = n.replace(src.ism, `${src.ism} (${src.shuhra})`);
   return [src.prefix, list(src.kunya)[0], n, nasab(p, ar), ...list(src.nisba), src.honorific].filter(Boolean).join(" ");
 }
 
