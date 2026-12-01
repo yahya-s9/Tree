@@ -1,5 +1,5 @@
 // https://donatso.github.io/family-chart/ v0.9.0 Copyright 2025 donatso (MIT, see family-chart-LICENSE.txt)
-// Patched for yahya.build/tree: two spouses go on opposite sides (search for PATCH).
+// Patched for yahya.build/tree: two spouses go on opposite sides; a post-layout hook (search for PATCH).
 (function (global, factory) {
     typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports, require('d3')) :
     typeof define === 'function' && define.amd ? define(['exports', 'd3'], factory) :
@@ -624,6 +624,9 @@
             setupSiblings({ tree, data_stash, node_separation, sortChildrenFunction });
         setupProgenyParentsPos(tree);
         nodePositioning(tree);
+        // PATCH (yahya.build/tree): a hook to adjust the finished layout before links are drawn.
+        if (typeof globalThis.f3PostLayout === "function")
+            globalThis.f3PostLayout(tree, { node_separation, level_separation, is_horizontal });
         tree.forEach(d => d.all_rels_displayed = isAllRelativeDisplayed(d, tree));
         if (private_cards_config)
             handlePrivateCards({ tree, data_stash, private_cards_config });

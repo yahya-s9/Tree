@@ -24,7 +24,7 @@
   { "id": "a6", "ism": "Shaddad", "ar": { "ism": "شداد" }, "sex": "M", "parents": ["a7"] },
   { "id": "a7", "ism": "Shideed", "ar": { "ism": "شديد" }, "sex": "M", "parents": ["a8"] },
   { "id": "a8", "ism": "Yunus", "ar": { "ism": "يونس" }, "sex": "M", "parents": ["a9"] },
-  { "id": "a9", "ism": "Nasr", "laqab": ["Qutaysh"], "title": "Founder of the Qteishat", "frame": "founder", "ar": { "ism": "نصر" }, "sex": "M", "parents": ["a10"] },
+  { "id": "a9", "ism": "Nasr", "laqab": ["Qutaysh"], "nasabStop": true, "title": "Founder of the Qteishat", "frame": "founder", "ar": { "ism": "نصر" }, "sex": "M", "parents": ["a10"] },
   {"id": "a10", "ism": "Mohammed", "ar": {"ism": "محمد"}, "sex": "M", "parents": ["a11"]},
   {"id": "a11", "ism": "Ahmed", "laqab": ["al-Ja'bari"], "ar": {"ism": "احمد", "laqab": ["الجعبري"]}, "sex": "M", "parents": ["a12"]},
   {"id": "a12", "ism": "Hasan", "ar": {"ism": "حسن"}, "sex": "M", "parents": ["a13"]},
@@ -69,12 +69,14 @@
     "ar": { "shuhra": "أبو طالب", "nisba": ["الهاشمي", "القرشي"] }, "sex": "M", "parents": ["abd-al-muttalib"] },
   { "id": "abd-al-muttalib", "ism": "Shaybah", "shuhra": "Abd al-Muttalib", "nasab": "ibn Hashim", "nisba": ["al-Hashimi", "al-Qurashi"],
     "ar": { "ism": "شيبة", "shuhra": "عبد المطلب", "nasab": "بن هاشم", "nisba": ["الهاشمي", "القرشي"] }, "sex": "M", "parents": [] },
+  { "id": "abd-allah", "ism": "Abd Allah", "nisba": ["al-Hashimi", "al-Qurashi"],
+    "ar": { "ism": "عبد الله", "nisba": ["الهاشمي", "القرشي"] }, "sex": "M", "parents": ["abd-al-muttalib"] },
   { "id": "fatima", "ism": "Fatima", "laqab": ["al-Zahra"], "nisba": ["al-Hashimiyya"], "honorific": "(RA)", "frame": "gold",
     "ar": { "ism": "فاطمة", "laqab": ["الزهراء"], "nisba": ["الهاشمية"], "honorific": "رضي الله عنها" },
     "sex": "F", "parents": ["muhammad"] },
-  { "id": "muhammad", "ism": "Muhammad", "nasab": "ibn Abd Allah ibn Abd al-Muttalib ibn Hashim", "kunya": ["Abu al-Qasim"],
+  { "id": "muhammad", "ism": "Muhammad", "kunya": ["Abu al-Qasim"],
     "nisba": ["al-Hashimi", "al-Qurashi"], "honorific": "ﷺ", "title": "Rasul Allah", "frame": "prophet",
-    "ar": { "ism": "محمد", "nasab": "بن عبد الله بن عبد المطلب بن هاشم", "kunya": ["أبو القاسم"], "nisba": ["الهاشمي", "القرشي"],
+    "ar": { "ism": "محمد", "kunya": ["أبو القاسم"], "nisba": ["الهاشمي", "القرشي"],
             "title": "رسول الله ﷺ", "honorific": "ﷺ" },
-    "sex": "M", "parents": [] }
+    "sex": "M", "parents": ["abd-allah"] }
 ]

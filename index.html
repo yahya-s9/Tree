@@ -146,7 +146,10 @@
   #panel dd { margin: 0; font-size: 14px; line-height: 1.4; }
   #panel dd .ar { font: 400 18px/1.5 "Amiri", serif; direction: rtl; text-align: left; unicode-bidi: plaintext; color: #ecd6a4; }
   #panel dd.none, #panel .none { color: rgba(240, 244, 248, .42); font-style: italic; }
-  #panel .nasab.long { max-height: 12em; overflow-y: auto; }   /* a 47-generation nasab scrolls in its box */
+  #panel .nasab.long .txt { max-height: 12em; overflow-y: auto; }
+  #panel .nasab .more { margin-top: 4px; padding: 0; border: 0; background: none; cursor: pointer;
+    font: 400 13px/1.4 "Pixelify Sans", monospace; color: rgba(240, 244, 248, .62); }
+  #panel .nasab .more:hover { color: #e2bb77; }   /* a 47-generation nasab scrolls in its box */
   #panel .bio p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; }
   #panel .bio .ar { font: 400 18px/1.7 "Amiri", serif; direction: rtl; text-align: right; color: #ecd6a4; }
   #panel .map { height: 240px; border: 2px solid rgba(232, 223, 206, .5); background: #141a29; position: relative; }
@@ -234,12 +237,16 @@ function linkName(q, ar) {
 }
 
 // The nasab of p: "bint Sharaf ibn Mohammed "Fadl Allah" ibn Ahmed ..." (English) or "بنت ... بن ..." (Arabic).
-function nasab(p, ar = false) {
+// A forefather marked "nasabStop": true (Nasr "Qutaysh", founder of the Qteishat) ends his descendants' nasab
+// at himself, unless the full one is asked for (full = true; the panel's "full lineage" button).
+const nasabIsCut = p => { for (let f = fatherOf(p); known(f); f = fatherOf(f)) if (f.nasabStop) return !!fatherOf(f); return false; };
+function nasab(p, ar = false, full = false) {
   const parts = []; let cur = p, word = p.sex === "F" ? (ar ? "بنت" : "bint") : (ar ? "بن" : "ibn");
   for (let f = fatherOf(cur); known(f); f = fatherOf(f)) {
     const n = linkName(f, ar);
     if (!n) return parts.join(" ");                               // stop where the Arabic isn't recorded yet
     parts.push(`${word} ${n}`); word = ar ? "بن" : "ibn"; cur = f;
+    if (f.nasabStop && !full) return parts.join(" ");
   }
   if (!known(fatherOf(cur))) {                                    // the line in the file ends: use the stored rest
     const rest = ar ? (cur.ar || {}).nasab : cur.nasab;
@@ -287,6 +294,37 @@ function cardHtml(d) {
   const tip = [fullName(p), fullName(p, true)].filter(Boolean).join("\n");
   return `<div class="card-inner card-image-rect${frame}" title="${esc(tip)}" style="display:block;padding:10px 14px;width:150px;min-height:44px">${body}${dates}</div>`;
 }
+
+// ---- Repeated ancestors. When two lines meet at one forefather (Ali's and the Prophet's ﷺ, at Abd al-Muttalib),
+// the library draws him once on each line. Keep the highest copy, drop the other with anything above it, and move
+// the dropped copy's child up beside his sibling under their shared father, so the two lines visibly join.
+globalThis.f3PostLayout = (tree, { node_separation: S, level_separation: L, is_horizontal }) => {
+  if (is_horizontal) return;
+  const groups = {};
+  tree.filter(d => d.is_ancestry && d.data).forEach(d => (groups[d.data.id] ||= []).push(d));
+  for (const copies of Object.values(groups)) {
+    if (copies.length < 2) continue;
+    copies.sort((a, b) => a.y - b.y);                     // ancestry y is negative: the first is the highest
+    const keep = copies[0];
+    for (const drop of copies.slice(1)) {
+      const gone = new Set(), stack = [drop];
+      while (stack.length) { const n = stack.pop(); if (gone.has(n)) continue; gone.add(n); stack.push(...(n.parents || [])); }
+      for (let i = tree.length; i--;) if (gone.has(tree[i])) tree.splice(i, 1);
+      const child = tree.find(n => (n.parents || []).includes(drop));
+      if (!child) continue;
+      child.parents = child.parents.map(q => q === drop ? keep : q);
+      const sib = tree.find(n => n !== child && (n.parents || []).includes(keep));
+      child.y = keep.y + L;                                  // one row below the shared father
+      if (sib) {
+        child.x = sib.x + (child.x < sib.x ? -S : S);        // beside his sibling, on the side he came from
+        const dx = (sib.x + child.x) / 2 - keep.x;           // centre the father over both
+        const up = new Set(), st = [keep];
+        while (st.length) { const n = st.pop(); if (up.has(n)) continue; up.add(n); st.push(...(n.parents || [])); }
+        up.forEach(n => n.x += dx);
+      }
+    }
+  }
+};
 
 // ---- The person panel: the name taken apart, a biography, and a map of where and when they lived.
 // family.json fields it reads (all optional): bio (text; blank lines between paragraphs), ar.bio,
@@ -358,10 +396,11 @@ function openPanel(id) {
   const rows = PARTS.map(([f, label, gloss]) => {
     const en = partValue(p, f, false), ar = partValue(p, f, true);
     if (!en && !ar && f !== "nasab") return "";
-    const body = en || ar ? `${en ? `<div>${esc(en)}</div>` : ""}${ar ? `<div class="ar">${esc(ar)}</div>` : ""}`
+    const body = en || ar ? `<div class="txt">${en ? `<div>${esc(en)}</div>` : ""}${ar ? `<div class="ar">${esc(ar)}</div>` : ""}</div>`
                           : "not recorded";
+    const more = f === "nasab" && nasabIsCut(p) ? `<button class="more" type="button">full lineage ▾</button>` : "";
     return `<dt>${label}${gloss ? `<small>${gloss}</small>` : ""}</dt>` +
-           `<dd class="${en || ar ? "" : "none"} ${f === "nasab" ? "nasab" + ((en + ar).length > 300 ? " long" : "") : ""}">${body}</dd>`;
+           `<dd class="${en || ar ? "" : "none"} ${f === "nasab" ? "nasab" + ((en + ar).length > 300 ? " long" : "") : ""}">${body}${more}</dd>`;
   }).join("");
   const bio = [...paras(p.bio || "").map(t => `<p>${esc(t)}</p>`), ...paras(a.bio || "").map(t => `<p class="ar">${esc(t)}</p>`)].join("");
   const places = p.places || [];
@@ -379,6 +418,14 @@ function openPanel(id) {
     <div class="map">${places.length ? "" : `<div class="empty">No places recorded yet.</div>`}</div>
     ${list_ ? `<ol class="places">${list_}</ol>` : ""}`;
   panel.querySelector(".close").onclick = closePanel;
+  const more = panel.querySelector(".nasab .more");
+  if (more) more.onclick = () => {   // swap between the nasab cut at nasabStop and the full one
+    const dd = more.parentElement, full = more.textContent.startsWith("full");
+    const en = nasab(p, false, full), ar = nasab(p, true, full);
+    dd.querySelector(".txt").innerHTML = `${en ? `<div>${esc(en)}</div>` : ""}${ar ? `<div class="ar">${esc(ar)}</div>` : ""}`;
+    dd.classList.toggle("long", full && (en + ar).length > 300);
+    more.textContent = full ? "shorter ▴" : "full lineage ▾";
+  };
   panel.classList.add("open");
   panel.scrollTop = 0;
   const mapEl = panel.querySelector(".map");
@@ -434,7 +481,8 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   function fitGroup(id) {
     const want = new Set([id, ...(PEOPLE[id].parents || []), ...people.filter(q => (q.parents || []).includes(id))
       .flatMap(c => [c.id, ...(c.parents || [])])
-      .flatMap(x => [x, ...((PEOPLE[x] || {}).parents || [])])]);
+      .flatMap(x => [x, ...((PEOPLE[x] || {}).parents || [])])
+      .flatMap(x => [x, ...((PEOPLE[x] || {}).parents || [])])]);   // up to where Ali's and the Prophet's ﷺ lines meet
     const pts = chart.store.getTree().data.filter(d => want.has(d.data.id));
     if (!pts.length) return;
     const HW = 110, HH = 70;   // half a card plus a margin, in tree units

@@ -35,6 +35,8 @@ Name (the parts of a classical Arabic name)
 - nasab: **not stored**; built from each person's father: "Salwa bint Sharaf ibn Mohammed "Fadl Allah" ibn ...".
   Where the line in the file ends, a stored `nasab` string continues it (Ali: "ibn Abi Talib"). "Abu" becomes
   "Abi" after ibn/bint (أبو → أبي). The chain stops at a placeholder or an unknown name.
+- `nasabStop: true`: descendants' nasabs end at this forefather (Nasr "Qutaysh", founder of the Qteishat), in the
+  full-name line and the panel; the panel's "full lineage" button shows the whole chain.
 - `honorific`: after the name, e.g. "(RA)", "ﷺ". `title`: a line under the name, e.g. "Rasul Allah".
 - `ar`: the same fields in Arabic script. The Arabic nasab uses بن / بنت and stops at the first forefather
   without an Arabic `ism`.
