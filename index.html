@@ -53,6 +53,7 @@
   #tree.f3 div.card-inner .laqab { color: #e2bb77; }
   #tree.f3 div.card-inner .dates { font-size: 12px; color: rgba(240, 244, 248, .62); }
   #tree.f3 .link { stroke: rgba(232, 223, 206, .55); }
+  #tree.f3 .link.uncertain { stroke-dasharray: 5 5; stroke: rgba(226, 187, 119, .75); }   /* a parent link still to be verified */
   #tree.f3 div.card-inner .title { font-size: 12px; color: rgba(240, 244, 248, .7); letter-spacing: .04em; }
   #tree.f3 div.card-inner .arabic { font: 700 17px/1.5 "Amiri", serif; direction: rtl; color: #ecd6a4; }
 
@@ -147,6 +148,7 @@
   #panel dd { margin: 0; font-size: 14px; line-height: 1.4; }
   #panel dd .ar { font: 400 18px/1.5 "Amiri", serif; direction: rtl; text-align: left; unicode-bidi: plaintext; color: #ecd6a4; }
   #panel dd.none, #panel .none { color: rgba(240, 244, 248, .42); font-style: italic; }
+  #panel .unverified { margin: 12px 0 0; font-size: 13px; color: #e2bb77; }
   #panel .nasab.long .txt { max-height: 12em; overflow-y: auto; }
   #panel .nasab .more { margin-top: 4px; padding: 0; border: 0; background: none; cursor: pointer;
     font: 400 13px/1.4 "Pixelify Sans", monospace; color: rgba(240, 244, 248, .62); }
@@ -515,6 +517,7 @@ function openPanel(id) {
     ${arHead ? `<div class="h2ar">${esc(arHead)}</div>` : ""}
     ${life ? `<div class="dates">${esc(life)}</div>` : ""}
     <h3>Name</h3><dl>${rows}</dl>
+    ${p.parentUncertain ? `<p class="unverified">The link to ${p.sex === "F" ? "her" : "his"} father is not yet verified (dashed in the tree).</p>` : ""}
     <h3>Biography</h3><div class="bio">${bio || `<p class="none">No biography yet.</p>`}</div>
     ${(p.sources || []).length ? `<h3>Sources</h3><ol class="sources">${p.sources.map(s =>
       `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join("")}</ol>` : ""}
@@ -615,7 +618,15 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   const done = () => setTimeout(() => rail.classList.remove("dragging"), 600);
   gen.addEventListener("change", done); gen.addEventListener("pointerup", done);
   // Keep the rail in step when the tree is moved some other way (a card click, a button).
+  // A person marked "parentUncertain" has the line up to their parents drawn dashed, in every view.
+  const uncertain = new Set(people.filter(p => p.parentUncertain).map(p => p.id));
+  const markUncertain = () => d3.select(chart.svg).selectAll("path.link").classed("uncertain", l => {
+    if (l.spouse) return false;
+    const child = l.is_ancestry ? l.source : l.target;   // ancestry links go child → parents, progeny links parents → child
+    return !!(child && child.data && uncertain.has(child.data.id));
+  });
   chart.setAfterUpdate(() => {
+    markUncertain();
     const id = chart.getMainDatum().id;
     showFullName(PEOPLE[id]);
     const i = LINE.findIndex(p => p.id === id);

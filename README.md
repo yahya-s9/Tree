@@ -36,6 +36,7 @@ Name (the parts of a classical Arabic name)
   Where the line in the file ends, a stored `nasab` string continues it (Ali: "ibn Abi Talib"). "Abu" becomes
   "Abi" after ibn/bint (أبو → أبي). The chain stops at a placeholder or an unknown name.
 - `kunyaInNasab: true`: his kunya is written before his name in descendants' nasabs (ibn Abi al-Qasim Mohammed).
+- `parentUncertain: true`: the link to this person's parents is unverified; its line is drawn dashed and the panel says so.
 - `nasabStop: true`: descendants' nasabs end at this forefather (Nasr "Qutaysh", founder of the Qteishat), in the
   full-name line and the panel; the panel's "full lineage" button shows the whole chain.
 - `honorific`: after the name, e.g. "(RA)", "ﷺ". `title`: a line under the name, e.g. "Rasul Allah".
