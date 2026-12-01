@@ -59,6 +59,43 @@ Display
 Clicking a card opens a panel with the name taken apart (title, kunya, ism, laqab, nasab, nisba, shuhra,
 honorific, in English and Arabic), the biography and the map.
 
+## Previewing locally
+
+The page loads its library from `/tree/vendor/`, so serve a folder that has this repo at `tree/`:
+
+```sh
+mkdir -p /tmp/tree-preview && ln -sfn ~/Tree /tmp/tree-preview/tree
+cd /tmp/tree-preview && python3 -m http.server 8811
+# open http://localhost:8811/tree/
+```
+
+## Deploying
+
+yahya.build/tree is served from the site repo (`yahya-s9/Yahya.Build`), which includes this repo as the submodule
+`public/tree`. Vercel deploys the site on every push to its `main`, so going live takes two pushes: this repo, then
+the site's pointer to the new commit. The site is updated from a clean worktree of `origin/main`, so nothing else in
+a local checkout of the site (unfinished branches, uncommitted files) goes out with it.
+
+```sh
+# 1. Push this repo
+cd ~/Tree && git push origin main
+
+# 2. Point the site at the new commit and push its main (this is the production deploy)
+cd ~/Yahya.Build && git fetch origin
+git worktree add --detach /tmp/yb-deploy origin/main
+cd /tmp/yb-deploy
+git submodule update --init public/tree
+git submodule update --remote public/tree        # moves public/tree to this repo's latest main
+git add public/tree && git commit -m "tree: <what changed>"
+git push origin HEAD:main
+cd ~/Yahya.Build && git worktree remove --force /tmp/yb-deploy
+
+# 3. Check: live in about 30-40 seconds
+curl -s https://yahya.build/tree/family.json | head -c 200
+```
+
+If the page still looks old after that, the browser has a cached copy: reload it.
+
 ## index.html
 
 The interactive view, drawn with family-chart (MIT, github.com/donatso/family-chart).
