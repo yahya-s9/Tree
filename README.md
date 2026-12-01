@@ -50,7 +50,7 @@ Display
 - `frame`: `"gold"` for a gold-bordered card, `"prophet"` for the Prophet's ﷺ card.
 - `jump: true`: a button above the tree that jumps to this person (it selects their child in the line, so the view
   shows them with their spouse and both sets of parents).
-- `born`, `died`: shown on the card and in the panel.
+- `born`, `died`: shown in the panel (the card shows just the years). `bornHijri`, `diedHijri`: the Hijri dates, shown beside them.
 - `bio`: a biography, shown in the panel when the card is clicked; leave a blank line between paragraphs.
   `ar.bio` for one in Arabic.
 - `places`: where and when they lived, in order, drawn on the panel's map as numbered pins joined by a line:

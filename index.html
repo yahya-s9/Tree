@@ -160,6 +160,7 @@
   #panel ol.places li { margin-bottom: 6px; }
   #panel ol.places .when { color: #e2bb77; }
   #panel ol.places .note { color: rgba(240, 244, 248, .62); }
+  .maplibregl-popup-content { white-space: pre-line; color: #141a29; font: 400 13px/1.4 "Pixelify Sans", monospace; }
   .pin { width: 22px; height: 22px; border-radius: 50%; background: #e2bb77; color: #141a29; border: 2px solid #141a29;
     display: grid; place-items: center; font: 700 11px/1 "Pixelify Sans", monospace; box-shadow: 0 0 0 2px rgba(226, 187, 119, .5); }
 
@@ -311,7 +312,8 @@ const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, 
 function cardHtml(d) {
   const p = d.data.data;
   const name = label(p);
-  const dates = p.born || p.died ? `<div class="dates">${p.born || "?"}${p.died ? " – " + p.died : ""}</div>` : "";
+  const yr = t => (String(t).match(/\d{3,4}(?!.*\d{3,4})/) || [t])[0];   // "3 Oct 2001" → 2001 on the card
+  const dates = p.born || p.died ? `<div class="dates">${p.died ? `${p.born ? yr(p.born) : "?"} – ${yr(p.died)}` : `b. ${yr(p.born)}`}</div>` : "";
   const title = p.title ? `<div class="title">${p.title}</div>` : "";
   const a = p.ar || {};
   const arName = [a.shuhra ?? named(p, true, { all: false }), a.title].filter(Boolean).join(" ");
@@ -446,11 +448,20 @@ async function drawMap(el, places) {
     }
   };
   MAP.isStyleLoaded() ? addRoute() : MAP.once("load", addRoute);
+  // Places closer than about 50 km (Lafayette and Berkeley) share one pin, labelled with both numbers.
+  const groups = [];
   pts.forEach((q, i) => {
-    const dot = document.createElement("div"); dot.className = "pin"; dot.textContent = i + 1;
-    const when = [q.from, q.to].filter(Boolean).join("–");
-    MARKERS.push(new maplibregl.Marker({ element: dot }).setLngLat([q.lon, q.lat])
-      .setPopup(new maplibregl.Popup({ offset: 14 }).setText(`${q.place}${when ? ", " + when : ""}`)).addTo(MAP));
+    const g = groups.find(g => Math.hypot(g.lat - q.lat, g.lon - q.lon) < .45);
+    g ? g.items.push([i, q]) : groups.push({ lat: q.lat, lon: q.lon, items: [[i, q]] });
+  });
+  groups.forEach(g => {
+    const dot = document.createElement("div"); dot.className = "pin";
+    dot.textContent = g.items.map(([i]) => i + 1).join("·");
+    if (g.items.length > 1) dot.style.width = "auto", dot.style.padding = "0 5px", dot.style.borderRadius = "11px";
+    const text = g.items.map(([, q]) => { const when = [q.from, q.to].filter(Boolean).join("–"); return `${q.place}${when ? ", " + when : ""}`; }).join("\n");
+    const pop = new maplibregl.Popup({ offset: 14 }).setText(text);
+    pop.getElement?.()?.style?.setProperty("white-space", "pre-line");
+    MARKERS.push(new maplibregl.Marker({ element: dot }).setLngLat([g.lon, g.lat]).setPopup(pop).addTo(MAP));
   });
   MAP.resize();
   if (pts.length === 1) MAP.jumpTo({ center: [pts[0].lon, pts[0].lat], zoom: 6 });
@@ -464,7 +475,9 @@ function openPanel(id) {
   const p = PEOPLE[id], a = p.ar || {}, panel = document.getElementById("panel");
   const head = p.shuhra ?? nameOf(p) ?? "Unknown";
   const arHead = a.shuhra ?? named(p, true, { all: false }) ?? "";
-  const life = p.born || p.died ? `${p.born || "?"} – ${p.died || "?"}` : "";
+  const withHijri = (d, h) => d && h ? `${d} (${h})` : d || h;
+  const b = withHijri(p.born, p.bornHijri), dd = withHijri(p.died, p.diedHijri);
+  const life = dd ? `${b || "?"} – ${dd}` : b ? `Born ${b}` : "";
   const rows = PARTS.map(([f, label, gloss]) => {
     const en = partValue(p, f, false), ar = partValue(p, f, true);
     if (!en && !ar && f !== "nasab") return "";
