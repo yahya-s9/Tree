@@ -52,7 +52,7 @@
 <body>
 <header>
   <h1>Family Tree</h1>
-  <p>Click a person to centre the tree on them. Drag to pan, scroll to zoom.</p>
+  <p>Click a person to centre the tree on them; click the top of a line to climb further. Drag to pan, scroll to zoom.</p>
   <a class="home" href="/">← Home</a>
 </header>
 <div id="tree" class="f3"></div>
@@ -84,7 +84,7 @@ function toChartData(people) {
 let PEOPLE = {};
 // A person whose name isn't recorded yet is shown by their place in the family, e.g. "Sahar's father".
 function label(p) {
-  if (p.name) return `<div class="name">${p.name}${p.laqab ? ` <span class="laqab">“${p.laqab}”</span>` : ""}</div>`;
+  if (p.name) return `<div class="name${p.placeholder ? " unknown" : ""}">${p.name}${p.laqab ? ` <span class="laqab">“${p.laqab}”</span>` : ""}</div>`;
   const child = Object.values(PEOPLE).find(c => (c.parents || []).includes(p.id) && c.name);
   const role = p.sex === "F" ? "mother" : "father";
   return `<div class="name unknown">${child ? `${child.name}'s ${role}` : "Unknown"}</div>`;
@@ -104,13 +104,15 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     .setCardXSpacing(220)
     .setCardYSpacing(130)
     .setShowSiblingsOfMain(true)
-    .setSingleParentEmptyCard(false);   // no blank card for a parent not in family.json
+    .setSingleParentEmptyCard(false)    // no blank card for a parent not in family.json
+    .setAncestryDepth(5)                // the paternal line runs 40 generations: show 5 at a time,
+    .setProgenyDepth(3);                // click the top card to climb further
   chart.setCardHtml()
     .setCardInnerHtmlCreator(cardHtml)
     .setMiniTree(true)
     .setOnHoverPathToMain();
   chart.updateMainId("yahya");
-  chart.updateTree({ initial: true });
+  chart.updateTree({ initial: true, tree_position: "main_to_middle" });
 });
 </script>
 </body>
