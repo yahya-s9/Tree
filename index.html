@@ -77,6 +77,19 @@
   }
   #tree.f3 div.card div.card-inner.frame-founder .title { color: #ddb58c; }
 
+  /* rifai: for Sayyid Ahmad al-Rifa'i, founder of the order: black, a gold double border, gold corner stars. */
+  #tree.f3 div.card div.card-inner.frame-rifai {
+    position: relative; border: 3px double #e2bb77; color: #f3ead6;
+    background: radial-gradient(ellipse at 50% 0%, rgba(226, 187, 119, .18), transparent 70%), linear-gradient(180deg, #1c1a17, #0d0c0b);
+    box-shadow: 0 0 0 1px #0b0d18, 0 0 0 4px rgba(226, 187, 119, .5), 0 0 16px rgba(226, 187, 119, .35);
+  }
+  #tree.f3 div.card div.card-inner.frame-rifai::before, #tree.f3 div.card div.card-inner.frame-rifai::after {
+    content: "✦"; position: absolute; top: 3px; color: #e2bb77; font-size: 10px; line-height: 1; }
+  #tree.f3 div.card div.card-inner.frame-rifai::before { left: 5px; }
+  #tree.f3 div.card div.card-inner.frame-rifai::after { right: 5px; }
+  #tree.f3 div.card div.card-inner.frame-rifai .name { color: #f6e2b5; }
+  #tree.f3 div.card div.card-inner.frame-rifai .title { color: #ddb58c; }
+
   /* prophet: deep green, a double gold frame with corner ornaments, and a slow breathing glow. */
   #tree.f3 div.card div.card-inner.frame-prophet {
     position: relative; text-align: center; padding: 14px 16px !important; width: 190px !important;
