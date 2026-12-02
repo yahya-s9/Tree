@@ -189,6 +189,22 @@
     padding: 3px 7px; background: #e2bb77; color: #141a29; font: 500 13px/1.2 "Pixelify Sans", monospace; display: none; }
   #rail.dragging #genlabel { display: block; }
   @media (max-width: 640px) { #rail { width: 30px; margin-left: 6px; } #marks button { display: none; } }
+
+  /* The "Source" button in the tree's bottom-right corner, and the chart it opens. */
+  #source-btn { position: absolute; right: 16px; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 6px;
+    padding: 6px 10px; cursor: pointer; font: 400 13px/1 "Pixelify Sans", monospace; color: #F0F4F8;
+    background: rgba(20, 26, 41, .9); border: 2px solid #e8dfce; box-shadow: 3px 3px 0 rgba(0, 0, 0, .45); }
+  #source-btn:hover { border-color: #e2bb77; color: #f6e2b5; }
+  #source-view { position: fixed; inset: 0; z-index: 30; background: rgba(8, 10, 18, .88); display: grid; place-items: center; padding: 16px; }
+  #source-view[hidden] { display: none; }
+  #source-view .box { position: relative; max-width: min(760px, 100%); max-height: 100%; overflow: auto; background: #141a29;
+    border: 3px solid #e8dfce; box-shadow: 6px 6px 0 rgba(0, 0, 0, .5); padding: 14px; }
+  #source-view img { display: block; width: 100%; height: auto; }
+  #source-view p { margin: 10px 4px 0; font-size: 14px; line-height: 1.5; color: rgba(240, 244, 248, .8); }
+  #source-view p.ar { font: 700 20px/1.5 "Amiri", serif; direction: rtl; text-align: center; color: #ecd6a4; }
+  #source-view a { color: #e2bb77; }
+  #source-view .close { position: sticky; top: 0; float: right; z-index: 1; margin: -4px -4px 4px 8px; cursor: pointer;
+    background: #141a29; border: 2px solid #e8dfce; color: #F0F4F8; font: 700 14px/1 "Silkscreen", monospace; padding: 6px 8px; }
 </style>
 </head>
 <body>
@@ -206,6 +222,20 @@
     <div id="genlabel" aria-live="polite"></div>
   </div>
   <div id="tree" class="f3"></div>
+  <button id="source-btn" type="button" aria-label="Source: the Al Qutaysh family chart">
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 1h7l3 3v11H3zM9.5 2v2.5H12M5 7h6v1H5zm0 2h6v1H5zm0 2h4v1H5z"/></svg>
+    Source
+  </button>
+</div>
+<div id="source-view" hidden role="dialog" aria-label="Source: the Al Qutaysh family chart">
+  <div class="box">
+    <button class="close" type="button" aria-label="Close">✕</button>
+    <a href="/tree/sources/qteish-mushajjar.jpg" target="_blank" rel="noopener"><img src="/tree/sources/qteish-mushajjar.jpg" alt="The printed family chart of the Al Qutaysh al-Fawa'ir: a tree from Imam Ali ibn Abi Talib up the trunk to the family's branches"></a>
+    <p class="ar">مشجر السادة آل قطيش الفواعير في لبنان وفلسطين والأردن</p>
+    <p>The family chart of the Sayyids of Al Qutaysh al-Fawa'ir in Lebanon, Palestine and Jordan. Prepared by the historian and
+       genealogist Wa'il ibn Ibrahim ibn Ahmad al-Fa'ouri al-Rifa'i al-Husayni, 1433 AH / 2011.
+       <a href="/tree/sources/qteish-mushajjar.jpg" target="_blank" rel="noopener">Open full size ↗</a></p>
+  </div>
 </div>
 <aside id="panel" aria-label="Person details"></aside>
 <script>
@@ -541,7 +571,11 @@ function openPanel(id) {
   drawMap(host, places).catch(() => { mapEl.innerHTML = `<div class="empty">The map couldn't load.</div>`; });
 }
 function closePanel() { document.getElementById("panel").classList.remove("open"); }
-document.addEventListener("keydown", e => { if (e.key === "Escape") closePanel(); });
+const sourceView = document.getElementById("source-view");
+document.getElementById("source-btn").onclick = () => { sourceView.hidden = false; };
+sourceView.querySelector(".close").onclick = () => { sourceView.hidden = true; };
+sourceView.onclick = e => { if (e.target === sourceView) sourceView.hidden = true; };   // click outside the box closes it
+document.addEventListener("keydown", e => { if (e.key === "Escape") { sourceView.hidden = true; closePanel(); } });
 
 // The panel under the buttons: the selected person's full name, in English and Arabic.
 function showFullName(p) {

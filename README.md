@@ -64,6 +64,11 @@ Display
 Clicking a card opens a panel with the name taken apart (title, kunya, ism, laqab, nasab, nisba, shuhra,
 honorific, in English and Arabic), the biography and the map.
 
+## Sources
+
+- `sources/qteish-mushajjar.jpg`: the printed chart *Mushajjar al-Sadah Al Qutaysh al-Fawa'ir fi Lubnan wa Filastin wal-Urdun*,
+  prepared by Wa'il ibn Ibrahim ibn Ahmad al-Fa'ouri al-Rifa'i al-Husayni (1433 AH / 2011). Opened by the "Source" button.
+
 ## Previewing locally
 
 The page loads its library from `/tree/vendor/`, so serve a folder that has this repo at `tree/`:
