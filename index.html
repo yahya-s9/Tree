@@ -53,6 +53,11 @@
   #tree.f3 div.card-inner .laqab { color: #e2bb77; }
   #tree.f3 div.card-inner .dates { font-size: 12px; color: rgba(240, 244, 248, .62); }
   #tree.f3 .link { stroke: rgba(232, 223, 206, .55); }
+  /* "My line": the paternal chain from Yahya to Ali in gold. */
+  #tree.f3 div.card_cont.myline div.card-inner { outline: 3px solid #e2bb77; outline-offset: 3px;
+    box-shadow: 0 0 18px rgba(226, 187, 119, .6), 4px 4px 0 rgba(0, 0, 0, .45); }
+  #tree.f3 .link.myline { stroke: #e2bb77; stroke-width: 3px; opacity: 1; }
+  nav button.on { background: #e2bb77; color: #141a29; border-color: #e2bb77; }
   #tree.f3 .link.uncertain { stroke-dasharray: 5 5; stroke: rgba(226, 187, 119, .75); }   /* a parent link still to be verified */
   #tree.f3 div.card-inner .title { font-size: 12px; color: rgba(240, 244, 248, .7); letter-spacing: .04em; }
   #tree.f3 div.card-inner .arabic { font: 700 17px/1.5 "Amiri", serif; direction: rtl; color: #ecd6a4; }
@@ -671,6 +676,24 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   });
   const done = () => setTimeout(() => rail.classList.remove("dragging"), 600);
   gen.addEventListener("change", done); gen.addEventListener("pointerup", done);
+  // "My line": highlight the father-to-son chain from Yahya up to Ali ibn Abi Talib, in every view.
+  const MYLINE = new Set(LINE.slice(0, LINE.findIndex(p => p.id === "ali") + 1).map(p => p.id));
+  let myLineOn = false;
+  const markMyLine = () => {
+    d3.select(chart.cont).selectAll("div.card_cont").classed("myline", d => myLineOn && MYLINE.has(d.data.id));
+    d3.select(chart.svg).selectAll("path.link").classed("myline", l => {
+      if (!myLineOn || l.spouse) return false;
+      const child = l.is_ancestry ? l.source : l.target;
+      const parents = l.is_ancestry ? l.target : l.source;
+      return !!(child && child.data && MYLINE.has(child.data.id) &&
+        [].concat(parents).some(q => q && q.data && MYLINE.has(q.data.id)));
+    });
+  };
+  const lineBtn = document.createElement("button");
+  lineBtn.type = "button"; lineBtn.textContent = "★ My line"; lineBtn.className = "gold";
+  lineBtn.title = "Highlight the line from Yahya to Ali ibn Abi Talib";
+  lineBtn.onclick = () => { myLineOn = !myLineOn; lineBtn.classList.toggle("on", myLineOn); markMyLine(); };
+
   // Keep the rail in step when the tree is moved some other way (a card click, a button).
   // A person marked "parentUncertain" has the line up to their parents drawn dashed, in every view.
   const uncertain = new Set(people.filter(p => p.parentUncertain).map(p => p.id));
@@ -681,6 +704,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   });
   chart.setAfterUpdate(() => {
     markUncertain();
+    markMyLine();
     const id = chart.getMainDatum().id;
     showFullName(PEOPLE[id]);
     const i = LINE.findIndex(p => p.id === id);
@@ -723,6 +747,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     b.onclick = () => jumpTo(p.id);
     nav.append(b);
   }
+  nav.append(lineBtn);   // after the jump buttons
 });
 </script>
 </body>
