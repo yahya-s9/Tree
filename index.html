@@ -287,7 +287,9 @@ function named(p, ar, { all = true, gen = false, prefix = true } = {}) {
   if (!n) return null;
   if (gen) n = genitive(n, ar);
   const lq = list(src.laqab).slice(0, all ? undefined : 1);
-  const body = p.laqabFirst ? [...lq, n].join(" ") : [n, ...lq.map(x => quoteLaqab(x, ar))].join(" ");
+  // laqabFirst: the first laqab goes before the name, any others after (Shams al-Din Ahmad al-Asghar).
+  const body = p.laqabFirst && lq.length ? [lq[0], n, ...lq.slice(1).map(x => quoteLaqab(x, ar))].join(" ")
+                                         : [n, ...lq.map(x => quoteLaqab(x, ar))].join(" ");
   return src.prefix && prefix ? `${src.prefix} ${body}` : body;
 }
 // In a nasab a kunya appears only for someone marked kunyaInNasab (ibn Abi al-Qasim Mohammed).
