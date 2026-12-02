@@ -309,6 +309,11 @@ function named(p, ar, { all = true, gen = false, prefix = true } = {}) {
 // A forefather with a shuhra appears by it (ibn Abd al-Muttalib, not ibn Shaybah), unless that shuhra is itself
 // a nasab (Ali ibn Abi Talib): then his ism is used and the chain carries on.
 function linkName(q, ar) {
+  // nasabLaqabs: which of his laqabs appear in descendants' nasabs (default: all), e.g. only "Shams al-Din", not "Rummanat al-Qabban".
+  if (q.nasabLaqabs) {
+    const keep = i => q.nasabLaqabs.includes(list(q.laqab)[i]);
+    q = { ...q, laqab: list(q.laqab).filter((_, i) => keep(i)), ar: { ...(q.ar || {}), laqab: list((q.ar || {}).laqab).filter((_, i) => keep(i)) } };
+  }
   const sh = (ar ? (q.ar || {}) : q).shuhra;
   const byShuhra = sh && !/ (ibn|bint|بن|بنت) /.test(sh);
   const n = byShuhra ? genitive(sh, ar) : named(q, ar, { gen: true }); if (!n) return null;
@@ -565,7 +570,7 @@ function openPanel(id) {
     ${p.parentUncertain ? `<p class="unverified">The link to ${p.sex === "F" ? "her" : "his"} father is not yet verified (dashed in the tree).</p>` : ""}
     <h3>Biography</h3><div class="bio">${bio || `<p class="none">No biography yet.</p>`}</div>
     ${(p.sources || []).length ? `<h3>Sources</h3><ol class="sources">${p.sources.map(s =>
-      `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join("")}</ol>` : ""}
+      (s.url ? `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>` : `<li>${esc(s.title)}</li>`)).join("")}</ol>` : ""}
     <h3>Where and when</h3>
     <div class="map">${places.length ? "" : `<div class="empty">No places recorded yet.</div>`}</div>
     ${list_ ? `<ol class="places">${list_}</ol>` : ""}`;
