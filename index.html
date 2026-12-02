@@ -268,6 +268,8 @@ function toChartData(people) {
     rels: { parents: [...(p.parents || [])], spouses: [...(p.spouses || [])], children: [] },
   }]));
   const link = (list, id) => { if (!list.includes(id)) list.push(id); };
+  // "altParents": the sources name different fathers; they are listed as parents but are not a couple.
+  const p_alt = d => !!d.data.altParents;
   for (const d of Object.values(byId)) {
     for (const pid of d.rels.parents) {
       if (!byId[pid]) throw new Error(`${d.id}: unknown parent "${pid}"`);
@@ -276,7 +278,7 @@ function toChartData(people) {
     for (const sid of d.rels.spouses) link(byId[sid].rels.spouses, d.id);
     // Two parents of the same child are drawn as a couple.
     const [a, b] = d.rels.parents;
-    if (a && b) { link(byId[a].rels.spouses, b); link(byId[b].rels.spouses, a); }
+    if (a && b && !p_alt(d)) { link(byId[a].rels.spouses, b); link(byId[b].rels.spouses, a); }
   }
   return Object.values(byId);
 }
@@ -439,6 +441,8 @@ function joinProgeny(tree, S, L) {
 // the library draws him once on each line. Keep the highest copy, drop the other with anything above it, and move
 // the dropped copy's child up beside his sibling under their shared father, so the two lines visibly join.
 globalThis.f3PostLayout = (tree, { node_separation: S, level_separation: L, is_horizontal }) => {
+  // Two candidate fathers ("altParents") are not a couple: no marriage line between them.
+  for (const d of tree) if (d.data.data.altParents && d.parents) d.parents.forEach(q => { delete q.coparent; });
   if (is_horizontal) return;
   joinProgeny(tree, S, L);
   const groups = {};
@@ -572,7 +576,8 @@ function openPanel(id) {
     ${arHead ? `<div class="h2ar">${esc(arHead)}</div>` : ""}
     ${life ? `<div class="dates">${esc(life)}</div>` : ""}
     <h3>Name</h3><dl>${rows}</dl>
-    ${p.parentUncertain ? `<p class="unverified">The link to ${p.sex === "F" ? "her" : "his"} father is not yet verified (dashed in the tree).</p>` : ""}
+    ${p.altParents ? `<p class="unverified">The sources differ on ${p.sex === "F" ? "her" : "his"} father: ${(p.parents || []).map(id => PEOPLE[id]).filter(Boolean).map(q => esc(named(q) + (fatherOf(q) ? " ibn " + linkName(fatherOf(q)) : q.nasab ? " " + q.nasab : ""))).join(" <em>or</em> ")} (both dashed in the tree).</p>`
+      : p.parentUncertain ? `<p class="unverified">The link to ${p.sex === "F" ? "her" : "his"} father is not yet verified (dashed in the tree).</p>` : ""}
     <h3>Biography</h3><div class="bio">${bio || `<p class="none">No biography yet.</p>`}</div>
     ${(p.sources || []).length ? `<h3>Sources</h3><ol class="sources">${p.sources.map(s =>
       (s.url ? `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>` : `<li>${esc(s.title)}</li>`)).join("")}</ol>` : ""}

@@ -109,4 +109,5 @@ If the page still looks old after that, the browser has a cached copy: reload it
 
 ## index.html
 
-The interactive view, drawn with family-chart (MIT, github.com/donatso/family-chart).
+The interactive view, drawn with family-chart (MIT, github.com/donatso/family-chart).- `altParents: true`: the sources disagree on this person's father, and `parents` lists each candidate (the first is the one the nasab follows). Each gets its own line instead of being drawn as a couple; add `parentUncertain: true` to dash them. Used for Umar, father of Burhan al-Din Ibrahim al-Ja'bari: the Mawsu'a's Shams al-Din Ahmad Sahib al-Hal vs. the classical biographers' Ibrahim ibn Khalil al-Rab'i.
+

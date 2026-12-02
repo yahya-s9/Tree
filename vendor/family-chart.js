@@ -1191,6 +1191,17 @@
         function handleAncestrySide(d) {
             if (!d.parents)
                 return;
+            // PATCH (yahya.build/tree): a person whose sources disagree on the father ("altParents") gets one
+            // line to each candidate father, instead of one line to the middle of a couple.
+            if (d.data.data && d.data.data.altParents) {
+                d.parents.forEach((q, i) => links.push({
+                    d: Link(d, { x: q.x, y: q.y }),
+                    _d: () => { const _d = { x: d.x, y: d.y }; return Link(_d, { x: d.x, y: d.y }); },
+                    curve: true, id: linkId(d, q) + '-alt' + i, depth: d.depth + 1,
+                    is_ancestry: true, source: d, target: [q, q]
+                }));
+                return;
+            }
             const p1 = d.parents[0];
             const p2 = d.parents[1] || p1;
             const p = { x: getMid(p1, p2, 'x'), y: getMid(p1, p2, 'y') };
