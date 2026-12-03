@@ -558,8 +558,9 @@ function palestineStyle(st) {
   const ISR = ["literal", ["IL", "PS"]];
   const ownSide = side => ["all", ["==", ["get", side], "ISR"], ["!", ["has", side === "adm0_l" ? "adm0_r" : "adm0_l"]]];
   const dropLine = ["any", ["==", ["get", "claimed_by"], "IL"], ownSide("adm0_l"), ownSide("adm0_r")];
-  // Provinces and governorates are modern: no state borders or state names.
-  st.layers = st.layers.filter(l => l.id !== "boundary_state" && l.id !== "place_state");
+  // Modern layers break the old-world feel: no provinces (state borders and names), roads, railways, airports or buildings.
+  const MODERN = ["transportation", "transportation_name", "aeroway", "building"];
+  st.layers = st.layers.filter(l => l.id !== "boundary_state" && l.id !== "place_state" && !MODERN.includes(l["source-layer"]));
   for (const l of st.layers) {
     if (l["source-layer"] === "boundary" && /country/.test(l.id)) l.filter = ["all", l.filter, ["!", dropLine]];
     if (l["source-layer"] === "place" && /country/.test(l.id)) l.filter = ["all", l.filter, ["!", ["in", ["coalesce", ["get", "iso_a2"], ""], ISR]]];
