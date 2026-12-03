@@ -252,7 +252,7 @@
 <body>
 <header>
   <h1>Family Tree</h1>
-  <p>Click a person to centre on them and see their family; click the ↗ in a card's corner for their details. Drag the rail on the left to move through the generations. Drag to pan, scroll to zoom.</p>
+  <p>Click a person to centre on them; ↗ opens their details. Drag the rail on the left to move through the generations. Drag to pan, scroll to zoom.</p>
   <a class="home" href="/">← Home</a>
 </header>
 <nav id="jumps"></nav>
@@ -754,7 +754,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     .setShowSiblingsOfMain(true)
     .setSingleParentEmptyCard(false)    // no blank card for a parent not in family.json
     .setAncestryDepth(5)                // the paternal line runs 40 generations: show 5 at a time,
-    .setProgenyDepth(3);                // click the top card to climb further
+    .setProgenyDepth(5);                // click the top card to climb further; 5 generations down
   const card = chart.setCardHtml();
   // Clicking a card centres the tree on that person, showing their family around them; the small ↗ in its corner
   // opens their panel instead.
