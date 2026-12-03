@@ -549,12 +549,34 @@ function loadMapLibre() {   // only fetched the first time a panel opens
     document.head.append(s);
   });
 }
+// The base map labels Israel and draws the West Bank and Gaza as enclaves. Here the land is labelled Palestine
+// (فلسطين), the internal lines and the Golan claim are dropped (the outer borders with Lebanon, Syria, Jordan and
+// Egypt stay), and place names inside Palestine show their Arabic names instead of Hebrew.
+const PALESTINE = { type: "Polygon", coordinates: [[[34.0, 29.4], [35.1, 29.4], [35.7, 31.2], [35.75, 32.75], [35.95, 33.35],
+  [35.5, 33.4], [35.0, 33.2], [34.0, 31.6], [34.0, 29.4]]] };
+function palestineStyle(st) {
+  const ISR = ["literal", ["IL", "PS"]];
+  const ownSide = side => ["all", ["==", ["get", side], "ISR"], ["!", ["has", side === "adm0_l" ? "adm0_r" : "adm0_l"]]];
+  const dropLine = ["any", ["==", ["get", "claimed_by"], "IL"], ownSide("adm0_l"), ownSide("adm0_r")];
+  for (const l of st.layers) {
+    if (l["source-layer"] === "boundary" && /country/.test(l.id)) l.filter = ["all", l.filter, ["!", dropLine]];
+    if (l["source-layer"] === "place" && /country/.test(l.id)) l.filter = ["all", l.filter, ["!", ["in", ["coalesce", ["get", "iso_a2"], ""], ISR]]];
+    if (l["source-layer"] === "place" && l.layout && l.layout["text-field"] && !/country/.test(l.id))
+      l.layout["text-field"] = ["case", ["all", ["within", PALESTINE], ["has", "name:ar"]],
+        ["concat", ["coalesce", ["get", "name:en"], ["get", "name:latin"], ["get", "name:ar"]], "\n", ["get", "name:ar"]], l.layout["text-field"]];
+  }
+  const tmpl = st.layers.find(l => l.id === "place_country_minor");
+  st.sources.palestine = { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [35.0, 31.35] } } };
+  st.layers.splice(st.layers.indexOf(tmpl), 0, { id: "place_palestine", type: "symbol", source: "palestine",
+    layout: { ...tmpl.layout, "text-field": "Palestine\nفلسطين" }, paint: tmpl.paint });
+  return st;
+}
 async function drawMap(el, places) {
   await loadMapLibre();
   if (!MAP || MAP.getContainer() !== el) {
     if (MAP) MAP.remove();
-    MAP = new maplibregl.Map({ container: el, style: "https://tiles.openfreemap.org/styles/dark",
-      center: [39, 27], zoom: 2.2, attributionControl: { compact: true } });
+    MAP = new maplibregl.Map({ container: el, center: [39, 27], zoom: 2.2, attributionControl: { compact: true } });
+    MAP.setStyle("https://tiles.openfreemap.org/styles/dark", { transformStyle: (_, next) => palestineStyle(next) });
     MAP.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   }
   MARKERS.forEach(m => m.remove()); MARKERS = [];
