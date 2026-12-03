@@ -551,13 +551,15 @@ function loadMapLibre() {   // only fetched the first time a panel opens
 }
 // The base map labels Israel and draws the West Bank and Gaza as enclaves. Here the land is labelled Palestine
 // (فلسطين), the internal lines and the Golan claim are dropped (the outer borders with Lebanon, Syria, Jordan and
-// Egypt stay), and place names inside Palestine show their Arabic names instead of Hebrew.
+// Egypt stay), and place names inside Palestine show their Arabic names instead of Hebrew. Subdivisions are hidden.
 const PALESTINE = { type: "Polygon", coordinates: [[[34.0, 29.4], [35.1, 29.4], [35.7, 31.2], [35.75, 32.75], [35.95, 33.35],
   [35.5, 33.4], [35.0, 33.2], [34.0, 31.6], [34.0, 29.4]]] };
 function palestineStyle(st) {
   const ISR = ["literal", ["IL", "PS"]];
   const ownSide = side => ["all", ["==", ["get", side], "ISR"], ["!", ["has", side === "adm0_l" ? "adm0_r" : "adm0_l"]]];
   const dropLine = ["any", ["==", ["get", "claimed_by"], "IL"], ownSide("adm0_l"), ownSide("adm0_r")];
+  // Provinces and governorates are modern: no state borders or state names.
+  st.layers = st.layers.filter(l => l.id !== "boundary_state" && l.id !== "place_state");
   for (const l of st.layers) {
     if (l["source-layer"] === "boundary" && /country/.test(l.id)) l.filter = ["all", l.filter, ["!", dropLine]];
     if (l["source-layer"] === "place" && /country/.test(l.id)) l.filter = ["all", l.filter, ["!", ["in", ["coalesce", ["get", "iso_a2"], ""], ISR]]];
