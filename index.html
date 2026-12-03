@@ -581,7 +581,9 @@ function palestineStyle(st) {
   // Modern layers break the old-world feel: no borders (country or province), province names, roads, railways,
   // airports or buildings.
   const MODERN = ["boundary", "transportation", "transportation_name", "aeroway", "building"];
-  st.layers = st.layers.filter(l => l.id !== "place_state" && !MODERN.includes(l["source-layer"]));
+  // Modern country names are hidden too; only our own "Palestine / فلسطين" label (added below) names a land.
+  const tmpl = st.layers.find(l => l.id === "place_country_minor");
+  st.layers = st.layers.filter(l => l.id !== "place_state" && !/^place_country/.test(l.id) && !MODERN.includes(l["source-layer"]));
   for (const l of st.layers) {
     if (l["source-layer"] === "place" && /country/.test(l.id)) l.filter = ["all", l.filter, ["!", ["in", ["coalesce", ["get", "iso_a2"], ""], ISR]]];
     if (l["source-layer"] === "place" && l.layout && l.layout["text-field"] && !/country/.test(l.id))
@@ -608,10 +610,10 @@ function palestineStyle(st) {
   st.layers.splice(st.layers.findIndex(l => l.id === "water"), 0, { id: "muslim_share", type: "fill", source: "muslims",
     paint: { "fill-color": MUSLIM_EXPR, "fill-outline-color": MUSLIM_EXPR, "fill-opacity": 1 } });   // outline in the fill colour: no seams between regions
   st.projection = { type: "globe" };   // true areas: a globe instead of Mercator
-  const tmpl = st.layers.find(l => l.id === "place_country_minor");
   st.sources.palestine = { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [35.0, 31.35] } } };
-  st.layers.splice(st.layers.indexOf(tmpl), 0, { id: "place_palestine", type: "symbol", source: "palestine",
-    layout: { ...tmpl.layout, "text-field": "Palestine\nفلسطين" }, paint: tmpl.paint });
+  st.layers.splice(st.layers.findIndex(l => l.type === "symbol" && l["source-layer"] === "place"), 0, { id: "place_palestine", type: "symbol", source: "palestine",
+    layout: { ...tmpl.layout, "text-field": "Palestine\nفلسطين" },
+    paint: { "text-color": INK, "text-halo-color": HALO, "text-halo-width": 1.4 } });
   return st;
 }
 async function drawMap(el, places) {
