@@ -178,6 +178,18 @@
     padding: 3px 6px; border-radius: 10px; background: rgba(241, 231, 208, .9); color: #5b4632; font-size: 10px; pointer-events: auto; }
   #panel .map .legend span { margin: 0 4px; }
   #panel .map .legend i { width: 12px; height: 10px; display: inline-block; }
+  #panel .map .mode { position: absolute; left: 6px; bottom: 6px; z-index: 3; display: flex; border-radius: 10px; overflow: hidden;
+    border: 1px solid rgba(91, 70, 50, .4); }
+  #panel .map .mode button { border: 0; padding: 3px 8px; font: 600 10px system-ui, sans-serif; cursor: pointer;
+    background: rgba(241, 231, 208, .92); color: #5b4632; }
+  #panel .map .mode button.on { background: #5b4632; color: #f1e7d0; }
+  #panel .map .ee-zoom { position: absolute; right: 8px; top: 8px; z-index: 2; display: flex; flex-direction: column;
+    border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 2px rgba(0, 0, 0, .1); }
+  #panel .map .ee-zoom button { width: 29px; height: 29px; border: 0; background: #fff; font-size: 18px; cursor: pointer; color: #333; }
+  #panel .map .ee-zoom button + button { border-top: 1px solid #ddd; }
+  #panel .map .ee-credit { position: absolute; right: 6px; bottom: 4px; z-index: 2; font-size: 10px; color: rgba(91, 70, 50, .7); }
+  #panel .map .ee-tip { position: absolute; z-index: 4; max-width: 200px; padding: 6px 8px; border-radius: 6px; white-space: pre-line;
+    background: #fff; color: #333; font-size: 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); pointer-events: none; }
   #panel .map .empty { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none;
     color: #5b4632; font-size: 14px; text-shadow: 0 0 4px #efe4cc, 0 0 2px #efe4cc; }
   #panel ol.sources { margin: 0; padding-left: 22px; font-size: 13px; line-height: 1.45; }
@@ -592,6 +604,7 @@ function palestineStyle(st) {
   st.sources.muslims = { type: "geojson", data: BASE + "data/muslim-share.geojson" };
   st.layers.splice(st.layers.findIndex(l => l.id === "water"), 0, { id: "muslim_share", type: "fill", source: "muslims",
     paint: { "fill-color": ["step", ["get", "p"], ...MUSLIM_STEPS.flatMap(([c, v]) => v == null ? [c] : [c, v])], "fill-opacity": 0.85 } });
+  st.projection = { type: "globe" };   // true areas: a globe instead of Mercator
   const tmpl = st.layers.find(l => l.id === "place_country_minor");
   st.sources.palestine = { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [35.0, 31.35] } } };
   st.layers.splice(st.layers.indexOf(tmpl), 0, { id: "place_palestine", type: "symbol", source: "palestine",
@@ -652,6 +665,92 @@ async function drawMap(el, places) {
   renderPins();
 }
 
+// ---- The Equal Earth map: the same shading and pins drawn with d3 on a canvas, in a true-to-area flat projection.
+let MUSLIM_DATA = null;
+const muslimColor = v => { if (v == null) return "#e9dcbd"; for (const [c, t] of MUSLIM_STEPS) if (t == null || v < t) return c; };
+function drawEqualEarth(el, places) {
+  const W = el.clientWidth, H = el.clientHeight, dpr = window.devicePixelRatio || 1;
+  const canvas = document.createElement("canvas"); canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.cssText = `width:${W}px;height:${H}px;display:block;cursor:grab`; el.append(canvas);
+  const ctx = canvas.getContext("2d"), tip = document.createElement("div"); tip.className = "ee-tip"; tip.hidden = true; el.append(tip);
+  const proj = d3.geoEqualEarth().fitExtent([[4, 4], [W - 4, H - 4]], { type: "Sphere" });
+  const svgPath = d3.geoPath(proj);
+  const sphere = new Path2D(svgPath({ type: "Sphere" })), grat = new Path2D(svgPath(d3.geoGraticule10()));
+  const pts = places.filter(q => typeof q.lat === "number" && typeof q.lon === "number").map((q, i) => ({ q, i, xy: proj([q.lon, q.lat]) }));
+  const route = pts.length > 1 ? new Path2D(svgPath({ type: "LineString", coordinates: pts.map(({ q }) => [q.lon, q.lat]) })) : null;
+  let shapes = [], t = d3.zoomIdentity, groups = [];
+  const pinText = q => [q.place, [q.from, q.to].filter(Boolean).join("–"), q.note].filter(Boolean).join(" · ");
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(dpr * t.k, 0, 0, dpr * t.k, dpr * t.x, dpr * t.y);
+    ctx.fillStyle = "#bccac3"; ctx.fill(sphere);
+    ctx.lineWidth = .6 / t.k; ctx.strokeStyle = "rgba(91, 70, 50, .12)"; ctx.stroke(grat);
+    for (const s of shapes) { ctx.fillStyle = s.c; ctx.fill(s.path); ctx.strokeStyle = s.c; ctx.lineWidth = .5 / t.k; ctx.stroke(s.path); }
+    ctx.lineWidth = 1 / t.k; ctx.strokeStyle = "rgba(91, 70, 50, .5)"; ctx.stroke(sphere);
+    if (route) { ctx.setLineDash([4 / t.k, 4 / t.k]); ctx.lineWidth = 2 / t.k; ctx.strokeStyle = "#9a6b2f"; ctx.stroke(route); ctx.setLineDash([]); }
+    // Pins in screen space; ones closer than 26 px share a pin (as on the globe map).
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); groups = [];
+    for (const p of pts) {
+      const [x, y] = t.apply(p.xy), g = groups.find(g => Math.hypot(g.x - x, g.y - y) < 26);
+      g ? g.items.push(p) : groups.push({ x, y, items: [p] });
+    }
+    ctx.font = "600 11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const g of groups) {
+      const label = g.items.map(p => p.i + 1).join("·"), w = Math.max(22, ctx.measureText(label).width + 12);
+      ctx.beginPath(); ctx.roundRect(g.x - w / 2, g.y - 11, w, 22, 11);
+      ctx.fillStyle = "#e2bb77"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#141a29"; ctx.stroke();
+      ctx.fillStyle = "#141a29"; ctx.fillText(label, g.x, g.y + .5);
+      const name = g.items.map(p => p.q.place.split(",")[0]).filter((v, i, a) => a.indexOf(v) === i).join(" / ");
+      ctx.font = "600 11px system-ui, sans-serif"; ctx.textAlign = "left";
+      ctx.lineWidth = 3; ctx.strokeStyle = "rgba(241, 231, 208, .9)"; ctx.strokeText(name, g.x + w / 2 + 4, g.y);
+      ctx.fillStyle = "#5b4632"; ctx.fillText(name, g.x + w / 2 + 4, g.y); ctx.textAlign = "center";
+    }
+  }
+  const zoom = d3.zoom().scaleExtent([1, 60]).translateExtent([[0, 0], [W, H]])
+    .on("start", () => { canvas.style.cursor = "grabbing"; tip.hidden = true; })
+    .on("zoom", e => { t = e.transform; draw(); }).on("end", () => { canvas.style.cursor = "grab"; });
+  const sel = d3.select(canvas).call(zoom);
+  // Start on the pins: one pin close up, several fitted in view, none the whole world.
+  if (pts.length) {
+    const xs = pts.map(p => p.xy[0]), ys = pts.map(p => p.xy[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const k = Math.min(30, pts.length === 1 ? 12 : Math.min((W - 200) / Math.max(x1 - x0, 1), (H - 70) / Math.max(y1 - y0, 1)));
+    sel.call(zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(Math.max(1, k)).translate(-(x0 + x1) / 2 - 30 / Math.max(1, k), -(y0 + y1) / 2));
+  } else draw();
+  canvas.addEventListener("click", e => {
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const g = groups.find(g => Math.hypot(g.x - x, g.y - y) < 14);
+    if (!g) { tip.hidden = true; return; }
+    tip.textContent = g.items.map(p => `${p.i + 1}. ${pinText(p.q)}`).join("\n");
+    tip.style.left = Math.min(x + 12, W - 180) + "px"; tip.style.top = Math.max(y - 10, 4) + "px"; tip.hidden = false;
+  });
+  const zb = document.createElement("div"); zb.className = "ee-zoom";
+  zb.innerHTML = `<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button>`;
+  zb.children[0].onclick = () => sel.transition().duration(250).call(zoom.scaleBy, 2);
+  zb.children[1].onclick = () => sel.transition().duration(250).call(zoom.scaleBy, .5);
+  el.append(zb);
+  const credit = document.createElement("div"); credit.className = "ee-credit"; credit.textContent = "Equal Earth · Natural Earth"; el.append(credit);
+  (MUSLIM_DATA ||= fetch(BASE + "data/muslim-share.geojson").then(r => r.json())).then(geo => {
+    shapes = geo.features.map(f => ({ c: muslimColor(f.properties.p), path: new Path2D(svgPath(f)) })); draw();
+  });
+}
+// The panel map can be a globe (MapLibre, with town names and rivers) or a flat Equal Earth map (d3); the choice is remembered.
+let MAP_MODE = localStorage.getItem("tree-map-mode") === "flat" ? "flat" : "globe";
+function renderMap(mapEl, places) {
+  mapEl.querySelectorAll(".host").forEach(h => h.remove());
+  if (MAP) { MAP.remove(); MAP = null; }
+  const host = document.createElement("div"); host.className = "host"; host.style.cssText = "position:absolute;inset:0"; mapEl.prepend(host);
+  if (MAP_MODE === "flat") drawEqualEarth(host, places);
+  else drawMap(host, places).catch(() => { host.innerHTML = `<div class="empty">The map couldn't load.</div>`; });
+  let sw = mapEl.querySelector(".mode");
+  if (!sw) { sw = document.createElement("div"); sw.className = "mode"; mapEl.append(sw); }
+  sw.innerHTML = `<button type="button" data-m="globe">Globe</button><button type="button" data-m="flat">Equal Earth</button>`;
+  sw.querySelectorAll("button").forEach(b => {
+    b.classList.toggle("on", b.dataset.m === MAP_MODE);
+    b.onclick = () => { MAP_MODE = b.dataset.m; localStorage.setItem("tree-map-mode", MAP_MODE); renderMap(mapEl, places); };
+  });
+}
+
 function openPanel(id) {
   const p = PEOPLE[id], a = p.ar || {}, panel = document.getElementById("panel");
   const head = p.shuhra ?? named(p, false, { all: false, prefix: false }) ?? nameOf(p) ?? "Unknown";
@@ -701,9 +800,7 @@ function openPanel(id) {
   panel.classList.add("open");
   panel.scrollTop = 0;
   const mapEl = panel.querySelector(".map");
-  const host = document.createElement("div"); host.style.cssText = "position:absolute;inset:0"; mapEl.append(host);
-  if (MAP) { MAP.remove(); MAP = null; }
-  drawMap(host, places).catch(() => { mapEl.innerHTML = `<div class="empty">The map couldn't load.</div>`; });
+  renderMap(mapEl, places);
 }
 function closePanel() { document.getElementById("panel").classList.remove("open"); }
 const sourceView = document.getElementById("source-view");
