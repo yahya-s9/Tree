@@ -550,19 +550,16 @@ function loadMapLibre() {   // only fetched the first time a panel opens
   });
 }
 // The base map labels Israel and draws the West Bank and Gaza as enclaves. Here the land is labelled Palestine
-// (فلسطين), the internal lines and the Golan claim are dropped (the outer borders with Lebanon, Syria, Jordan and
-// Egypt stay), and place names inside Palestine show their Arabic names instead of Hebrew. Subdivisions are hidden.
+// (فلسطين), and place names inside Palestine show their Arabic names instead of Hebrew. No borders are drawn.
 const PALESTINE = { type: "Polygon", coordinates: [[[34.0, 29.4], [35.1, 29.4], [35.7, 31.2], [35.75, 32.75], [35.95, 33.35],
   [35.5, 33.4], [35.0, 33.2], [34.0, 31.6], [34.0, 29.4]]] };
 function palestineStyle(st) {
   const ISR = ["literal", ["IL", "PS"]];
-  const ownSide = side => ["all", ["==", ["get", side], "ISR"], ["!", ["has", side === "adm0_l" ? "adm0_r" : "adm0_l"]]];
-  const dropLine = ["any", ["==", ["get", "claimed_by"], "IL"], ownSide("adm0_l"), ownSide("adm0_r")];
-  // Modern layers break the old-world feel: no provinces (state borders and names), roads, railways, airports or buildings.
-  const MODERN = ["transportation", "transportation_name", "aeroway", "building"];
-  st.layers = st.layers.filter(l => l.id !== "boundary_state" && l.id !== "place_state" && !MODERN.includes(l["source-layer"]));
+  // Modern layers break the old-world feel: no borders (country or province), province names, roads, railways,
+  // airports or buildings.
+  const MODERN = ["boundary", "transportation", "transportation_name", "aeroway", "building"];
+  st.layers = st.layers.filter(l => l.id !== "place_state" && !MODERN.includes(l["source-layer"]));
   for (const l of st.layers) {
-    if (l["source-layer"] === "boundary" && /country/.test(l.id)) l.filter = ["all", l.filter, ["!", dropLine]];
     if (l["source-layer"] === "place" && /country/.test(l.id)) l.filter = ["all", l.filter, ["!", ["in", ["coalesce", ["get", "iso_a2"], ""], ISR]]];
     if (l["source-layer"] === "place" && l.layout && l.layout["text-field"] && !/country/.test(l.id))
       l.layout["text-field"] = ["case",
