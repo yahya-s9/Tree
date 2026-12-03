@@ -578,6 +578,9 @@ function palestineStyle(st) {
 }
 async function drawMap(el, places) {
   await loadMapLibre();
+  // MapLibre draws text itself: Arabic needs the RTL plugin to be joined and laid out right to left.
+  if (maplibregl.getRTLTextPluginStatus() === "unavailable")
+    maplibregl.setRTLTextPlugin("https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js", false);
   if (!MAP || MAP.getContainer() !== el) {
     if (MAP) MAP.remove();
     MAP = new maplibregl.Map({ container: el, center: [39, 27], zoom: 2.2, attributionControl: { compact: true } });
