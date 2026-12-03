@@ -114,8 +114,18 @@ The interactive view, drawn with family-chart (MIT, github.com/donatso/family-ch
 
 ## Map shading
 
-`data/muslim-share.geojson` shades each country by the approximate share of its population that is Muslim (mostly
-Pew Research Center estimates, rounded), in greens from palest (under 1%) to darkest (90% and over). It is built from
-Natural Earth's 1:50m countries by `data/build-muslim-share.py`, which holds the numbers; Israel and the West Bank and
-Gaza are joined into one "Palestine" with the share of their combined population. To change a number, edit the table
-in that script and run `python3 -I data/build-muslim-share.py ne_50m_admin_0_countries.geojson data/muslim-share.geojson`.
+The panel map has two views, switched in its bottom-left corner (the choice is remembered): a **globe** (MapLibre on
+OpenFreeMap tiles, with town names and rivers) and a flat **Equal Earth** map (drawn with d3 on a canvas). Both show
+the land shaded by the approximate share of each region's population that is Muslim, in greens from palest (under
+1%) to darkest (90% and over).
+
+`data/muslim-share.geojson` holds Natural Earth's 1:10m states and provinces, simplified, each with its share `p`. It
+is built by `data/build-muslim-share.py`, which holds all the numbers: census and survey figures by state, province or
+district for the countries that have them (India, Pakistan, Nigeria, China, Russia, Indonesia, Malaysia, the
+Philippines, Ethiopia, Kenya, the UK, the US and others, each noted in the script), and each country's overall figure
+(mostly Pew Research Center) for the rest. All are rounded and approximate. Israel and the West Bank and Gaza are one
+"Palestine", shaded with the share of their combined population. To change a number, edit the script and run:
+
+    python3 -I data/build-muslim-share.py ne_10m_admin_1_states_provinces.geojson data/muslim-share.geojson
+
+(The Natural Earth file is at github.com/nvkelso/natural-earth-vector, `geojson/`.)

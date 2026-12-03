@@ -572,6 +572,7 @@ const PALESTINE = { type: "Polygon", coordinates: [[[34.0, 29.4], [35.1, 29.4], 
 // [colour, share from which the next colour starts]; the last colour runs to 100%.
 const MUSLIM_STEPS = [["#eef2dc", 1], ["#dde8c3", 5], ["#c7dba6", 10], ["#a9c985", 25], ["#86b165", 50], ["#5f9548", 75],
   ["#3f7a35", 90], ["#245c27", null]];
+const MUSLIM_EXPR = ["step", ["get", "p"], ...MUSLIM_STEPS.flatMap(([c, v]) => v == null ? [c] : [c, v])];
 const MUSLIM_BINS = ["<1", "1–5", "5–10", "10–25", "25–50", "50–75", "75–90", "90+"];
 function palestineStyle(st) {
   const ISR = ["literal", ["IL", "PS"]];
@@ -603,7 +604,7 @@ function palestineStyle(st) {
   // Countries shaded by the share of their people who are Muslim, all in green: the lower the share, the paler.
   st.sources.muslims = { type: "geojson", data: BASE + "data/muslim-share.geojson" };
   st.layers.splice(st.layers.findIndex(l => l.id === "water"), 0, { id: "muslim_share", type: "fill", source: "muslims",
-    paint: { "fill-color": ["step", ["get", "p"], ...MUSLIM_STEPS.flatMap(([c, v]) => v == null ? [c] : [c, v])], "fill-opacity": 0.85 } });
+    paint: { "fill-color": MUSLIM_EXPR, "fill-outline-color": MUSLIM_EXPR, "fill-opacity": 1 } });   // outline in the fill colour: no seams between regions
   st.projection = { type: "globe" };   // true areas: a globe instead of Mercator
   const tmpl = st.layers.find(l => l.id === "place_country_minor");
   st.sources.palestine = { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [35.0, 31.35] } } };
@@ -785,7 +786,7 @@ function openPanel(id) {
       (s.url ? `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>` : `<li>${esc(s.title)}</li>`)).join("")}</ol>` : ""}
     <h3>Where and when</h3>
     <div class="map">${places.length ? "" : `<div class="empty">No places recorded yet.</div>`}
-      <div class="legend" title="Approximate share of each country's population that is Muslim (mostly Pew Research Center estimates). Palestine is shaded as one land.">
+      <div class="legend" title="Approximate share of each region's population that is Muslim: census and survey figures by state or province where available, the country's overall figure elsewhere. Palestine is shaded as one land.">
         <span>Muslim %</span>${MUSLIM_STEPS.map(([c], i) => `<i style="background:${c}" title="${MUSLIM_BINS[i]}%"></i>`).join("")}<span>${MUSLIM_BINS[0]} → ${MUSLIM_BINS.at(-1)}</span></div></div>
     ${list_ ? `<ol class="places">${list_}</ol>` : ""}`;
   panel.querySelector(".close").onclick = closePanel;
