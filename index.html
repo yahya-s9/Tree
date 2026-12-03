@@ -48,6 +48,7 @@
     box-shadow: 4px 4px 0 rgba(0, 0, 0, .45);
   }
   /* The selected person gets the highlight; the library's own "main" card (the view's root, usually the grandfather) doesn't. */
+  #tree.f3 div.card_cont.virtual, #tree.f3 path.link.virtual { display: none; }   /* the hidden root joining two families */
   #tree.f3 div.card-main div.card-inner { outline: none; box-shadow: 4px 4px 0 rgba(0, 0, 0, .45); }
   #tree.f3 div.card_cont.sel div.card-inner { border-color: #e2bb77; outline: 4px solid rgba(220, 220, 220, 1);
     box-shadow: 0 0 20px 0 rgba(0, 0, 0, .8); }
@@ -351,6 +352,9 @@ function toChartData(people) {
     const [a, b] = d.rels.parents;
     if (a && b && !p_alt(d)) { link(byId[a].rels.spouses, b); link(byId[b].rels.spouses, a); }
   }
+  // A hidden root, used to show two families side by side (the selected person's father's and mother's sides): goTo
+  // sets its children to the two grandparents. Its card and lines are never shown.
+  byId.__root = { id: "__root", data: { gender: "M", id: "__root", virtual: true }, rels: { parents: [], spouses: [], children: [] } };
   return Object.values(byId);
 }
 
@@ -450,6 +454,7 @@ const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, 
 
 function cardHtml(d) {
   const p = d.data.data;
+  if (p.virtual) return `<div class="card-inner virtual"></div>`;
   const name = label(p);
   const yr = t => (String(t).match(/\d{3,4}(?!.*\d{3,4})/) || [t])[0];   // "3 Oct 2001" → 2001 on the card
   const dates = p.born || p.died ? `<div class="dates">${p.died ? `${p.born ? yr(p.born) : "?"} – ${yr(p.died)}` : `b. ${yr(p.born)}`}</div>` : "";
@@ -511,10 +516,38 @@ function joinProgeny(tree, S, L) {
 // ---- Repeated ancestors. When two lines meet at one forefather (Ali's and the Prophet's ﷺ, at Abd al-Muttalib),
 // the library draws him once on each line. Keep the highest copy, drop the other with anything above it, and move
 // the dropped copy's child up beside his sibling under their shared father, so the two lines visibly join.
+// ---- Both sides of a family under the hidden root (see goTo): the library lays the father's and the mother's sides
+// out as two separate branches, far apart. Slide the mother's side over until, on every row, it sits one card from
+// the father's side, so the two parents end up next to each other (joinProgeny then joins them as a couple). The
+// father's copy of the mother as his spouse is left out of the measuring: it is about to be replaced by the real one.
+function closeSides(tree, S) {
+  const v = tree.find(d => d.data && d.data.data.virtual);
+  if (!v || !v.children || v.children.length < 2) return;
+  const topOf = n => { for (let x = n; x; ) { const up = x.added ? x.spouse : x.parent; if (!up) return null; if (up === v) return x; x = up; } return null; };
+  // Anyone drawn on both sides is resolved by joinProgeny: children are kept under their father (left), and a spouse
+  // copy gives way to the real person. Measure only what will remain.
+  const right = v.children[1], nodes = tree.filter(n => n !== v && !n.is_ancestry && n.data);
+  const side = new Map(nodes.map(n => [n, topOf(n) === right ? "R" : topOf(n) ? "L" : null]));
+  const realOn = sd => new Set(nodes.filter(n => !n.added && side.get(n) === sd).map(n => n.data.id));
+  const realL = realOn("L"), realR = realOn("R");
+  const L = new Map(), R = new Map();
+  for (const n of nodes) {
+    const sd = side.get(n), id = n.data.id;
+    if (sd === "R" && !realL.has(id)) R.set(n.y, Math.min(R.get(n.y) ?? Infinity, n.x));
+    if (sd === "L" && !(n.added && realR.has(id))) L.set(n.y, Math.max(L.get(n.y) ?? -Infinity, n.x));
+  }
+  let gap = Infinity;
+  for (const [y, minR] of R) if (L.has(y)) gap = Math.min(gap, minR - L.get(y));
+  const dx = gap - S;
+  if (!isFinite(dx) || dx <= 0) return;
+  for (const n of nodes) if (side.get(n) === "R") { n.x -= dx; if (n.sx !== undefined) n.sx -= dx; }
+}
+
 globalThis.f3PostLayout = (tree, { node_separation: S, level_separation: L, is_horizontal }) => {
   // Two candidate fathers ("altParents") are not a couple: no marriage line between them.
   for (const d of tree) if (d.data.data.altParents && d.parents) d.parents.forEach(q => { delete q.coparent; });
   if (is_horizontal) return;
+  closeSides(tree, S);
   joinProgeny(tree, S, L);
   const groups = {};
   tree.filter(d => d.is_ancestry && d.data).forEach(d => (groups[d.data.id] ||= []).push(d));
@@ -778,14 +811,28 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   // selected card, which keeps the gold border.
   const UP = 2, DOWN = 2;
   let SEL = "yahya";
-  const rootFor = id => { let r = PEOPLE[id], k = 0; for (let f; k < UP && (f = fatherOf(r)); k++) r = f; return [r.id, k]; };
+  // The root: the grandfather on the father's line; if that line stops short (Sahar's father's parents aren't
+  // recorded), whichever ancestor up to UP generations has the most descendants (for Sahar, her grandfather Sharaf,
+  // so her mother Salwa's whole family shows).
+  const descCount = id => { const seen = new Set(), st = [id]; while (st.length) { const x = st.pop();
+    for (const c of people) if ((c.parents || []).includes(x) && !seen.has(c.id)) { seen.add(c.id); st.push(c.id); } } return seen.size; };
+  const rootFor = id => {
+    let r = PEOPLE[id], k = 0; for (let f; k < UP && (f = fatherOf(r)); k++) r = f;
+    if (k === UP) return [r.id, k];
+    let best = [r.id, k, descCount(r.id)], gen = [id];
+    for (let g = 1; g <= UP; g++) {
+      gen = gen.flatMap(i => (PEOPLE[i].parents || []).filter(q => PEOPLE[q]));
+      for (const a of gen) { const n = descCount(a); if (n > best[2]) best = [a, g, n]; }
+    }
+    return [best[0], best[1]];
+  };
   // Fit the whole family drawn below the root if that keeps the cards readable (at least 55%); otherwise centre on the
   // selected card at full size.
   function centreOn(id, transition_time) {
     const data = chart.store.getTree().data, d = data.find(d => d.data.id === id);
     if (!d) return;
     const svg_dim = chart.svg.getBoundingClientRect();
-    const fam = data.filter(n => !n.is_ancestry && !n.sibling);   // everyone drawn below the root (not the root's own brothers)
+    const fam = data.filter(n => !n.is_ancestry && !n.sibling && !n.data.data.virtual);   // everyone drawn below the root (not the root's own brothers)
     const HW = 110, HH = 70, xs = fam.map(n => n.x), ys = fam.map(n => n.y);
     const RAIL = window.innerWidth < 640 ? 40 : 220;   // keep clear of the generation rail's labels on the left
     const w = Math.max(...xs) - Math.min(...xs) + 2 * HW + RAIL, h = Math.max(...ys) - Math.min(...ys) + 2 * HH;
@@ -798,10 +845,39 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     f3.handlers.treeFit({ svg: chart.svg, svg_dim, transition_time,
       tree_dim: { width: svg_dim.width / k, height: svg_dim.height / k, x_off: svg_dim.width / k / 2 - d.x, y_off: svg_dim.height / k / 2 - d.y } });
   }
+  // When the selected person's mother's parents are known too, both families are drawn under the hidden root: the
+  // father's father on the left, and on the right whichever of the mother's parents has more children (Yahya: his
+  // grandmother Salwa, with both her husbands and daughters). The two parents meet as a couple (joinProgeny), and
+  // each side's line is sorted towards the middle so the marriage line stays short.
+  const motherOf = p => (p.parents || []).map(i => PEOPLE[i]).find(q => q && q.sex === "F");
+  const kids = id => people.filter(q => (q.parents || []).includes(id)).length;
+  function bothSides(id) {
+    let r = PEOPLE[id], k = 0; for (let f; k < UP && (f = fatherOf(r)); k++) r = f;   // the father's line only
+    const proot = r.id, mom = motherOf(PEOPLE[id]);
+    if (k < UP || !mom) return null;
+    const mp = (mom.parents || []).filter(i => PEOPLE[i]).sort((a, b) => kids(b) - kids(a) || (PEOPLE[a].sex === "M" ? -1 : 1));
+    if (!mp.length || mp[0] === proot) return null;
+    // The two parents: the father goes last among his siblings, the mother first among hers.
+    return { proot, mroot: mp[0], other: mp.find(i => i !== mp[0]), lineL: new Set([fatherOf(PEOPLE[id]).id]), lineR: new Set([mom.id]) };
+  }
   function goTo(id, transition_time = 700) {
     if (PEOPLE[id].jump && childOf(id)) return jumpTo(id);
     SEL = id;
-    const [root, k] = rootFor(id);
+    let [root, k] = rootFor(id);
+    const both = bothSides(id);
+    if (both) {
+      const v = chart.store.getData().find(d => d.id === "__root");
+      v.rels.children = [both.proot, both.mroot];
+      // With two spouses the layout puts a woman's second spouse (a man's first) on the left, the inner side here:
+      // make that the mother's other parent, so the mother's branch sits next to the father's.
+      const mr = chart.store.getData().find(d => d.id === both.mroot), sp = mr.rels.spouses;
+      if (both.other && sp.length === 2 && sp.includes(both.other)) {
+        const want = PEOPLE[both.mroot].sex === "F" ? 1 : 0;
+        if (sp[want] !== both.other) sp.reverse();
+      }
+      root = "__root"; k = UP + 1;
+      chart.setSortChildrenFunction((a, b) => (both.lineL.has(a.id) - both.lineL.has(b.id)) - (both.lineR.has(a.id) - both.lineR.has(b.id)));
+    } else chart.setSortChildrenFunction(undefined);
     chart.setProgenyDepth(k + DOWN);
     chart.updateMainId(root);
     chart.updateTree({ tree_position: "inherit", transition_time });
@@ -867,7 +943,8 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   chart.setAfterUpdate(() => {
     markUncertain();
     markMyLine();
-    d3.select(chart.cont).selectAll("div.card_cont").classed("sel", d => d.data.id === SEL);
+    d3.select(chart.cont).selectAll("div.card_cont").classed("sel", d => d.data.id === SEL).classed("virtual", d => !!d.data.data.virtual);
+    d3.select(chart.svg).selectAll("path.link").classed("virtual", l => [].concat(l.source, l.target).some(q => q && q.data && q.data.data.virtual));
     const id = SEL;
     showFullName(PEOPLE[id]);
     const i = LINE.findIndex(p => p.id === id);
