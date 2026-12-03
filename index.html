@@ -187,10 +187,6 @@
   #panel .bio p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; }
   #panel .bio .ar { font: 400 18px/1.7 "Amiri", serif; direction: rtl; text-align: right; color: #ecd6a4; }
   #panel .map { height: 240px; border: 2px solid rgba(232, 223, 206, .5); background: #efe4cc; position: relative; }
-  #panel .map .legend { position: absolute; left: 6px; top: 6px; z-index: 2; display: flex; align-items: center; gap: 1px;
-    padding: 3px 6px; border-radius: 10px; background: rgba(241, 231, 208, .9); color: #5b4632; font-size: 10px; pointer-events: auto; }
-  #panel .map .legend span { margin: 0 4px; }
-  #panel .map .legend i { width: 12px; height: 10px; display: inline-block; }
   #panel .map .empty { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none;
     color: #5b4632; font-size: 14px; text-shadow: 0 0 4px #efe4cc, 0 0 2px #efe4cc; }
   #panel ol.sources { margin: 0; padding-left: 22px; font-size: 13px; line-height: 1.45; }
@@ -571,11 +567,6 @@ function loadMapLibre() {   // only fetched the first time a panel opens
 // (فلسطين), and place names inside Palestine show their Arabic names instead of Hebrew. No borders are drawn.
 const PALESTINE = { type: "Polygon", coordinates: [[[34.0, 29.4], [35.1, 29.4], [35.7, 31.2], [35.75, 32.75], [35.95, 33.35],
   [35.5, 33.4], [35.0, 33.2], [34.0, 31.6], [34.0, 29.4]]] };
-// [colour, share from which the next colour starts]; the last colour runs to 100%.
-const MUSLIM_STEPS = [["#f1f5e4", 1], ["#e1ebc8", 2], ["#cfe0ad", 5], ["#b6d190", 10], ["#97bd72", 25], ["#75a457", 50],
-  ["#548a42", 75], ["#376f31", 90], ["#1f5424", null]];
-const MUSLIM_EXPR = ["step", ["get", "p"], ...MUSLIM_STEPS.flatMap(([c, v]) => v == null ? [c] : [c, v])];
-const MUSLIM_BINS = ["<1", "1–2", "2–5", "5–10", "10–25", "25–50", "50–75", "75–90", "90+"];
 function palestineStyle(st) {
   const ISR = ["literal", ["IL", "PS"]];
   // Modern layers break the old-world feel: no borders (country or province), province names, roads, railways,
@@ -605,10 +596,6 @@ function palestineStyle(st) {
       pt["text-halo-color"] = HALO; pt["text-halo-width"] = 1.2;
     }
   }
-  // Countries shaded by the share of their people who are Muslim, all in green: the lower the share, the paler.
-  st.sources.muslims = { type: "geojson", data: BASE + "data/muslim-share.geojson" };
-  st.layers.splice(st.layers.findIndex(l => l.id === "water"), 0, { id: "muslim_share", type: "fill", source: "muslims",
-    paint: { "fill-color": MUSLIM_EXPR, "fill-outline-color": MUSLIM_EXPR, "fill-opacity": 1 } });   // outline in the fill colour: no seams between regions
   st.projection = { type: "globe" };   // true areas: a globe instead of Mercator
   st.sources.palestine = { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [35.0, 31.35] } } };
   st.layers.splice(st.layers.findIndex(l => l.type === "symbol" && l["source-layer"] === "place"), 0, { id: "place_palestine", type: "symbol", source: "palestine",
@@ -712,9 +699,7 @@ function openPanel(id) {
       (s.url ? `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>` : `<li>${esc(s.title)}</li>`)).join("")}</ol>` : ""}
     </div><div class="col-b">
     <h3>Where and when</h3>
-    <div class="map">${places.length ? "" : `<div class="empty">No places recorded yet.</div>`}
-      <div class="legend" title="Approximate share of each region's population that is Muslim: census and survey figures by state or province where available, the country's overall figure elsewhere. Palestine is shaded as one land.">
-        <span>Muslim %</span>${MUSLIM_STEPS.map(([c], i) => `<i style="background:${c}" title="${MUSLIM_BINS[i]}%"></i>`).join("")}<span>0 → 100</span></div></div>
+    <div class="map">${places.length ? "" : `<div class="empty">No places recorded yet.</div>`}</div>
     ${list_ ? `<ol class="places">${list_}</ol>` : ""}
     </div></div>`;
   panel.querySelector(".close").onclick = closePanel;

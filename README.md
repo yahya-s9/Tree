@@ -110,21 +110,3 @@ If the page still looks old after that, the browser has a cached copy: reload it
 ## index.html
 
 The interactive view, drawn with family-chart (MIT, github.com/donatso/family-chart).- `altParents: true`: the sources disagree on this person's father, and `parents` lists each candidate (the first is the one the nasab follows). Each gets its own line instead of being drawn as a couple; add `parentUncertain: true` to dash them. Used for Umar, father of Burhan al-Din Ibrahim al-Ja'bari: the Mawsu'a's Shams al-Din Ahmad Sahib al-Hal vs. the classical biographers' Ibrahim ibn Khalil al-Rab'i.
-
-
-## Map shading
-
-The panel map is a globe (MapLibre on OpenFreeMap tiles, with town names and rivers), so areas aren't stretched as
-on a flat Mercator map. The land is shaded by the approximate share of each region's population that is Muslim, in
-greens from palest (under 1%) through 1–2, 2–5, 5–10, 10–25, 25–50, 50–75 and 75–90 to darkest (90% and over).
-
-`data/muslim-share.geojson` holds Natural Earth's 1:10m states and provinces, simplified, each with its share `p`. It
-is built by `data/build-muslim-share.py`, which holds all the numbers: census and survey figures by state, province or
-district for the countries that have them (India, Pakistan, Nigeria, China, Russia, Indonesia, Malaysia, the
-Philippines, Ethiopia, Kenya, the UK, the US and others, each noted in the script), and each country's overall figure
-(mostly Pew Research Center) for the rest. All are rounded and approximate. Israel and the West Bank and Gaza are one
-"Palestine", shaded with the share of their combined population. To change a number, edit the script and run:
-
-    python3 -I data/build-muslim-share.py ne_10m_admin_1_states_provinces.geojson data/muslim-share.geojson
-
-(The Natural Earth file is at github.com/nvkelso/natural-earth-vector, `geojson/`.)
