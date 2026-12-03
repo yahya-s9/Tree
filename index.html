@@ -816,11 +816,11 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   // so her mother Salwa's whole family shows).
   const descCount = id => { const seen = new Set(), st = [id]; while (st.length) { const x = st.pop();
     for (const c of people) if ((c.parents || []).includes(x) && !seen.has(c.id)) { seen.add(c.id); st.push(c.id); } } return seen.size; };
-  const rootFor = id => {
-    let r = PEOPLE[id], k = 0; for (let f; k < UP && (f = fatherOf(r)); k++) r = f;
-    if (k === UP) return [r.id, k];
+  const rootFor = (id, up = UP) => {
+    let r = PEOPLE[id], k = 0; for (let f; k < up && (f = fatherOf(r)); k++) r = f;
+    if (k === up) return [r.id, k];
     let best = [r.id, k, descCount(r.id)], gen = [id];
-    for (let g = 1; g <= UP; g++) {
+    for (let g = 1; g <= up; g++) {
       gen = gen.flatMap(i => (PEOPLE[i].parents || []).filter(q => PEOPLE[q]));
       for (const a of gen) { const n = descCount(a); if (n > best[2]) best = [a, g, n]; }
     }
@@ -860,11 +860,17 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     // The two parents: the father goes last among his siblings, the mother first among hers.
     return { proot, mroot: mp[0], other: mp.find(i => i !== mp[0]), lineL: new Set([fatherOf(PEOPLE[id]).id]), lineR: new Set([mom.id]) };
   }
-  function goTo(id, transition_time = 700) {
-    if (PEOPLE[id].jump && childOf(id)) return jumpTo(id);
-    SEL = id;
-    let [root, k] = rootFor(id);
-    const both = bothSides(id);
+  // Two cards in a row closer than a card's width overlap (a busy branch can squeeze the layout): then show fewer
+  // generations, first below the selected person, then above.
+  const CARD_W = 172;
+  function overlapping() {
+    const rows = {};
+    for (const n of chart.store.getTree().data) if (!n.data.data.virtual) (rows[Math.round(n.y)] ||= []).push(n.x);
+    return Object.values(rows).some(xs => xs.sort((a, b) => a - b).some((x, i) => i && x - xs[i - 1] < CARD_W));
+  }
+  function layout(id, up, down, transition_time) {
+    let [root, k] = rootFor(id, up);
+    const both = up === UP ? bothSides(id) : null;
     if (both) {
       const v = chart.store.getData().find(d => d.id === "__root");
       v.rels.children = [both.proot, both.mroot];
@@ -878,9 +884,20 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
       root = "__root"; k = UP + 1;
       chart.setSortChildrenFunction((a, b) => (both.lineL.has(a.id) - both.lineL.has(b.id)) - (both.lineR.has(a.id) - both.lineR.has(b.id)));
     } else chart.setSortChildrenFunction(undefined);
-    chart.setProgenyDepth(k + DOWN);
+    chart.setProgenyDepth(k + down);
     chart.updateMainId(root);
     chart.updateTree({ tree_position: "inherit", transition_time });
+  }
+  function goTo(id, transition_time = 700) {
+    if (PEOPLE[id].jump && childOf(id)) return jumpTo(id);
+    SEL = id;
+    const tries = [];
+    for (let down = DOWN; down >= 0; down--) tries.push([UP, down]);
+    for (let up = UP - 1; up >= 0; up--) tries.push([up, 0]);
+    for (const [up, down] of tries) {   // trial layouts are instant; the one that fits is animated
+      layout(id, up, down, 0);
+      if (!overlapping() || (up === 0 && down === 0)) { layout(id, up, down, transition_time); break; }
+    }
     centreOn(id, transition_time);
   }
 
