@@ -48,6 +48,10 @@
     box-shadow: 4px 4px 0 rgba(0, 0, 0, .45);
   }
   #tree.f3 div.card-main div.card-inner { border-color: #e2bb77; }
+  /* The ↗ that opens a person's panel: a small target in the card's top-right corner. */
+  #tree.f3 div.card-inner .info { position: absolute; top: 2px; right: 3px; width: 18px; height: 18px; display: grid;
+    place-items: center; border-radius: 3px; font: 700 12px/1 system-ui, sans-serif; color: rgba(240, 244, 248, .45); cursor: pointer; }
+  #tree.f3 div.card-inner .info:hover { color: #1a1208; background: #e2bb77; }
   #tree.f3 div.card-inner .name { font-size: 15px; }
   #tree.f3 div.card-inner .unknown { color: rgba(240, 244, 248, .5); font-style: italic; }
   #tree.f3 div.card-inner .laqab { color: #e2bb77; }
@@ -248,7 +252,7 @@
 <body>
 <header>
   <h1>Family Tree</h1>
-  <p>Click a person to centre on them and open their details. Drag the rail on the left to move through the generations. Drag to pan, scroll to zoom.</p>
+  <p>Click a person to centre on them and see their family; click the ↗ in a card's corner for their details. Drag the rail on the left to move through the generations. Drag to pan, scroll to zoom.</p>
   <a class="home" href="/">← Home</a>
 </header>
 <nav id="jumps"></nav>
@@ -455,7 +459,7 @@ function cardHtml(d) {
   // The Prophet's ﷺ card leads with the Arabic; the others put it under the English name.
   const body = p.frame === "prophet" ? arabic + name + title : name + title + arabic;
   const tip = [fullName(p), fullName(p, true)].filter(Boolean).join("\n");
-  return `<div class="card-inner card-image-rect${frame}" title="${esc(tip)}" style="display:block;padding:10px 14px;width:150px;min-height:44px">${body}${dates}</div>`;
+  return `<div class="card-inner card-image-rect${frame}" title="${esc(tip)}" style="display:block;position:relative;padding:10px 14px;width:150px;min-height:44px">${body}${dates}<span class="info" role="button" aria-label="Details" title="Details">↗</span></div>`;
 }
 
 // ---- Repeated descendants. Looking down from Abd al-Muttalib, Ali comes in under Abu Talib with a copy of Fatima as
@@ -752,8 +756,9 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     .setAncestryDepth(5)                // the paternal line runs 40 generations: show 5 at a time,
     .setProgenyDepth(3);                // click the top card to climb further
   const card = chart.setCardHtml();
-  // Clicking a card still centres the tree on that person (the library's default), and opens their panel.
-  card.setOnCardClick((e, d) => { goTo(d.data.id); openPanel(d.data.id); });
+  // Clicking a card centres the tree on that person, showing their family around them; the small ↗ in its corner
+  // opens their panel instead.
+  card.setOnCardClick((e, d) => { e.target.closest(".info") ? openPanel(d.data.id) : goTo(d.data.id); });
   card
     .setCardInnerHtmlCreator(cardHtml)
     .setMiniTree(true)
