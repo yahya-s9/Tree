@@ -47,7 +47,10 @@
     font-family: "Pixelify Sans", monospace; border: 2px solid #e8dfce; border-radius: 0;
     box-shadow: 4px 4px 0 rgba(0, 0, 0, .45);
   }
-  #tree.f3 div.card-main div.card-inner { border-color: #e2bb77; }
+  /* The selected person gets the highlight; the library's own "main" card (the view's root, usually the grandfather) doesn't. */
+  #tree.f3 div.card-main div.card-inner { outline: none; box-shadow: 4px 4px 0 rgba(0, 0, 0, .45); }
+  #tree.f3 div.card_cont.sel div.card-inner { border-color: #e2bb77; outline: 4px solid rgba(220, 220, 220, 1);
+    box-shadow: 0 0 20px 0 rgba(0, 0, 0, .8); }
   /* The ↗ that opens a person's panel: a small target in the card's top-right corner. */
   #tree.f3 div.card-inner .info { position: absolute; top: 2px; right: 3px; width: 18px; height: 18px; display: grid;
     place-items: center; border-radius: 3px; font: 700 12px/1 system-ui, sans-serif; color: rgba(240, 244, 248, .45); cursor: pointer; }
@@ -753,8 +756,8 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     .setCardYSpacing(150)
     .setShowSiblingsOfMain(true)
     .setSingleParentEmptyCard(false)    // no blank card for a parent not in family.json
-    .setAncestryDepth(5)                // the paternal line runs 40 generations: show 5 at a time,
-    .setProgenyDepth(5);                // click the top card to climb further; 5 generations down
+    .setAncestryDepth(3)                // above the view's root (the selected person's grandfather): 3 more
+    .setProgenyDepth(5);                // set per view in goTo
   const card = chart.setCardHtml();
   // Clicking a card centres the tree on that person, showing their family around them; the small ↗ in its corner
   // opens their panel instead.
@@ -769,10 +772,40 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   const scaleFor = () => window.innerWidth < 640 ? .8 : 1;
   // Someone marked "jump" (Ali) is shown through his child, so his wife's father (the Prophet ﷺ) is in view too:
   // the same view as the jump button, whether you get there by a card, the rail or the button.
+  // The chart only draws its main person's ancestors and descendants, so a selected person's uncles and cousins would
+  // be missing. Instead the view is rooted at the selected person's grandfather (UP generations up their father's
+  // line), drawing everyone descended from him down to the selected person's grandchildren, and centred on the
+  // selected card, which keeps the gold border.
+  const UP = 2, DOWN = 2;
+  let SEL = "yahya";
+  const rootFor = id => { let r = PEOPLE[id], k = 0; for (let f; k < UP && (f = fatherOf(r)); k++) r = f; return [r.id, k]; };
+  // Fit the whole family drawn below the root if that keeps the cards readable (at least 55%); otherwise centre on the
+  // selected card at full size.
+  function centreOn(id, transition_time) {
+    const data = chart.store.getTree().data, d = data.find(d => d.data.id === id);
+    if (!d) return;
+    const svg_dim = chart.svg.getBoundingClientRect();
+    const fam = data.filter(n => !n.is_ancestry && !n.sibling);   // everyone drawn below the root (not the root's own brothers)
+    const HW = 110, HH = 70, xs = fam.map(n => n.x), ys = fam.map(n => n.y);
+    const RAIL = window.innerWidth < 640 ? 40 : 220;   // keep clear of the generation rail's labels on the left
+    const w = Math.max(...xs) - Math.min(...xs) + 2 * HW + RAIL, h = Math.max(...ys) - Math.min(...ys) + 2 * HH;
+    if (fam.length > 1 && Math.min(svg_dim.width / w, svg_dim.height / h) >= .55) {
+      f3.handlers.treeFit({ svg: chart.svg, svg_dim, transition_time,
+        tree_dim: { width: w, height: h, x_off: HW + RAIL - Math.min(...xs), y_off: HH - Math.min(...ys) } });
+      return;
+    }
+    const k = scaleFor();
+    f3.handlers.treeFit({ svg: chart.svg, svg_dim, transition_time,
+      tree_dim: { width: svg_dim.width / k, height: svg_dim.height / k, x_off: svg_dim.width / k / 2 - d.x, y_off: svg_dim.height / k / 2 - d.y } });
+  }
   function goTo(id, transition_time = 700) {
     if (PEOPLE[id].jump && childOf(id)) return jumpTo(id);
-    chart.updateMainId(id);
-    chart.updateTree({ tree_position: "main_to_middle", scale: scaleFor(), transition_time });
+    SEL = id;
+    const [root, k] = rootFor(id);
+    chart.setProgenyDepth(k + DOWN);
+    chart.updateMainId(root);
+    chart.updateTree({ tree_position: "inherit", transition_time });
+    centreOn(id, transition_time);
   }
 
   // ---- The generation rail: your father's line, you at the bottom, its oldest forefather at the top.
@@ -834,7 +867,8 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   chart.setAfterUpdate(() => {
     markUncertain();
     markMyLine();
-    const id = chart.getMainDatum().id;
+    d3.select(chart.cont).selectAll("div.card_cont").classed("sel", d => d.data.id === SEL);
+    const id = SEL;
     showFullName(PEOPLE[id]);
     const i = LINE.findIndex(p => p.id === id);
     if (i >= 0) gen.value = i;
@@ -862,6 +896,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   }
   function jumpTo(id) {
     const child = childOf(id);
+    if (child) { SEL = child.id; chart.setProgenyDepth(DOWN); }
     chart.updateMainId(child?.id || id);
     if (!child) { goTo(id); return; }   // e.g. "Me"
     chart.updateTree({ tree_position: "inherit" });
