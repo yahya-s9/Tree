@@ -173,9 +173,9 @@
   #panel .nasab .more:hover { color: #e2bb77; }   /* a 47-generation nasab scrolls in its box */
   #panel .bio p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; }
   #panel .bio .ar { font: 400 18px/1.7 "Amiri", serif; direction: rtl; text-align: right; color: #ecd6a4; }
-  #panel .map { height: 240px; border: 2px solid rgba(232, 223, 206, .5); background: #141a29; position: relative; }
+  #panel .map { height: 240px; border: 2px solid rgba(232, 223, 206, .5); background: #efe4cc; position: relative; }
   #panel .map .empty { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none;
-    color: rgba(240, 244, 248, .7); font-size: 14px; text-shadow: 0 1px 3px #000; }
+    color: #5b4632; font-size: 14px; text-shadow: 0 0 4px #efe4cc, 0 0 2px #efe4cc; }
   #panel ol.sources { margin: 0; padding-left: 22px; font-size: 13px; line-height: 1.45; }
   #panel ol.sources li { margin-bottom: 5px; }
   #panel ol.sources a { color: #ddb58c; text-decoration: none; border-bottom: 1px solid rgba(221, 181, 140, .35); }
@@ -567,6 +567,19 @@ function palestineStyle(st) {
         ["all", ["within", PALESTINE], ["has", "name:ar"]],
         ["concat", ["coalesce", ["get", "name:en"], ["get", "name:latin"], ["get", "name:ar"]], "\n", ["get", "name:ar"]], l.layout["text-field"]];
   }
+  // A cream, parchment-like palette instead of the dark theme.
+  const INK = "#5b4632", HALO = "rgba(241, 231, 208, 0.85)", WATER = "#bccac3";
+  for (const l of st.layers) {
+    const pt = l.paint || (l.paint = {});
+    if (l.type === "background") pt["background-color"] = "#efe4cc";
+    else if (l["source-layer"] === "water") pt["fill-color"] = WATER;
+    else if (l["source-layer"] === "waterway") pt["line-color"] = WATER;
+    else if (l.type === "fill") { pt["fill-color"] = "#e6d8b8"; delete pt["fill-pattern"]; }
+    else if (l.type === "symbol") {
+      pt["text-color"] = l["source-layer"] === "water_name" ? "#6c807a" : INK;
+      pt["text-halo-color"] = HALO; pt["text-halo-width"] = 1.2;
+    }
+  }
   const tmpl = st.layers.find(l => l.id === "place_country_minor");
   st.sources.palestine = { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [35.0, 31.35] } } };
   st.layers.splice(st.layers.indexOf(tmpl), 0, { id: "place_palestine", type: "symbol", source: "palestine",
@@ -592,7 +605,7 @@ async function drawMap(el, places) {
     else {
       MAP.addSource("route", { type: "geojson", data: route });
       MAP.addLayer({ id: "route", type: "line", source: "route",
-        paint: { "line-color": "#e2bb77", "line-width": 2, "line-dasharray": [2, 2], "line-opacity": .8 } });
+        paint: { "line-color": "#9a6b2f", "line-width": 2, "line-dasharray": [2, 2], "line-opacity": .8 } });
     }
   };
   MAP.isStyleLoaded() ? addRoute() : MAP.once("load", addRoute);
