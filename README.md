@@ -114,10 +114,9 @@ The interactive view, drawn with family-chart (MIT, github.com/donatso/family-ch
 
 ## Map shading
 
-The panel map has two views, switched in its bottom-left corner (the choice is remembered): a **globe** (MapLibre on
-OpenFreeMap tiles, with town names and rivers) and a flat **Equal Earth** map (drawn with d3 on a canvas). Both show
-the land shaded by the approximate share of each region's population that is Muslim, in greens from palest (under
-1%) to darkest (90% and over).
+The panel map is a globe (MapLibre on OpenFreeMap tiles, with town names and rivers), so areas aren't stretched as
+on a flat Mercator map. The land is shaded by the approximate share of each region's population that is Muslim, in
+greens from palest (under 1%) through 1–2, 2–5, 5–10, 10–25, 25–50, 50–75 and 75–90 to darkest (90% and over).
 
 `data/muslim-share.geojson` holds Natural Earth's 1:10m states and provinces, simplified, each with its share `p`. It
 is built by `data/build-muslim-share.py`, which holds all the numbers: census and survey figures by state, province or

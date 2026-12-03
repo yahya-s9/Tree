@@ -160,6 +160,7 @@ for f in src["features"]:
     if v is None and a == "KAZ": v = N["KZ"].get(name)
     if v is None and a == "GBR": v = REGION_GBR.get(pr.get("region"))
     if v is None: v = R.get(code)
+    if v is None and a == "USA": v = 0.4   # the states not listed above: well under 1% (US Religion Census 2020)
     if v is None: v = P.get(a)
     if v is None: continue
     seen.add(code)
