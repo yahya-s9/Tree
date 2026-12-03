@@ -817,8 +817,10 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   const descCount = id => { const seen = new Set(), st = [id]; while (st.length) { const x = st.pop();
     for (const c of people) if ((c.parents || []).includes(x) && !seen.has(c.id)) { seen.add(c.id); st.push(c.id); } } return seen.size; };
   const rootFor = (id, up = UP) => {
-    let r = PEOPLE[id], k = 0; for (let f; k < up && (f = fatherOf(r)); k++) r = f;
-    if (k === up) return [r.id, k];
+    // Stop at anyone whose father the sources dispute ("altParents", Umar father of Burhan al-Din al-Ja'bari): rooted
+    // there, both candidate fathers are drawn above him, dashed; one level higher, the other line would vanish.
+    let r = PEOPLE[id], k = 0; for (let f; k < up && !r.altParents && (f = fatherOf(r)); k++) r = f;
+    if (k === up || r.altParents) return [r.id, k];
     let best = [r.id, k, descCount(r.id)], gen = [id];
     for (let g = 1; g <= up; g++) {
       gen = gen.flatMap(i => (PEOPLE[i].parents || []).filter(q => PEOPLE[q]));
@@ -832,7 +834,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     const data = chart.store.getTree().data, d = data.find(d => d.data.id === id);
     if (!d) return;
     const svg_dim = chart.svg.getBoundingClientRect();
-    const fam = data.filter(n => !n.is_ancestry && !n.sibling && !n.data.data.virtual);   // everyone drawn below the root (not the root's own brothers)
+    const fam = data.filter(n => (n.is_ancestry ? n.depth === 1 : !n.sibling) && !n.data.data.virtual);   // and the root's parents   // everyone drawn below the root (not the root's own brothers)
     const HW = 110, HH = 70, xs = fam.map(n => n.x), ys = fam.map(n => n.y);
     const RAIL = window.innerWidth < 640 ? 40 : 220;   // keep clear of the generation rail's labels on the left
     const w = Math.max(...xs) - Math.min(...xs) + 2 * HW + RAIL, h = Math.max(...ys) - Math.min(...ys) + 2 * HH;
@@ -842,8 +844,13 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
       return;
     }
     const k = scaleFor();
+    // Centre on the selected card; if the root's parents (e.g. Umar's two disputed fathers) fit on screen too, move up
+    // to take them in.
+    const ups = data.filter(n => n.is_ancestry && n.depth === 1).map(n => n.y);
+    let cy = d.y;
+    if (ups.length) { const top = Math.min(...ups) - 80; if (d.y - top + 100 < svg_dim.height / k) cy = (top + d.y + 100) / 2; }
     f3.handlers.treeFit({ svg: chart.svg, svg_dim, transition_time,
-      tree_dim: { width: svg_dim.width / k, height: svg_dim.height / k, x_off: svg_dim.width / k / 2 - d.x, y_off: svg_dim.height / k / 2 - d.y } });
+      tree_dim: { width: svg_dim.width / k, height: svg_dim.height / k, x_off: svg_dim.width / k / 2 - d.x, y_off: svg_dim.height / k / 2 - cy } });
   }
   // When the selected person's mother's parents are known too, both families are drawn under the hidden root: the
   // father's father on the left, and on the right whichever of the mother's parents has more children (Yahya: his
