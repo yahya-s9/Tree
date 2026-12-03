@@ -565,7 +565,9 @@ function palestineStyle(st) {
     if (l["source-layer"] === "boundary" && /country/.test(l.id)) l.filter = ["all", l.filter, ["!", dropLine]];
     if (l["source-layer"] === "place" && /country/.test(l.id)) l.filter = ["all", l.filter, ["!", ["in", ["coalesce", ["get", "iso_a2"], ""], ISR]]];
     if (l["source-layer"] === "place" && l.layout && l.layout["text-field"] && !/country/.test(l.id))
-      l.layout["text-field"] = ["case", ["all", ["within", PALESTINE], ["has", "name:ar"]],
+      l.layout["text-field"] = ["case",
+        ["in", "Tel Aviv", ["coalesce", ["get", "name:latin"], ["get", "name:en"], ["get", "name"], ""]], "Jaffa\nيافا",
+        ["all", ["within", PALESTINE], ["has", "name:ar"]],
         ["concat", ["coalesce", ["get", "name:en"], ["get", "name:latin"], ["get", "name:ar"]], "\n", ["get", "name:ar"]], l.layout["text-field"]];
   }
   const tmpl = st.layers.find(l => l.id === "place_country_minor");
