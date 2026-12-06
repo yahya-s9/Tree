@@ -1030,6 +1030,24 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     b.onclick = () => jumpTo(p.id);
     nav.append(b);
   }
+  // "↑ Kenzi line": Salwa's forefather Qaddal with the dashed Kenzi clan genealogy above him. Viewed from the al-Qaddal
+  // branch so the whole chain, up to Amir Sharaf al-Din, fits in one view; Qaddal is the one highlighted.
+  const kenziBtn = document.createElement("button");
+  kenziBtn.type = "button"; kenziBtn.textContent = "↑ Kenzi line";
+  kenziBtn.title = "Qaddal and the Kenzi clan genealogy above him (dashed: unsourced)";
+  kenziBtn.onclick = () => {
+    goTo("clan-qaddal");
+    SEL = "qdall";
+    d3.select(chart.cont).selectAll("div.card_cont").classed("sel", d => d.data.id === SEL);
+    showFullName(PEOPLE.qdall);
+    // Zoom to fit the whole chain, from Amir Sharaf al-Din down to Awad.
+    const pts = chart.store.getTree().data.filter(n => !n.data.data.virtual);
+    const HW = 110, HH = 70, xs = pts.map(n => n.x), ys = pts.map(n => n.y);
+    f3.handlers.treeFit({ svg: chart.svg, svg_dim: chart.svg.getBoundingClientRect(), transition_time: 700,
+      tree_dim: { width: Math.max(...xs) - Math.min(...xs) + 2 * HW, height: Math.max(...ys) - Math.min(...ys) + 2 * HH,
+                  x_off: HW - Math.min(...xs), y_off: HH - Math.min(...ys) } });
+  };
+  nav.append(kenziBtn);
   nav.append(lineBtn);   // after the jump buttons
   const mapBtn = document.createElement("button");
   mapBtn.type = "button"; mapBtn.textContent = "🌍 Map"; mapBtn.title = "A globe of the lands of the line";
