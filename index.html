@@ -242,9 +242,6 @@
   #map-view h3 { margin: 2px 40px 10px 2px; font: 700 12px/1 "Silkscreen", monospace; letter-spacing: .18em; text-transform: uppercase; color: #e2bb77; }
   #map-view .close { position: absolute; top: 8px; right: 10px; z-index: 2; cursor: pointer; background: none; border: 0;
     color: rgba(240, 244, 248, .8); font: 700 20px/1 "Silkscreen", monospace; padding: 6px; }
-  #map-view .mode { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; border: 1px solid rgba(232, 223, 206, .5); }
-  #map-view .mode button { border: 0; padding: 4px 10px; font: 600 11px system-ui, sans-serif; cursor: pointer; background: transparent; color: #e8dfce; }
-  #map-view .mode button.on { background: #e2bb77; color: #141a29; }
   #map-view .bigmap { flex: 1; position: relative; min-height: 0; background: #efe4cc; border: 2px solid rgba(232, 223, 206, .5); }
   #map-view .hint { margin: 8px 2px 0; font-size: 12px; color: rgba(240, 244, 248, .62); }
   #map-view .maplibregl-popup-content { max-width: 300px; max-height: 260px; overflow: auto; font-size: 12px; line-height: 1.4; white-space: pre-line; }
@@ -344,7 +341,6 @@
   <div class="box">
     <button class="close" type="button" aria-label="Close">✕</button>
     <h3>Places of the line</h3>
-    <div class="mode"><button type="button" data-m="line" class="on">My line</button><button type="button" data-m="all">Whole tree</button></div>
     <div class="bigmap"></div>
     <p class="hint"></p>
   </div>
@@ -1041,14 +1037,13 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   mapBtn.onclick = () => openLineMap("line");
   nav.append(mapBtn);
 
-  // ---- The map of the line: each place recorded for the selected set of people (your line, from you up to its oldest
-  // forefather, or the whole tree) is one pin, listing who was there; for the line, a dashed route follows the moves
-  // from the oldest forefather down to you.
+  // ---- The map of the line: each place recorded for your line (from you up to its oldest forefather) is one pin,
+  // listing who was there, and a dashed route follows the moves from the oldest forefather down to you.
   const mapView = document.getElementById("map-view"), bigEl = mapView.querySelector(".bigmap");
   let LMAP = null;
   const who = p => [p.prefix, p.shuhra ?? named(p, false, { all: false, prefix: false }) ?? nameOf(p), p.honorific].filter(Boolean).join(" ");
   function lineMapData(mode) {
-    const set = mode === "line" ? [...LINE].reverse() : people.filter(p => !p.placeholder);   // oldest first
+    const set = [...LINE].reverse();   // oldest first
     const pins = new Map(), route = [];
     for (const p of set) for (const q of p.places || []) {
       if (typeof q.lat !== "number" || typeof q.lon !== "number") continue;
@@ -1062,19 +1057,17 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     const feats = [...pins.values()].map(v => ({ type: "Feature", geometry: { type: "Point", coordinates: [v.lon, v.lat] },
       properties: { name: v.place.split(",")[0], text: `${v.place}\n\n${v.lines.join("\n")}`, n: v.lines.length } }));
     return { pins: { type: "FeatureCollection", features: feats },
-             route: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: mode === "line" ? route : [] } },
+             route: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: route } },
              count: feats.length, people: new Set(set.filter(p => (p.places || []).length)).size };
   }
   async function openLineMap(mode) {
     mapView.hidden = false;
-    mapView.querySelectorAll(".mode button").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
     await loadMapLibre();
     if (maplibregl.getRTLTextPluginStatus() === "unavailable")
       maplibregl.setRTLTextPlugin("https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js", false);
     const data = lineMapData(mode);
-    mapView.querySelector(".hint").textContent = mode === "line"
-      ? `${data.count} places from ${data.people} people on your line, from the oldest forefather down to you. The dashed line follows the moves in order; click a pin to see who was there.`
-      : `${data.count} places from ${data.people} people across the whole tree. Click a pin to see who was there.`;
+    mapView.querySelector(".hint").textContent =
+      `${data.count} places from ${data.people} people on your line, from the oldest forefather down to you. The dashed line follows the moves in order; click a pin to see who was there.`;
     const show = () => {
       LMAP.getSource("line-pins").setData(data.pins); LMAP.getSource("line-route").setData(data.route);
       // Frame where most places are: if the pins span oceans (Cairo to California), fit the larger side.
@@ -1107,7 +1100,6 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
       });
     } else { LMAP.resize(); LMAP.isStyleLoaded() && LMAP.getSource("line-pins") ? show() : LMAP.once("load", show); }
   }
-  mapView.querySelectorAll(".mode button").forEach(b => b.onclick = () => openLineMap(b.dataset.m));
   mapView.querySelector(".close").onclick = () => { mapView.hidden = true; };
   mapView.onclick = e => { if (e.target === mapView) mapView.hidden = true; };
   document.addEventListener("keydown", e => { if (e.key === "Escape") mapView.hidden = true; });
