@@ -863,7 +863,8 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     const k = scaleFor();
     // Centre on the selected card; if the root's parents (e.g. Umar's two disputed fathers) fit on screen too, move up
     // to take them in.
-    const ups = data.filter(n => n.is_ancestry && n.depth === 1).map(n => n.y);
+    const rootP = data.find(n => n.depth === 0 && !n.is_ancestry)?.data.data;
+    const ups = rootP && rootP.altParents ? data.filter(n => n.is_ancestry && n.depth === 1).map(n => n.y) : [];
     let cy = d.y;
     if (ups.length) { const top = Math.min(...ups) - 80; if (d.y - top + 100 < svg_dim.height / k) cy = (top + d.y + 100) / 2; }
     f3.handlers.treeFit({ svg: chart.svg, svg_dim, transition_time,
