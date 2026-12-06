@@ -382,7 +382,7 @@ let PEOPLE = {};
 // with a stored "nasab" string where the line in the file ends (e.g. Ali: "ibn Abi Talib").
 const list = v => v == null ? [] : Array.isArray(v) ? v : [v];
 const nameOf = p => p.ism ?? p.name ?? p.shuhra ?? null;      // "name" is the older field; still read
-const known = p => p && nameOf(p) && !p.placeholder;
+const known = p => p && nameOf(p) && !p.placeholder && !p.clan;   // a clan or branch name ("clan": true) is not a father in a nasab
 const fatherOf = p => (p.parents || []).map(id => PEOPLE[id]).find(q => q && q.sex !== "F");
 
 // After ibn/bint, Abu becomes Abi (genitive): Ali ibn Abi Talib, علي بن أبي طالب.
@@ -472,7 +472,8 @@ function cardHtml(d) {
   const p = d.data.data;
   if (p.virtual) return `<div class="card-inner virtual"></div>`;
   const name = label(p);
-  const yr = t => (String(t).match(/\d{3,4}(?!.*\d{3,4})/) || [t])[0];   // "3 Oct 2001" → 2001 on the card
+  // "3 Oct 2001" → 2001 on the card; an estimate ("c. 1880s") stays as written.
+  const yr = t => /^c\./.test(String(t)) ? String(t) : (String(t).match(/\d{3,4}(?!.*\d{3,4})/) || [t])[0];
   const dates = p.born || p.died ? `<div class="dates">${p.died ? `${p.born ? yr(p.born) : "?"} – ${yr(p.died)}` : `b. ${yr(p.born)}`}</div>` : "";
   const title = p.title ? `<div class="title">${p.title}</div>` : "";
   const a = p.ar || {};
