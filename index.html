@@ -64,7 +64,7 @@
   /* "My line": the paternal chain from Yahya to Ali in gold. */
   #tree.f3 div.card_cont.myline div.card-inner { outline: 3px solid #e2bb77; outline-offset: 3px;
     box-shadow: 0 0 18px rgba(226, 187, 119, .6), 4px 4px 0 rgba(0, 0, 0, .45); }
-  /* "Blood relatives" on: anyone who shares no ancestor with Yahya (spouses who married in) is greyed out. */
+  /* Anyone who shares no ancestor with Yahya (a spouse who married in) is greyed out. */
   #tree.f3 div.card_cont.nonblood { opacity: .28; filter: grayscale(1); transition: opacity .2s, filter .2s; }
   #tree.f3 .link.myline { stroke: #e2bb77; stroke-width: 3px; opacity: 1; }
   nav button.on { background: #e2bb77; color: #141a29; border-color: #e2bb77; }
@@ -1053,23 +1053,18 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   };
   nav.append(kenziBtn);
   nav.append(lineBtn);   // after the jump buttons
-  // "Blood relatives": Yahya's ancestors (both sides, all the way up) and everyone descended from any of them share
-  // his blood; anyone else in view (a spouse who married in) is greyed out.
+  // Yahya's blood relatives: his ancestors (both sides, all the way up) and everyone descended from any of them.
+  // Anyone else in view (a spouse who married in) is always greyed out.
   const BLOOD = new Set();
   { const up = ["yahya"];
     while (up.length) { const id = up.pop(); if (BLOOD.has(id)) continue; BLOOD.add(id); up.push(...(PEOPLE[id].parents || []).filter(q => PEOPLE[q])); }
     const down = [...BLOOD], kids = {};
     for (const p of people) for (const q of p.parents || []) (kids[q] ||= []).push(p.id);
     while (down.length) for (const c of kids[down.pop()] || []) if (!BLOOD.has(c)) { BLOOD.add(c); down.push(c); } }
-  let bloodOn = false;
   const markBlood = () => d3.select(chart.cont).selectAll("div.card_cont")
-    .classed("nonblood", d => bloodOn && !d.data.data.virtual && !BLOOD.has(d.data.id));
-  const bloodBtn = document.createElement("button");
-  bloodBtn.type = "button"; bloodBtn.textContent = "🧬 Blood relatives";
-  bloodBtn.title = "Grey out everyone who shares no ancestor with Yahya";
-  bloodBtn.onclick = () => { bloodOn = !bloodOn; bloodBtn.classList.toggle("on", bloodOn); markBlood(); };
-  nav.append(bloodBtn);
+    .classed("nonblood", d => !d.data.data.virtual && !BLOOD.has(d.data.id));
   AFTER.push(markBlood);
+  markBlood();   // the first view was drawn before this was set up
   const mapBtn = document.createElement("button");
   mapBtn.type = "button"; mapBtn.textContent = "🌍 Map"; mapBtn.title = "A globe of the lands of the line";
   mapBtn.onclick = () => openLineMap();
