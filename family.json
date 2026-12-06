@@ -11,7 +11,6 @@
   {"id": "fatima-farouk", "ism": "Fatima", "ar": {"ism": "فاطمة"}, "sex": "F", "parents": ["farouk", "majd"], "bio": "Fatima, daughter of Farouk and Majd; Yahya's cousin."},
   {"id": "sahar", "ism": "Sahar", "sex": "F", "parents": ["salwa", "sahar-father"]},
   {"id": "suzan", "ism": "Suzan", "sex": "F", "parents": ["salwa", "suzan-father"]},
-  {"id": "suzan-husband-1", "placeholder": true, "sex": "M", "spouses": ["suzan"], "bio": "Suzan's first husband."},
   {"id": "robert-dockery", "ism": "Robert", "nisba": ["Dockery"], "sex": "M", "spouses": ["suzan"], "bio": "Robert Dockery, Suzan's second husband."},
   {"id": "sharaf-dockery", "ism": "Robert", "laqab": ["Sharaf"], "nisba": ["Dockery"], "ar": {"laqab": ["شرف"]}, "sex": "M", "parents": ["robert-dockery", "suzan"], "bio": "Robert \"Sharaf\" Dockery, son of Robert Dockery and Suzan; Yahya's cousin. He lives in Los Angeles.", "places": [{"place": "Los Angeles, California", "lat": 34.05, "lon": -118.25, "note": "lives here"}]},
   {"id": "salwa", "ism": "Salwa", "sex": "F", "parents": ["sharaf", "zohra"], "ar": {"ism": "سلوى"}, "bio": "Salwa bint Sharaf, Yahya's maternal grandmother. By the family's account she was a makeup artist for Egyptian television and owned hair salons in Kuwait, Washington DC and Egypt (c: no public record found).\n\nEvidence grades follow the family research report \"Fadl Family History: All Research Findings and Sources\" (Nov 2026): (a) documented record, (b) published genealogical claim, (c) unsourced or family tradition."},
