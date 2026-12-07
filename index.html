@@ -972,10 +972,6 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
         [].concat(parents).some(q => q && q.data && MYLINE.has(q.data.id)));
     });
   };
-  const lineBtn = document.createElement("button");
-  lineBtn.type = "button"; lineBtn.textContent = "★ My line"; lineBtn.className = "gold";
-  lineBtn.title = "Highlight the line from Yahya to Ali ibn Abi Talib";
-  lineBtn.onclick = () => { myLineOn = !myLineOn; lineBtn.classList.toggle("on", myLineOn); markMyLine(); };
 
   // Keep the rail in step when the tree is moved some other way (a card click, a button).
   // A person marked "parentUncertain" has the line up to their parents drawn dashed, in every view.
@@ -1026,19 +1022,24 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     fitGroup(id);
   }
   const nav = document.getElementById("jumps");
-  for (const p of [PEOPLE.yahya, ...people.filter(p => p.jump)]) {
+  const meBtn = document.createElement("button");
+  meBtn.type = "button"; meBtn.dataset.id = "yahya"; meBtn.textContent = "↓ Me";
+  meBtn.onclick = () => jumpTo("yahya");
+  nav.append(meBtn);
+  // One button per grandparent's line.
+  const lineButton = (label, title, go) => {
     const b = document.createElement("button");
-    b.dataset.id = p.id;
-    b.textContent = p.id === "yahya" ? "↓ Me" : `↑ ${p.shuhra ?? nameOf(p)}${p.honorific ? " " + p.honorific : ""}`;
-    if (p.frame) b.className = "gold";
-    b.onclick = () => jumpTo(p.id);
+    b.type = "button"; b.textContent = label; b.title = title; b.onclick = go;
     nav.append(b);
-  }
+    return b;
+  };
+  lineButton("Qteishat line", "Mohammed Wagdi's line: Nasr \"Qutaysh\", founder of the Qteishat (the line continues up to Ali ibn Abi Talib)",
+    () => goTo("a9"));
   // "↑ Kenzi line": Salwa's forefather Qaddal with the dashed Kenzi clan genealogy above him. Viewed from the al-Qaddal
   // branch so the whole chain, up to Amir Sharaf al-Din, fits in one view; Qaddal is the one highlighted.
   const kenziBtn = document.createElement("button");
-  kenziBtn.type = "button"; kenziBtn.textContent = "↑ Kenzi line";
-  kenziBtn.title = "Qaddal and the Kenzi clan genealogy above him (dashed: unsourced)";
+  kenziBtn.type = "button"; kenziBtn.textContent = "Kenzi line";
+  kenziBtn.title = "Salwa's line: Qaddal and the Kenzi clan genealogy above him (dashed: unsourced)";
   kenziBtn.onclick = () => {
     goTo("clan-qaddal");
     SEL = "qdall";
@@ -1052,7 +1053,8 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
                   x_off: HW - Math.min(...xs), y_off: HH - Math.min(...ys) } });
   };
   nav.append(kenziBtn);
-  nav.append(lineBtn);   // after the jump buttons
+  lineButton("El-Kassed line", "Mohamed Gaber El-Kassed's line", () => goTo("sahar-father"));
+  lineButton("Syrian line", "Fareeha's line", () => goTo("fareeha"));
   // Yahya's blood relatives: his ancestors (both sides, all the way up) and everyone descended from any of them.
   // Anyone else in view (a spouse who married in) is always greyed out.
   const BLOOD = new Set();
