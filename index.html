@@ -959,7 +959,15 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   const done = () => setTimeout(() => rail.classList.remove("dragging"), 600);
   gen.addEventListener("change", done); gen.addEventListener("pointerup", done);
   // "My line": highlight the father-to-son chain from Yahya up to Ali ibn Abi Talib, in every view.
-  const MYLINE = new Set(LINE.slice(0, LINE.findIndex(p => p.id === "ali") + 1).map(p => p.id));
+  // "My line": the four paths from Yahya to each grandparent and up that grandparent's line (father to father):
+  // Mohammed Wagdi's (the Qteishat, up to Adnan), Salwa's (to Qaddal and the Kenzi clan line), Mohamed Gaber's and
+  // Fareeha's.
+  const MYLINE = new Set(["yahya"]);
+  for (const par of PEOPLE.yahya.parents || [])
+    for (const gp of (PEOPLE[par]?.parents || [])) {
+      MYLINE.add(par);
+      for (let p = PEOPLE[gp]; p; p = fatherOf(p)) MYLINE.add(p.id);
+    }
   let myLineOn = false;
   const AFTER = [];   // more things to redo after each update (set up with the buttons below)
   const markMyLine = () => {
@@ -1055,6 +1063,9 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   nav.append(kenziBtn);
   lineButton("El-Kassed line", "Mohamed Gaber El-Kassed's line", () => goTo("sahar-father"));
   lineButton("Syrian line", "Fareeha's line", () => goTo("fareeha"));
+  const lineBtn = lineButton("★ My line", "Highlight the paths from Yahya to each of his four grandparents and up their lines",
+    () => { myLineOn = !myLineOn; lineBtn.classList.toggle("on", myLineOn); markMyLine(); });
+  lineBtn.classList.add("gold");
   // Yahya's blood relatives: his ancestors (both sides, all the way up) and everyone descended from any of them.
   // Anyone else in view (a spouse who married in) is always greyed out.
   const BLOOD = new Set();
