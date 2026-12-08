@@ -285,6 +285,74 @@
   "id": "thomas-binford",
   "name": "al-Imam Abu al-Usturanat Thomas Oriel Binford al-Wisconsini al-Stanfordi",
   "ar": "الإمام أبو الأسطوانات توماس أوريل بينفورد الويسكونسني الستانفوردي",
-  "note": "He began as a scholar of the smallest particles (doctorate at Wisconsin, 1965, under Myron L. Good), then turned to the seeing of machines at the MIT Artificial Intelligence Laboratory and taught at Stanford for thirty years, supervising more than forty doctorates. Called Abu al-Usturanat, \"father of cylinders\", for describing objects as generalized cylinders; named a founding father of computer vision."
+  "note": "He began as a scholar of the smallest particles (doctorate at Wisconsin, 1965, under Myron L. Good), then turned to the seeing of machines at the MIT Artificial Intelligence Laboratory and taught at Stanford for thirty years, supervising more than forty doctorates. Called Abu al-Usturanat, \"father of cylinders\", for describing objects as generalized cylinders; named a founding father of computer vision.",
+  "teachers": [
+   {
+    "s": "myron-good",
+    "what": "physics (his doctorate at Wisconsin, 1965)",
+    "source": {
+     "title": "Wikipedia, Thomas Binford",
+     "url": "https://en.wikipedia.org/wiki/Thomas_Binford"
+    }
+   }
+  ]
+ },
+ {
+  "id": "myron-good",
+  "name": "al-Imam Abu al-Nabidat Myron Lindsay Good al-Cornelli al-Dukei al-Wisconsini",
+  "ar": "الإمام أبو النابضات مايرون ليندزي غود الكورنيلي الديوكي الويسكونسني",
+  "died": "1999 CE",
+  "note": "Physicist of the smallest particles (1923–1999): he studied at Buffalo and Cornell, took his doctorate at Duke in 1951 under Henry Newson, worked at Berkeley, Wisconsin and Stony Brook. Called Abu al-Nabidat, \"father of the pulsars\", for explaining pulsars as spinning neutron stars; he also worked on muon-catalyzed fusion.",
+  "teachers": [
+   {
+    "s": "henry-newson",
+    "what": "physics (his doctorate at Duke, 1951)",
+    "source": {
+     "title": "Wikipedia, Myron L. Good",
+     "url": "https://en.wikipedia.org/wiki/Myron_L._Good"
+    }
+   }
+  ]
+ },
+ {
+  "id": "henry-newson",
+  "name": "al-Imam Dabit al-Mufa'ilat Henry Winston Newson al-Lawrenci al-Chicagoi al-Dukei",
+  "ar": "الإمام ضابط المفاعلات هنري ونستون نيوسون اللورنسي الشيكاغوي الديوكي",
+  "died": "1978 CE",
+  "note": "Born at Lawrence, Kansas (1909), died at Durham (1978); doctorate in chemistry at Chicago in 1934 under William Harkins, then the wartime laboratories of Chicago, Oak Ridge, Hanford and Los Alamos, and Duke. Called Dabit al-Mufa'ilat, \"master of the reactors\", as a co-inventor of the control system used in nuclear reactors.",
+  "teachers": [
+   {
+    "s": "william-harkins",
+    "what": "chemistry (his doctorate at Chicago, 1934)",
+    "source": {
+     "title": "Wikipedia, Henry Winston Newson",
+     "url": "https://en.wikipedia.org/wiki/Henry_Winston_Newson"
+    }
+   }
+  ]
+ },
+ {
+  "id": "william-harkins",
+  "name": "al-Imam Abu al-Neutron William Draper Harkins al-Titusvilli al-Stanfordi al-Chicagoi",
+  "ar": "الإمام أبو النيوترون وليام درايبر هاركنز التيتوسفيلي الستانفوردي الشيكاغوي",
+  "died": "1951 CE",
+  "note": "Born at Titusville, Pennsylvania (1873), died at Chicago (1951); doctorate at Stanford in 1907 under Robert Swain, then Montana and Chicago. Called Abu al-Neutron because in 1920 he foretold the neutron and was the first to give it that name; a master of surface and nuclear chemistry.",
+  "teachers": [
+   {
+    "s": "robert-swain",
+    "what": "chemistry (his doctorate at Stanford, 1907)",
+    "source": {
+     "title": "Wikipedia, William Draper Harkins",
+     "url": "https://en.wikipedia.org/wiki/William_Draper_Harkins"
+    }
+   }
+  ]
+ },
+ {
+  "id": "robert-swain",
+  "name": "al-Ra'is Amir Palo Alto Robert Eckles Swain al-Hollisteri al-Yalei al-Stanfordi",
+  "ar": "الرئيس أمير بالو ألتو روبرت إكلز سوين الهوليستري اليالي الستانفوردي",
+  "died": "1961 CE",
+  "note": "Born at Hollister, California (1875), died at Palo Alto (1961); studied at Stanford and Yale (doctorate 1904), head of Stanford's chemistry for over twenty years and its acting president (1929–33), mayor of Palo Alto (1914–16) and a founder of SRI International. (His own Wikipedia page does not name Harkins; Harkins's page names him as advisor.)"
  }
 ]
