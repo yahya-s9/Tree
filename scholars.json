@@ -223,11 +223,23 @@
   "id": "saad-jamal",
   "name": "Saad ibn Jamal al-Punjabi al-Lucknawi al-San Ramoni al-San Franciscawi al-Zubayri",
   "ar": "سعد بن جمال البنجابي اللكنوي السان راموني السان فرانسيسكاوي الزبيري",
-  "note": "Of the Punjab, Lucknow, San Ramon and San Francisco, of the Zubayri line; Yahya's teacher in machine learning.",
+  "note": "Of the Punjab, Lucknow, San Ramon and San Francisco, of the Zubayri line; Yahya's teacher in machine learning and in Urdu.",
   "teachers": [
    {
     "s": "karpathy",
     "what": "machine learning"
+   },
+   {
+    "s": "iqbal",
+    "what": "Urdu"
+   },
+   {
+    "s": "faiz",
+    "what": "Urdu"
+   },
+   {
+    "s": "manto",
+    "what": "Urdu"
    }
   ],
   "short": "Saad ibn Jamal al-Zubayri"
@@ -250,191 +262,30 @@
   "name": "al-Ustadha Umm al-Suwar Fei-Fei Li al-Beijingiyya al-Chengduwiyya al-Princetoniyya al-Caltechiyya al-Stanfordiyya",
   "ar": "الأستاذة أم الصور في في لي البكينية الشنغدوية البرنستونية الكالتكية الستانفوردية",
   "note": "Sahibat ImageNet: born at Beijing, raised in Chengdu, she came as a girl to New Jersey, studied at Princeton and Caltech, and taught at Stanford, where she gathered the great register of images (ImageNet) by which the machines learned to see.",
-  "teachers": [
-   {
-    "s": "pietro-perona",
-    "what": "computer vision (her doctorate at Caltech)"
-   }
-  ],
   "short": "Fei-Fei Li"
  },
  {
-  "id": "pietro-perona",
-  "name": "al-Ustadh Abu al-Intishar Pietro Perona al-Padovi al-Berkeleyi al-Caltechi",
-  "ar": "الأستاذ أبو الانتشار بييترو بيرونا البادوفي البركلي الكالتكي",
-  "note": "Born at Padua, where he first studied; he took his doctorate at Berkeley under Jitendra Malik and taught at Caltech. Called Abu al-Intishar, \"father of diffusion\", for the Perona–Malik diffusion he devised with his teacher.",
-  "teachers": [
-   {
-    "s": "jitendra-malik",
-    "what": "computer vision (his doctorate at Berkeley)"
-   }
-  ],
-  "short": "Pietro Perona"
+  "id": "iqbal",
+  "short": "Allama Iqbal",
+  "name": "al-Allama Hakim al-Umma Muhammad Iqbal al-Sialkoti al-Lahori",
+  "ar": "العلامة حكيم الأمة محمد إقبال السيالكوتي اللاهوري",
+  "died": "1938 CE",
+  "note": "Poet-philosopher of the East (1877–1938), born at Sialkot, died at Lahore; he studied at Cambridge and Munich. Called Hakim al-Umma, \"sage of the community\", and Sha'ir al-Mashriq, \"poet of the East\"; his Urdu and Persian verse woke a generation."
  },
  {
-  "id": "jitendra-malik",
-  "name": "al-Ustadh Abu al-Taqti' Jitendra Malik al-Mathurawi al-Kanpuri al-Stanfordi al-Berkeleyi",
-  "ar": "الأستاذ أبو التقطيع جيتندرا مالك المثراوي الكانبوري الستانفوردي البركلي",
-  "note": "Born at Mathura, he studied at Kanpur, took his doctorate at Stanford under Thomas Binford, and taught at Berkeley. Called Abu al-Taqti', \"father of segmentation\", for his work on dividing images into their parts.",
-  "teachers": [
-   {
-    "s": "thomas-binford",
-    "what": "computer vision (his doctorate at Stanford)",
-    "source": {
-     "title": "Wikipedia, Thomas Binford",
-     "url": "https://en.wikipedia.org/wiki/Thomas_Binford"
-    }
-   }
-  ],
-  "short": "Jitendra Malik"
+  "id": "faiz",
+  "short": "Faiz Ahmed Faiz",
+  "name": "al-Ustadh Sha'ir al-Ishq wa al-Thawra Faiz Ahmad Faiz al-Sialkoti al-Lahori",
+  "ar": "الأستاذ شاعر العشق والثورة فيض أحمد فيض السيالكوتي اللاهوري",
+  "died": "1984 CE",
+  "note": "Born at Sialkot (1911–1984), died at Lahore; the great Urdu poet of love and resistance, twice imprisoned for his words. Called Sha'ir al-Ishq wa al-Thawra, \"poet of love and revolution\"."
  },
  {
-  "id": "thomas-binford",
-  "name": "al-Ustadh Abu al-Usturanat Thomas Oriel Binford al-Wisconsini al-Stanfordi",
-  "ar": "الأستاذ أبو الأسطوانات توماس أوريل بينفورد الويسكونسني الستانفوردي",
-  "note": "He began as a scholar of the smallest particles (doctorate at Wisconsin, 1965, under Myron L. Good), then turned to the seeing of machines at the MIT Artificial Intelligence Laboratory and taught at Stanford for thirty years, supervising more than forty doctorates. Called Abu al-Usturanat, \"father of cylinders\", for describing objects as generalized cylinders; named a founding father of computer vision.",
-  "teachers": [
-   {
-    "s": "myron-good",
-    "what": "physics (his doctorate at Wisconsin, 1965)",
-    "source": {
-     "title": "Wikipedia, Thomas Binford",
-     "url": "https://en.wikipedia.org/wiki/Thomas_Binford"
-    }
-   }
-  ],
-  "short": "Thomas Binford"
- },
- {
-  "id": "myron-good",
-  "name": "al-Ustadh Abu al-Nabidat Myron Lindsay Good al-Cornelli al-Dukei al-Wisconsini",
-  "ar": "الأستاذ أبو النابضات مايرون ليندزي غود الكورنيلي الديوكي الويسكونسني",
-  "died": "1999 CE",
-  "note": "Physicist of the smallest particles (1923–1999): he studied at Buffalo and Cornell, took his doctorate at Duke in 1951 under Henry Newson, worked at Berkeley, Wisconsin and Stony Brook. Called Abu al-Nabidat, \"father of the pulsars\", for explaining pulsars as spinning neutron stars; he also worked on muon-catalyzed fusion.",
-  "teachers": [
-   {
-    "s": "henry-newson",
-    "what": "physics (his doctorate at Duke, 1951)",
-    "source": {
-     "title": "Wikipedia, Myron L. Good",
-     "url": "https://en.wikipedia.org/wiki/Myron_L._Good"
-    }
-   }
-  ],
-  "short": "Myron Good"
- },
- {
-  "id": "henry-newson",
-  "name": "al-Ustadh Dabit al-Mufa'ilat Henry Winston Newson al-Lawrenci al-Chicagoi al-Dukei",
-  "ar": "الأستاذ ضابط المفاعلات هنري ونستون نيوسون اللورنسي الشيكاغوي الديوكي",
-  "died": "1978 CE",
-  "note": "Born at Lawrence, Kansas (1909), died at Durham (1978); doctorate in chemistry at Chicago in 1934 under William Harkins, then the wartime laboratories of Chicago, Oak Ridge, Hanford and Los Alamos, and Duke. Called Dabit al-Mufa'ilat, \"master of the reactors\", as a co-inventor of the control system used in nuclear reactors.",
-  "teachers": [
-   {
-    "s": "william-harkins",
-    "what": "chemistry (his doctorate at Chicago, 1934)",
-    "source": {
-     "title": "Wikipedia, Henry Winston Newson",
-     "url": "https://en.wikipedia.org/wiki/Henry_Winston_Newson"
-    }
-   }
-  ],
-  "short": "Henry Newson"
- },
- {
-  "id": "william-harkins",
-  "name": "al-Ustadh Abu al-Neutron William Draper Harkins al-Titusvilli al-Stanfordi al-Chicagoi",
-  "ar": "الأستاذ أبو النيوترون وليام درايبر هاركنز التيتوسفيلي الستانفوردي الشيكاغوي",
-  "died": "1951 CE",
-  "note": "Born at Titusville, Pennsylvania (1873), died at Chicago (1951); doctorate at Stanford in 1907 under Robert Swain, then Montana and Chicago. Called Abu al-Neutron because in 1920 he foretold the neutron and was the first to give it that name; a master of surface and nuclear chemistry.",
-  "teachers": [
-   {
-    "s": "robert-swain",
-    "what": "chemistry (his doctorate at Stanford, 1907)",
-    "source": {
-     "title": "Wikipedia, William Draper Harkins",
-     "url": "https://en.wikipedia.org/wiki/William_Draper_Harkins"
-    }
-   }
-  ],
-  "short": "William Harkins"
- },
- {
-  "id": "robert-swain",
-  "name": "al-Ra'is Amir Palo Alto Robert Eckles Swain al-Hollisteri al-Yalei al-Stanfordi",
-  "ar": "الرئيس أمير بالو ألتو روبرت إكلز سوين الهوليستري اليالي الستانفوردي",
-  "died": "1961 CE",
-  "note": "Born at Hollister, California (1875), died at Palo Alto (1961); studied at Stanford and Yale (doctorate 1904), head of Stanford's chemistry for over twenty years and its acting president (1929–33), mayor of Palo Alto (1914–16) and a founder of SRI International. (His own Wikipedia page does not name Harkins; Harkins's page names him as advisor.)",
-  "short": "Robert Swain",
-  "teachers": [
-   {
-    "s": "john-stillman",
-    "what": "chemistry, as an undergraduate at Stanford; Swain later succeeded him as department head"
-   },
-   {
-    "s": "lafayette-mendel",
-    "what": "biochemistry, in his graduate work at Yale",
-    "source": {
-     "title": "Wikipedia, Robert E. Swain",
-     "url": "https://en.wikipedia.org/wiki/Robert_E._Swain"
-    }
-   },
-   {
-    "s": "russell-chittenden",
-    "what": "biochemistry, in his graduate work at Yale",
-    "source": {
-     "title": "Wikipedia, Robert E. Swain",
-     "url": "https://en.wikipedia.org/wiki/Robert_E._Swain"
-    }
-   },
-   {
-    "s": "franz-hofmeister",
-    "what": "research at Strassburg, in a year abroad before his Yale doctorate (1904)"
-   },
-   {
-    "s": "albrecht-kossel",
-    "what": "research at Heidelberg, in the same year abroad"
-   }
-  ]
- },
- {
-  "id": "john-stillman",
-  "short": "John Maxson Stillman",
-  "name": "al-Ustadh Mu'arrikh al-Kimiya' John Maxson Stillman al-Stanfordi",
-  "ar": "الأستاذ مؤرخ الكيمياء جون ماكسون ستيلمان الستانفوردي",
-  "died": "1923 CE",
-  "note": "First head of chemistry at Stanford (1852–1923). He turned the young Swain to chemistry, and Swain later succeeded him as head of the department. Called Mu'arrikh al-Kimiya', \"historian of chemistry\", for his Story of Early Chemistry."
- },
- {
-  "id": "lafayette-mendel",
-  "short": "Lafayette Mendel",
-  "name": "al-Ustadh Abu al-Fitaminat Lafayette Benedict Mendel al-Yalei",
-  "ar": "الأستاذ أبو الفيتامينات لافاييت بنديكت مندل اليالي",
-  "died": "1935 CE",
-  "note": "Yale biochemist (1872–1935). Called Abu al-Fitaminat, \"father of the vitamins\", for his share in discovering vitamin A and in the study of nutrition."
- },
- {
-  "id": "russell-chittenden",
-  "short": "Russell Chittenden",
-  "name": "al-Ustadh Abu al-Kimiya' al-Hayawiyya Russell Henry Chittenden al-Yalei",
-  "ar": "الأستاذ أبو الكيمياء الحيوية راسل هنري شيتندن اليالي",
-  "died": "1943 CE",
-  "note": "Yale (1856–1943), director of its Sheffield Scientific School. Called Abu al-Kimiya' al-Hayawiyya, \"father of biochemistry\", as the founder of American biochemistry."
- },
- {
-  "id": "franz-hofmeister",
-  "short": "Franz Hofmeister",
-  "name": "al-Ustadh Sahib al-Silsila Franz Hofmeister al-Pragi al-Strassburgi",
-  "ar": "الأستاذ صاحب السلسلة فرانتس هوفمايستر البراغي الستراسبورغي",
-  "died": "1922 CE",
-  "note": "Born at Prague (1850–1922), professor at Strassburg. Called Sahib al-Silsila, \"he of the series\", for the Hofmeister series of salts; he also first held that proteins are chains joined by peptide bonds."
- },
- {
-  "id": "albrecht-kossel",
-  "short": "Albrecht Kossel",
-  "name": "al-Ustadh Abu al-Ahmad al-Nawawiyya Albrecht Kossel al-Rostocki al-Heidelbergi",
-  "ar": "الأستاذ أبو الأحماض النووية ألبريشت كوسل الروستوكي الهايدلبرغي",
-  "died": "1927 CE",
-  "note": "Born at Rostock (1853–1927), professor at Heidelberg, Nobel laureate in 1910. Called Abu al-Ahmad al-Nawawiyya, \"father of the nucleic acids\", for isolating and naming their bases."
+  "id": "manto",
+  "short": "Saadat Hasan Manto",
+  "name": "al-Ustadh Sayyid al-Qissa Saadat Hasan Manto al-Samralawi al-Bombayi al-Lahori",
+  "ar": "الأستاذ سيد القصة سعادت حسن منتو السمرالوي البومباوي اللاهوري",
+  "died": "1955 CE",
+  "note": "Born at Samrala (1912–1955), he wrote in Bombay and died at Lahore. Called Sayyid al-Qissa, \"master of the short story\", for his unflinching Urdu stories of the Partition."
  }
 ]
