@@ -216,5 +216,11 @@
   "name": "Ali ibn Ja'far al-Sadiq",
   "ar": "علي بن جعفر الصادق",
   "note": "Musa al-Kazim's brother."
+ },
+ {
+  "id": "saad-jamal",
+  "name": "Saad ibn Jamal al-Lucknawi al-San Ramoni al-San Franciscawi al-Zubayri",
+  "ar": "سعد بن جمال اللكنوي السان راموني السان فرانسيسكاوي الزبيري",
+  "note": "Of Lucknow, San Ramon and San Francisco, of the Zubayri line; Yahya's teacher in machine learning."
  }
 ]
