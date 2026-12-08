@@ -199,6 +199,14 @@
   #panel .map { height: 240px; border: 2px solid rgba(232, 223, 206, .5); background: #efe4cc; position: relative; }
   #panel .map .empty { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none;
     color: #5b4632; font-size: 14px; text-shadow: 0 0 4px #efe4cc, 0 0 2px #efe4cc; }
+  #panel .isnad h4 { margin: 12px 0 6px; font: 600 12px/1.2 system-ui, sans-serif; color: #e2bb77; letter-spacing: .04em; }
+  #panel .isnad ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+  #panel .isnad li { margin: 4px 0; }
+  #panel .isnad .ar { font-family: "Amiri", serif; color: #ecd6a4; }
+  #panel .isnad .when, #panel .isnad .note { color: rgba(240, 244, 248, .62); }
+  #panel .isnad a.go { color: #e2bb77; }
+  #panel .isnad .src { font-size: 11px; color: rgba(226, 187, 119, .8); margin-left: 4px; }
+  #panel .isnad .snote { font-size: 12px; color: rgba(240, 244, 248, .5); margin: 1px 0 2px; }
   #panel ol.sources { margin: 0; padding-left: 22px; font-size: 13px; line-height: 1.45; }
   #panel ol.sources li { margin-bottom: 5px; }
   #panel ol.sources a { color: #ddb58c; text-decoration: none; border-bottom: 1px solid rgba(221, 181, 140, .35); }
@@ -377,6 +385,7 @@ function toChartData(people) {
 }
 
 let PEOPLE = {};
+let SCHOLARS = {};   // teachers and students from outside the family (scholars.json)
 
 // ---- Names. Each person may have the parts of a classical Arabic name (see README):
 // ism, kunya [], laqab [], nisba [], shuhra (the name they're known by), honorific, title, and the same in "ar".
@@ -723,6 +732,33 @@ function renderMap(mapEl, places) {
   drawMap(host, places).catch(() => { host.innerHTML = `<div class="empty">The map couldn't load.</div>`; });
 }
 
+// ---- Intellectual lineage: who someone studied with ("teachers") and who studied with them. Each entry names a family
+// member ("id", linked to their card) or an outside scholar ("s", from scholars.json), what was passed on, and the
+// source. Students are gathered from everyone's teachers, plus any outside students listed on the person.
+function isnadHtml(p) {
+  const nameOf_ = t => {
+    if (t.id && PEOPLE[t.id]) {
+      const q = PEOPLE[t.id], n = [q.prefix, q.shuhra ?? named(q, false, { all: false, prefix: false }) ?? nameOf(q), q.honorific].filter(Boolean).join(" ");
+      return `<a href="#" class="go" data-go="${esc(t.id)}">${esc(n)}</a>`;
+    }
+    const x = SCHOLARS[t.s];
+    if (!x) return esc(t.s || t.id || "?");
+    return `<span title="${esc(x.note || "")}">${esc(x.name)}</span>${x.ar ? ` <span class="ar">${esc(x.ar)}</span>` : ""}${x.died ? ` <span class="when">d. ${esc(x.died)}</span>` : ""}`;
+  };
+  const item = t => `<li>${nameOf_(t)}${t.what ? ` <span class="note">· ${esc(t.what)}</span>` : ""}${t.source ? (t.source.url
+    ? ` <a class="src" href="${esc(t.source.url)}" target="_blank" rel="noopener" title="${esc(t.source.title)}">source</a>`
+    : ` <span class="src" title="${esc(t.source.title)}">source</span>`) : ""}${!t.id && SCHOLARS[t.s]?.note ? `<div class="snote">${esc(SCHOLARS[t.s].note)}</div>` : ""}</li>`;
+  const teachers = p.teachers || [];
+  const students = [
+    ...Object.values(PEOPLE).flatMap(q => (q.teachers || []).filter(t => t.id === p.id).map(t => ({ id: q.id, what: t.what, source: t.source }))),
+    ...(p.students || []),
+  ];
+  if (!teachers.length && !students.length) return "";
+  return `<h3>Teachers &amp; students</h3><div class="isnad">
+    ${teachers.length ? `<h4>Studied with</h4><ul>${teachers.map(item).join("")}</ul>` : ""}
+    ${students.length ? `<h4>Students</h4><ul>${students.map(item).join("")}</ul>` : ""}</div>`;
+}
+
 function openPanel(id) {
   const p = PEOPLE[id], a = p.ar || {}, panel = document.getElementById("panel");
   const head = p.shuhra ?? named(p, false, { all: false, prefix: false }) ?? nameOf(p) ?? "Unknown";
@@ -754,6 +790,7 @@ function openPanel(id) {
     ${p.altParents ? `<p class="unverified">The sources differ on ${p.sex === "F" ? "her" : "his"} father: ${(p.parents || []).map(id => PEOPLE[id]).filter(Boolean).map(q => esc(named(q) + (fatherOf(q) ? " ibn " + linkName(fatherOf(q)) : q.nasab ? " " + q.nasab : ""))).join(" <em>or</em> ")} (both dashed in the tree).</p>`
       : p.parentUncertain ? `<p class="unverified">The link to ${p.sex === "F" ? "her" : "his"} father is not yet verified (dashed in the tree).</p>` : ""}
     <h3>Biography</h3><div class="bio">${bio || `<p class="none">No biography yet.</p>`}</div>
+    ${isnadHtml(p)}
     ${(p.sources || []).length ? `<h3>Sources</h3><ol class="sources">${p.sources.map(s =>
       (s.url ? `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>` : `<li>${esc(s.title)}</li>`)).join("")}</ol>` : ""}
     </div><div class="col-b">
@@ -762,6 +799,9 @@ function openPanel(id) {
     ${list_ ? `<ol class="places">${list_}</ol>` : ""}
     </div></div>`;
   panel.querySelector(".close").onclick = closePanel;
+  panel.querySelectorAll("a.go").forEach(a => a.onclick = e => {   // a teacher or student in the family: show them
+    e.preventDefault(); document.dispatchEvent(new CustomEvent("tree-go", { detail: a.dataset.go })); openPanel(a.dataset.go);
+  });
   const more = panel.querySelector(".nasab .more");
   if (more) more.onclick = () => {   // swap between the nasab cut at nasabStop and the full one
     const dd = more.parentElement, full = more.textContent.startsWith("full");
@@ -800,6 +840,7 @@ function showFullName(p) {
   };
 }
 
+fetch(BASE + "scholars.json").then(r => r.json()).then(list => { SCHOLARS = Object.fromEntries(list.map(x => [x.id, x])); }).catch(() => {});
 fetch(BASE + "family.json").then(r => r.json()).then(people => {
   PEOPLE = Object.fromEntries(people.map(p => [p.id, p]));
   const chart = f3.createChart("#tree", toChartData(people))
@@ -1001,6 +1042,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     if (i >= 0) gen.value = i;
   });
   goTo("yahya", 0);
+  document.addEventListener("tree-go", e => goTo(e.detail, 0));
 
   // Buttons that jump straight to a person: "Me", plus anyone marked "jump": true in family.json.
   // The chart shows the selected person's ancestors, so a jump selects the jump person's child in the line:

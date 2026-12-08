@@ -1,0 +1,220 @@
+[
+ {
+  "id": "mansur-bataihi",
+  "name": "Mansur al-Bata'ihi al-Zahid",
+  "ar": "منصور البطائحي الزاهد",
+  "died": "540 AH",
+  "note": "Ahmad al-Rifa'i's maternal uncle, shaykh of a Sufi circle in the marshes near Basra; he raised al-Rifa'i and passed the order to him. His own khirqa came, per Ibn al-Mulaqqin, from Ali al-Qari al-Wasiti, through Abu al-Fadl ibn Kamikh, Ali ibn Turkan, Abu Ali al-Rudhbari, Ali al-Ajami and al-Shibli to al-Junayd and al-Sari al-Saqati."
+ },
+ {
+  "id": "abu-al-fadl-wasiti",
+  "name": "Abu al-Fadl Ali al-Wasiti",
+  "ar": "أبو الفضل علي الواسطي",
+  "note": "A Shafi'i shaykh of Wasit, al-Rifa'i's teacher in fiqh."
+ },
+ {
+  "id": "abu-bakr-wasiti",
+  "name": "Abu Bakr al-Wasiti",
+  "ar": "أبو بكر الواسطي",
+  "note": "Al-Rifa'i's maternal uncle, with whom he also studied at Wasit."
+ },
+ {
+  "id": "wujuhi",
+  "name": "Abu al-Hasan al-Wujuhi",
+  "ar": "أبو الحسن الوجوهي",
+  "note": "Baghdad Qur'an reader, student of al-Fakhr al-Mawsili."
+ },
+ {
+  "id": "muntajab-takriti",
+  "name": "al-Muntajab al-Takriti",
+  "ar": "المنتجب التكريتي",
+  "note": "Qur'an reader, student of Ibn Kaddi."
+ },
+ {
+  "id": "ibn-yunus-mawsili",
+  "name": "Taj al-Din Ibn Yunus",
+  "ar": "تاج الدين ابن يونس",
+  "died": "671 AH",
+  "note": "Shafi'i jurist of Mosul, author of al-Ta'jiz."
+ },
+ {
+  "id": "yusuf-ibn-khalil",
+  "name": "Yusuf ibn Khalil",
+  "ar": "يوسف بن خليل",
+  "died": "648 AH",
+  "note": "Hadith master of Aleppo."
+ },
+ {
+  "id": "ibn-al-bawari",
+  "name": "Kamal al-Din Ibn al-Bawari",
+  "ar": "كمال الدين ابن البواري",
+  "note": "Qadi of Ja'bar."
+ },
+ {
+  "id": "subki",
+  "name": "Taqi al-Din al-Subki",
+  "ar": "تقي الدين السبكي",
+  "died": "756 AH",
+  "note": "Shafi'i chief judge of Damascus."
+ },
+ {
+  "id": "dhahabi",
+  "name": "Shams al-Din al-Dhahabi",
+  "ar": "شمس الدين الذهبي",
+  "died": "748 AH",
+  "note": "Historian and hadith critic, author of Siyar A'lam al-Nubala'."
+ },
+ {
+  "id": "barzali",
+  "name": "Alam al-Din al-Barzali",
+  "ar": "علم الدين البرزالي",
+  "died": "739 AH",
+  "note": "Damascus hadith scholar; he compiled al-Ja'bari's mashyakha (the list of his teachers)."
+ },
+ {
+  "id": "ibn-abbas",
+  "name": "Abd Allah ibn Abbas",
+  "ar": "عبد الله بن عباس",
+  "died": "68 AH",
+  "note": "Companion, the Prophet's ﷺ cousin."
+ },
+ {
+  "id": "abu-hurayra",
+  "name": "Abu Hurayra",
+  "ar": "أبو هريرة",
+  "died": "57 AH",
+  "note": "Companion."
+ },
+ {
+  "id": "aisha-umm",
+  "name": "Aisha, Mother of the Believers",
+  "ar": "عائشة أم المؤمنين",
+  "died": "58 AH",
+  "note": "Wife of the Prophet ﷺ."
+ },
+ {
+  "id": "hasan-ibn-ali",
+  "name": "al-Hasan ibn Ali",
+  "ar": "الحسن بن علي",
+  "died": "50 AH",
+  "note": "Grandson of the Prophet ﷺ; Zayn al-Abidin's uncle."
+ },
+ {
+  "id": "zuhri",
+  "name": "Ibn Shihab al-Zuhri",
+  "ar": "ابن شهاب الزهري",
+  "died": "124 AH",
+  "note": "Medinan hadith master. \"The soundest chain of all\": al-Zuhri from Ali ibn al-Husayn, from his father, from Ali (Abu Bakr ibn Abi Shayba)."
+ },
+ {
+  "id": "amr-ibn-dinar",
+  "name": "Amr ibn Dinar",
+  "ar": "عمرو بن دينار",
+  "died": "126 AH",
+  "note": "Meccan jurist and hadith scholar."
+ },
+ {
+  "id": "zayd-ibn-aslam",
+  "name": "Zayd ibn Aslam",
+  "ar": "زيد بن أسلم",
+  "died": "136 AH",
+  "note": "Medinan jurist."
+ },
+ {
+  "id": "jabir",
+  "name": "Jabir ibn Abd Allah",
+  "ar": "جابر بن عبد الله",
+  "died": "c. 78 AH",
+  "note": "Companion, one of the great narrators."
+ },
+ {
+  "id": "abu-said-khudri",
+  "name": "Abu Sa'id al-Khudri",
+  "ar": "أبو سعيد الخدري",
+  "died": "74 AH",
+  "note": "Companion."
+ },
+ {
+  "id": "ibn-al-musayyab",
+  "name": "Sa'id ibn al-Musayyab",
+  "ar": "سعيد بن المسيب",
+  "died": "94 AH",
+  "note": "Foremost of the Medinan Successors."
+ },
+ {
+  "id": "ata",
+  "name": "Ata' ibn Abi Rabah",
+  "ar": "عطاء بن أبي رباح",
+  "died": "114 AH",
+  "note": "Jurist of Mecca."
+ },
+ {
+  "id": "qasim-ibn-muhammad",
+  "name": "al-Qasim ibn Muhammad ibn Abi Bakr",
+  "ar": "القاسم بن محمد بن أبي بكر",
+  "died": "107 AH",
+  "note": "One of the seven jurists of Medina; Ja'far al-Sadiq's maternal grandfather (\"Abu Bakr gave birth to me twice\")."
+ },
+ {
+  "id": "urwa",
+  "name": "Urwa ibn al-Zubayr",
+  "ar": "عروة بن الزبير",
+  "died": "94 AH",
+  "note": "One of the seven jurists of Medina."
+ },
+ {
+  "id": "nafi",
+  "name": "Nafi', client of Ibn Umar",
+  "ar": "نافع مولى ابن عمر",
+  "died": "117 AH",
+  "note": "Medinan hadith scholar."
+ },
+ {
+  "id": "malik",
+  "name": "Malik ibn Anas",
+  "ar": "مالك بن أنس",
+  "died": "179 AH",
+  "note": "Imam of Medina, founder of the Maliki school."
+ },
+ {
+  "id": "abu-hanifa",
+  "name": "Abu Hanifa",
+  "ar": "أبو حنيفة",
+  "died": "150 AH",
+  "note": "Founder of the Hanafi school: \"I have seen no one more learned in fiqh than Ja'far ibn Muhammad.\""
+ },
+ {
+  "id": "sufyan-thawri",
+  "name": "Sufyan al-Thawri",
+  "ar": "سفيان الثوري",
+  "died": "161 AH",
+  "note": "Kufan jurist and hadith master."
+ },
+ {
+  "id": "sufyan-uyayna",
+  "name": "Sufyan ibn Uyayna",
+  "ar": "سفيان بن عيينة",
+  "died": "198 AH",
+  "note": "Meccan hadith master."
+ },
+ {
+  "id": "shuba",
+  "name": "Shu'ba ibn al-Hajjaj",
+  "ar": "شعبة بن الحجاج",
+  "died": "160 AH",
+  "note": "Basran hadith master."
+ },
+ {
+  "id": "ali-al-rida",
+  "name": "Ali al-Rida",
+  "ar": "علي الرضا",
+  "died": "203 AH",
+  "note": "Son of Musa al-Kazim and brother of Ibrahim al-Murtada; the eighth Imam. His chain from his fathers to Ali, the Silsilat al-Dhahab, was said to cure a madman if read over him."
+ },
+ {
+  "id": "ali-ibn-jafar",
+  "name": "Ali ibn Ja'far al-Sadiq",
+  "ar": "علي بن جعفر الصادق",
+  "note": "Musa al-Kazim's brother."
+ }
+]

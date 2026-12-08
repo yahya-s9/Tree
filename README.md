@@ -38,6 +38,11 @@ Name (the parts of a classical Arabic name)
 - `kunyaInNasab: true`: his kunya is written before his name in descendants' nasabs (ibn Abi al-Qasim Mohammed).
 - `parentUncertain: true`: the link to this person's parents is unverified; its line is drawn dashed and the panel says so.
 - `nasabLaqabs`: which of a man's laqabs appear in his descendants' nasabs (default: all), e.g. `["Shams al-Din"]`.
+- `teachers: [{id | s, what, source}]`: who the person studied with (intellectual lineage). `id` is someone in
+  family.json (linked to their card), `s` an outside scholar in `scholars.json`; `what` is what was passed on (a reading
+  of the Qur'an, hadith, fiqh, the khirqa or leadership of an order), `source` a `{title, url}` citation. The panel's
+  "Teachers & students" section lists them, and gathers each person's students from everyone else's `teachers`.
+- `students: [{s, what, source}]`: outside students (in `scholars.json`), for people whose students aren't in the family.
 - `clan: true`: a clan or branch name rather than a recorded person (the Kenzi clan genealogy above Qaddal). It is drawn
   like a person, but never counts as a father in a nasab.
 - `nasabStop: true`: descendants' nasabs end at this forefather (Nasr "Qutaysh", founder of the Qteishat), in the
@@ -112,3 +117,8 @@ If the page still looks old after that, the browser has a cached copy: reload it
 ## index.html
 
 The interactive view, drawn with family-chart (MIT, github.com/donatso/family-chart).- `altParents: true`: the sources disagree on this person's father, and `parents` lists each candidate (the first is the one the nasab follows). Each gets its own line instead of being drawn as a couple; add `parentUncertain: true` to dash them. Used for Umar, father of Burhan al-Din Ibrahim al-Ja'bari: the Mawsu'a's Shams al-Din Ahmad Sahib al-Hal vs. the classical biographers' Ibrahim ibn Khalil al-Rab'i.
+
+## scholars.json
+
+Outside teachers and students: `{id, name, ar, died, note}`, one per scholar, referred to by `s` in `teachers` and
+`students`. Keep each `note` to a line; the person's full story belongs in their own sources.
