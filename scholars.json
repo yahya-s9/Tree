@@ -91,7 +91,8 @@
   "ar": "عائشة أم المؤمنين",
   "died": "58 AH",
   "note": "Wife of the Prophet ﷺ.",
-  "short": "Aisha, Umm al-Mu'minin"
+  "short": "Aisha, Umm al-Mu'minin",
+  "short_ar": "عائشة أم المؤمنين"
  },
  {
   "id": "hasan-ibn-ali",
@@ -155,7 +156,8 @@
   "ar": "القاسم بن محمد بن أبي بكر",
   "died": "107 AH",
   "note": "One of the seven jurists of Medina; Ja'far al-Sadiq's maternal grandfather (\"Abu Bakr gave birth to me twice\").",
-  "short": "al-Qasim ibn Muhammad"
+  "short": "al-Qasim ibn Muhammad",
+  "short_ar": "القاسم بن محمد"
  },
  {
   "id": "urwa",
@@ -242,7 +244,8 @@
     "what": "Urdu"
    }
   ],
-  "short": "Saad ibn Jamal al-Zubayri"
+  "short": "Saad ibn Jamal al-Zubayri",
+  "short_ar": "سعد بن جمال الزبيري"
  },
  {
   "id": "karpathy",
@@ -255,14 +258,16 @@
     "what": "computer vision (his doctorate at Stanford)"
    }
   ],
-  "short": "Andrej al-Karpathi"
+  "short": "Andrej al-Karpathi",
+  "short_ar": "أندريه الكارباثي"
  },
  {
   "id": "fei-fei-li",
   "name": "al-Ustadha Umm al-Suwar Fei-Fei Li al-Beijingiyya al-Chengduwiyya al-Princetoniyya al-Caltechiyya al-Stanfordiyya",
   "ar": "الأستاذة أم الصور في في لي البكينية الشنغدوية البرنستونية الكالتكية الستانفوردية",
   "note": "Sahibat ImageNet: born at Beijing, raised in Chengdu, she came as a girl to New Jersey, studied at Princeton and Caltech, and taught at Stanford, where she gathered the great register of images (ImageNet) by which the machines learned to see.",
-  "short": "Fei-Fei Li"
+  "short": "Fei-Fei Li",
+  "short_ar": "في في لي"
  },
  {
   "id": "iqbal",
@@ -270,7 +275,14 @@
   "name": "al-Allama Hakim al-Umma Muhammad Iqbal al-Sialkoti al-Lahori",
   "ar": "العلامة حكيم الأمة محمد إقبال السيالكوتي اللاهوري",
   "died": "1938 CE",
-  "note": "Poet-philosopher of the East (1877–1938), born at Sialkot, died at Lahore; he studied at Cambridge and Munich. Called Hakim al-Umma, \"sage of the community\", and Sha'ir al-Mashriq, \"poet of the East\"; his Urdu and Persian verse woke a generation."
+  "note": "Poet-philosopher of the East (1877–1938), born at Sialkot, died at Lahore; he studied at Cambridge and Munich. Called Hakim al-Umma, \"sage of the community\", and Sha'ir al-Mashriq, \"poet of the East\"; his Urdu and Persian verse woke a generation.",
+  "short_ar": "العلامة إقبال",
+  "teachers": [
+   {
+    "s": "mir-hasan",
+    "what": "Arabic and Persian, at Sialkot"
+   }
+  ]
  },
  {
   "id": "faiz",
@@ -278,7 +290,34 @@
   "name": "al-Ustadh Sha'ir al-Ishq wa al-Thawra Faiz Ahmad Faiz al-Sialkoti al-Lahori",
   "ar": "الأستاذ شاعر العشق والثورة فيض أحمد فيض السيالكوتي اللاهوري",
   "died": "1984 CE",
-  "note": "Born at Sialkot (1911–1984), died at Lahore; the great Urdu poet of love and resistance, twice imprisoned for his words. Called Sha'ir al-Ishq wa al-Thawra, \"poet of love and revolution\"."
+  "note": "Born at Sialkot (1911–1984), died at Lahore; the great Urdu poet of love and resistance, twice imprisoned for his words. Called Sha'ir al-Ishq wa al-Thawra, \"poet of love and revolution\".",
+  "short_ar": "فيض أحمد فيض",
+  "teachers": [
+   {
+    "s": "mir-hasan",
+    "what": "Arabic",
+    "source": {
+     "title": "Wikipedia, Faiz Ahmad Faiz",
+     "url": "https://en.wikipedia.org/wiki/Faiz_Ahmad_Faiz"
+    }
+   },
+   {
+    "s": "patras-bokhari",
+    "what": "at Government College, Lahore",
+    "source": {
+     "title": "Wikipedia, Faiz Ahmad Faiz",
+     "url": "https://en.wikipedia.org/wiki/Faiz_Ahmad_Faiz"
+    }
+   },
+   {
+    "s": "ibrahim-mir-sialkoti",
+    "what": "the basics of religious studies",
+    "source": {
+     "title": "Wikipedia, Faiz Ahmad Faiz",
+     "url": "https://en.wikipedia.org/wiki/Faiz_Ahmad_Faiz"
+    }
+   }
+  ]
  },
  {
   "id": "manto",
@@ -286,6 +325,34 @@
   "name": "al-Ustadh Sayyid al-Qissa Saadat Hasan Manto al-Samralawi al-Bombayi al-Lahori",
   "ar": "الأستاذ سيد القصة سعادت حسن منتو السمرالوي البومباوي اللاهوري",
   "died": "1955 CE",
-  "note": "Born at Samrala (1912–1955), he wrote in Bombay and died at Lahore. Called Sayyid al-Qissa, \"master of the short story\", for his unflinching Urdu stories of the Partition."
+  "note": "Born at Samrala (1912–1955), he wrote in Bombay and died at Lahore. Called Sayyid al-Qissa, \"master of the short story\", for his unflinching Urdu stories of the Partition.",
+  "short_ar": "سعادت حسن منتو"
+ },
+ {
+  "id": "mir-hasan",
+  "short": "Mir Hasan",
+  "short_ar": "مير حسن",
+  "name": "Shams al-Ulama Mawlawi Sayyid Mir Hasan al-Sialkoti",
+  "ar": "شمس العلماء مولوي سيد مير حسن السيالكوتي",
+  "died": "1929 CE",
+  "note": "Teacher of Arabic and Persian at Sialkot (1844–1929), honoured as Shams al-Ulama, \"sun of the scholars\". He taught the young Muhammad Iqbal, and later Faiz."
+ },
+ {
+  "id": "patras-bokhari",
+  "short": "Patras Bokhari",
+  "short_ar": "بطرس بخاري",
+  "name": "al-Ustadh Patras Ahmad Shah Bokhari al-Peshawari al-Lahori",
+  "ar": "الأستاذ بطرس أحمد شاه بخاري البشاوري اللاهوري",
+  "died": "1958 CE",
+  "note": "Humorist and professor at Government College, Lahore (1898–1958), later Pakistan's envoy to the United Nations; Faiz's teacher at Government College."
+ },
+ {
+  "id": "ibrahim-mir-sialkoti",
+  "short": "Ibrahim Mir Sialkoti",
+  "short_ar": "إبراهيم مير السيالكوتي",
+  "name": "al-Mawlana Muhammad Ibrahim Mir al-Sialkoti",
+  "ar": "المولانا محمد إبراهيم مير السيالكوتي",
+  "died": "1956 CE",
+  "note": "Ahl-i Hadith scholar of Sialkot (1874–1956), who taught the boy Faiz the basics of religious studies at a local mosque."
  }
 ]
