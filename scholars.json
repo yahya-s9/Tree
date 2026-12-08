@@ -365,6 +365,76 @@
   "ar": "الرئيس أمير بالو ألتو روبرت إكلز سوين الهوليستري اليالي الستانفوردي",
   "died": "1961 CE",
   "note": "Born at Hollister, California (1875), died at Palo Alto (1961); studied at Stanford and Yale (doctorate 1904), head of Stanford's chemistry for over twenty years and its acting president (1929–33), mayor of Palo Alto (1914–16) and a founder of SRI International. (His own Wikipedia page does not name Harkins; Harkins's page names him as advisor.)",
-  "short": "Robert Swain"
+  "short": "Robert Swain",
+  "teachers": [
+   {
+    "s": "john-stillman",
+    "what": "chemistry, as an undergraduate at Stanford; Swain later succeeded him as department head"
+   },
+   {
+    "s": "lafayette-mendel",
+    "what": "biochemistry, in his graduate work at Yale",
+    "source": {
+     "title": "Wikipedia, Robert E. Swain",
+     "url": "https://en.wikipedia.org/wiki/Robert_E._Swain"
+    }
+   },
+   {
+    "s": "russell-chittenden",
+    "what": "biochemistry, in his graduate work at Yale",
+    "source": {
+     "title": "Wikipedia, Robert E. Swain",
+     "url": "https://en.wikipedia.org/wiki/Robert_E._Swain"
+    }
+   },
+   {
+    "s": "franz-hofmeister",
+    "what": "research at Strassburg, in a year abroad before his Yale doctorate (1904)"
+   },
+   {
+    "s": "albrecht-kossel",
+    "what": "research at Heidelberg, in the same year abroad"
+   }
+  ]
+ },
+ {
+  "id": "john-stillman",
+  "short": "John Maxson Stillman",
+  "name": "al-Ustadh Mu'arrikh al-Kimiya' John Maxson Stillman al-Stanfordi",
+  "ar": "الأستاذ مؤرخ الكيمياء جون ماكسون ستيلمان الستانفوردي",
+  "died": "1923 CE",
+  "note": "First head of chemistry at Stanford (1852–1923). He turned the young Swain to chemistry, and Swain later succeeded him as head of the department. Called Mu'arrikh al-Kimiya', \"historian of chemistry\", for his Story of Early Chemistry."
+ },
+ {
+  "id": "lafayette-mendel",
+  "short": "Lafayette Mendel",
+  "name": "al-Ustadh Abu al-Fitaminat Lafayette Benedict Mendel al-Yalei",
+  "ar": "الأستاذ أبو الفيتامينات لافاييت بنديكت مندل اليالي",
+  "died": "1935 CE",
+  "note": "Yale biochemist (1872–1935). Called Abu al-Fitaminat, \"father of the vitamins\", for his share in discovering vitamin A and in the study of nutrition."
+ },
+ {
+  "id": "russell-chittenden",
+  "short": "Russell Chittenden",
+  "name": "al-Ustadh Abu al-Kimiya' al-Hayawiyya Russell Henry Chittenden al-Yalei",
+  "ar": "الأستاذ أبو الكيمياء الحيوية راسل هنري شيتندن اليالي",
+  "died": "1943 CE",
+  "note": "Yale (1856–1943), director of its Sheffield Scientific School. Called Abu al-Kimiya' al-Hayawiyya, \"father of biochemistry\", as the founder of American biochemistry."
+ },
+ {
+  "id": "franz-hofmeister",
+  "short": "Franz Hofmeister",
+  "name": "al-Ustadh Sahib al-Silsila Franz Hofmeister al-Pragi al-Strassburgi",
+  "ar": "الأستاذ صاحب السلسلة فرانتس هوفمايستر البراغي الستراسبورغي",
+  "died": "1922 CE",
+  "note": "Born at Prague (1850–1922), professor at Strassburg. Called Sahib al-Silsila, \"he of the series\", for the Hofmeister series of salts; he also first held that proteins are chains joined by peptide bonds."
+ },
+ {
+  "id": "albrecht-kossel",
+  "short": "Albrecht Kossel",
+  "name": "al-Ustadh Abu al-Ahmad al-Nawawiyya Albrecht Kossel al-Rostocki al-Heidelbergi",
+  "ar": "الأستاذ أبو الأحماض النووية ألبريشت كوسل الروستوكي الهايدلبرغي",
+  "died": "1927 CE",
+  "note": "Born at Rostock (1853–1927), professor at Heidelberg, Nobel laureate in 1910. Called Abu al-Ahmad al-Nawawiyya, \"father of the nucleic acids\", for isolating and naming their bases."
  }
 ]
