@@ -245,6 +245,46 @@
   "id": "fei-fei-li",
   "name": "al-Imama Umm al-Suwar Fei-Fei Li al-Beijingiyya al-Chengduwiyya al-Princetoniyya al-Caltechiyya al-Stanfordiyya",
   "ar": "الإمامة أم الصور في في لي البكينية الشنغدوية البرنستونية الكالتكية الستانفوردية",
-  "note": "Sahibat ImageNet: born at Beijing, raised in Chengdu, she came as a girl to New Jersey, studied at Princeton and Caltech, and taught at Stanford, where she gathered the great register of images (ImageNet) by which the machines learned to see."
+  "note": "Sahibat ImageNet: born at Beijing, raised in Chengdu, she came as a girl to New Jersey, studied at Princeton and Caltech, and taught at Stanford, where she gathered the great register of images (ImageNet) by which the machines learned to see.",
+  "teachers": [
+   {
+    "s": "pietro-perona",
+    "what": "computer vision (her doctorate at Caltech)"
+   }
+  ]
+ },
+ {
+  "id": "pietro-perona",
+  "name": "al-Imam Abu al-Intishar Pietro Perona al-Padovi al-Berkeleyi al-Caltechi",
+  "ar": "الإمام أبو الانتشار بييترو بيرونا البادوفي البركلي الكالتكي",
+  "note": "Born at Padua, where he first studied; he took his doctorate at Berkeley under Jitendra Malik and taught at Caltech. Called Abu al-Intishar, \"father of diffusion\", for the Perona–Malik diffusion he devised with his teacher.",
+  "teachers": [
+   {
+    "s": "jitendra-malik",
+    "what": "computer vision (his doctorate at Berkeley)"
+   }
+  ]
+ },
+ {
+  "id": "jitendra-malik",
+  "name": "al-Imam Abu al-Taqti' Jitendra Malik al-Mathurawi al-Kanpuri al-Stanfordi al-Berkeleyi",
+  "ar": "الإمام أبو التقطيع جيتندرا مالك المثراوي الكانبوري الستانفوردي البركلي",
+  "note": "Born at Mathura, he studied at Kanpur, took his doctorate at Stanford under Thomas Binford, and taught at Berkeley. Called Abu al-Taqti', \"father of segmentation\", for his work on dividing images into their parts.",
+  "teachers": [
+   {
+    "s": "thomas-binford",
+    "what": "computer vision (his doctorate at Stanford)",
+    "source": {
+     "title": "Wikipedia, Thomas Binford",
+     "url": "https://en.wikipedia.org/wiki/Thomas_Binford"
+    }
+   }
+  ]
+ },
+ {
+  "id": "thomas-binford",
+  "name": "al-Imam Abu al-Usturanat Thomas Oriel Binford al-Wisconsini al-Stanfordi",
+  "ar": "الإمام أبو الأسطوانات توماس أوريل بينفورد الويسكونسني الستانفوردي",
+  "note": "He began as a scholar of the smallest particles (doctorate at Wisconsin, 1965, under Myron L. Good), then turned to the seeing of machines at the MIT Artificial Intelligence Laboratory and taught at Stanford for thirty years, supervising more than forty doctorates. Called Abu al-Usturanat, \"father of cylinders\", for describing objects as generalized cylinders; named a founding father of computer vision."
  }
 ]
