@@ -219,9 +219,9 @@
  },
  {
   "id": "saad-jamal",
-  "name": "Saad ibn Jamal al-Lucknawi al-San Ramoni al-San Franciscawi al-Zubayri",
-  "ar": "سعد بن جمال اللكنوي السان راموني السان فرانسيسكاوي الزبيري",
-  "note": "Of Lucknow, San Ramon and San Francisco, of the Zubayri line; Yahya's teacher in machine learning.",
+  "name": "Saad ibn Jamal al-Punjabi al-Lucknawi al-San Ramoni al-San Franciscawi al-Zubayri",
+  "ar": "سعد بن جمال البنجابي اللكنوي السان راموني السان فرانسيسكاوي الزبيري",
+  "note": "Of the Punjab, Lucknow, San Ramon and San Francisco, of the Zubayri line; Yahya's teacher in machine learning.",
   "teachers": [
    {
     "s": "karpathy",
