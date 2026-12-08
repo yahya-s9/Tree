@@ -206,6 +206,7 @@
   #panel .isnad .when, #panel .isnad .note { color: rgba(240, 244, 248, .62); }
   #panel .isnad a.go { color: #e2bb77; }
   #panel .isnad .src { font-size: 11px; color: rgba(226, 187, 119, .8); margin-left: 4px; }
+  #panel .isnad ul.up { padding-left: 16px; border-left: 1px solid rgba(226, 187, 119, .3); margin: 4px 0 0 2px; list-style: none; }
   #panel .isnad .snote { font-size: 12px; color: rgba(240, 244, 248, .5); margin: 1px 0 2px; }
   #panel ol.sources { margin: 0; padding-left: 22px; font-size: 13px; line-height: 1.45; }
   #panel ol.sources li { margin-bottom: 5px; }
@@ -747,7 +748,8 @@ function isnadHtml(p) {
   };
   const item = t => `<li>${nameOf_(t)}${t.what ? ` <span class="note">· ${esc(t.what)}</span>` : ""}${t.source ? (t.source.url
     ? ` <a class="src" href="${esc(t.source.url)}" target="_blank" rel="noopener" title="${esc(t.source.title)}">source</a>`
-    : ` <span class="src" title="${esc(t.source.title)}">source</span>`) : ""}${!t.id && SCHOLARS[t.s]?.note ? `<div class="snote">${esc(SCHOLARS[t.s].note)}</div>` : ""}</li>`;
+    : ` <span class="src" title="${esc(t.source.title)}">source</span>`) : ""}${!t.id && SCHOLARS[t.s]?.note ? `<div class="snote">${esc(SCHOLARS[t.s].note)}</div>` : ""}${
+    !t.id && SCHOLARS[t.s]?.teachers ? `<ul class="up">${SCHOLARS[t.s].teachers.map(u => item(u).replace("<li>", `<li><span class="note">who studied with</span> `)).join("")}</ul>` : ""}</li>`;
   const teachers = p.teachers || [];
   const students = [
     ...Object.values(PEOPLE).flatMap(q => (q.teachers || []).filter(t => t.id === p.id).map(t => ({ id: q.id, what: t.what, source: t.source }))),

@@ -221,6 +221,18 @@
   "id": "saad-jamal",
   "name": "Saad ibn Jamal al-Lucknawi al-San Ramoni al-San Franciscawi al-Zubayri",
   "ar": "سعد بن جمال اللكنوي السان راموني السان فرانسيسكاوي الزبيري",
-  "note": "Of Lucknow, San Ramon and San Francisco, of the Zubayri line; Yahya's teacher in machine learning."
+  "note": "Of Lucknow, San Ramon and San Francisco, of the Zubayri line; Yahya's teacher in machine learning.",
+  "teachers": [
+   {
+    "s": "karpathy",
+    "what": "machine learning"
+   }
+  ]
+ },
+ {
+  "id": "karpathy",
+  "name": "al-Imam Abu al-Shabakat Andrej al-Karpathi al-Bratislawi al-Torontawi al-Stanfordi al-Teslawi",
+  "ar": "الإمام أبو الشبكات أندريه الكارباثي البراتيسلاوي التورنتاوي الستانفوردي التسلاوي",
+  "note": "Shaykh al-Tadrib, born at Bratislava, raised in Toronto; he studied at Stanford under Fei-Fei Li, led the vision of the self-driving carts at Tesla, and taught the multitudes through his treatises Zero to Hero and nanoGPT."
  }
 ]
