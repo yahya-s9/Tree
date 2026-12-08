@@ -90,7 +90,8 @@
   "name": "Aisha, Mother of the Believers",
   "ar": "عائشة أم المؤمنين",
   "died": "58 AH",
-  "note": "Wife of the Prophet ﷺ."
+  "note": "Wife of the Prophet ﷺ.",
+  "short": "Aisha, Umm al-Mu'minin"
  },
  {
   "id": "hasan-ibn-ali",
@@ -153,7 +154,8 @@
   "name": "al-Qasim ibn Muhammad ibn Abi Bakr",
   "ar": "القاسم بن محمد بن أبي بكر",
   "died": "107 AH",
-  "note": "One of the seven jurists of Medina; Ja'far al-Sadiq's maternal grandfather (\"Abu Bakr gave birth to me twice\")."
+  "note": "One of the seven jurists of Medina; Ja'far al-Sadiq's maternal grandfather (\"Abu Bakr gave birth to me twice\").",
+  "short": "al-Qasim ibn Muhammad"
  },
  {
   "id": "urwa",
@@ -227,7 +229,8 @@
     "s": "karpathy",
     "what": "machine learning"
    }
-  ]
+  ],
+  "short": "Saad ibn Jamal al-Zubayri"
  },
  {
   "id": "karpathy",
@@ -239,7 +242,8 @@
     "s": "fei-fei-li",
     "what": "computer vision (his doctorate at Stanford)"
    }
-  ]
+  ],
+  "short": "Andrej al-Karpathi"
  },
  {
   "id": "fei-fei-li",
@@ -251,7 +255,8 @@
     "s": "pietro-perona",
     "what": "computer vision (her doctorate at Caltech)"
    }
-  ]
+  ],
+  "short": "Fei-Fei Li"
  },
  {
   "id": "pietro-perona",
@@ -263,7 +268,8 @@
     "s": "jitendra-malik",
     "what": "computer vision (his doctorate at Berkeley)"
    }
-  ]
+  ],
+  "short": "Pietro Perona"
  },
  {
   "id": "jitendra-malik",
@@ -279,7 +285,8 @@
      "url": "https://en.wikipedia.org/wiki/Thomas_Binford"
     }
    }
-  ]
+  ],
+  "short": "Jitendra Malik"
  },
  {
   "id": "thomas-binford",
@@ -295,7 +302,8 @@
      "url": "https://en.wikipedia.org/wiki/Thomas_Binford"
     }
    }
-  ]
+  ],
+  "short": "Thomas Binford"
  },
  {
   "id": "myron-good",
@@ -312,7 +320,8 @@
      "url": "https://en.wikipedia.org/wiki/Myron_L._Good"
     }
    }
-  ]
+  ],
+  "short": "Myron Good"
  },
  {
   "id": "henry-newson",
@@ -329,7 +338,8 @@
      "url": "https://en.wikipedia.org/wiki/Henry_Winston_Newson"
     }
    }
-  ]
+  ],
+  "short": "Henry Newson"
  },
  {
   "id": "william-harkins",
@@ -346,13 +356,15 @@
      "url": "https://en.wikipedia.org/wiki/William_Draper_Harkins"
     }
    }
-  ]
+  ],
+  "short": "William Harkins"
  },
  {
   "id": "robert-swain",
   "name": "al-Ra'is Amir Palo Alto Robert Eckles Swain al-Hollisteri al-Yalei al-Stanfordi",
   "ar": "الرئيس أمير بالو ألتو روبرت إكلز سوين الهوليستري اليالي الستانفوردي",
   "died": "1961 CE",
-  "note": "Born at Hollister, California (1875), died at Palo Alto (1961); studied at Stanford and Yale (doctorate 1904), head of Stanford's chemistry for over twenty years and its acting president (1929–33), mayor of Palo Alto (1914–16) and a founder of SRI International. (His own Wikipedia page does not name Harkins; Harkins's page names him as advisor.)"
+  "note": "Born at Hollister, California (1875), died at Palo Alto (1961); studied at Stanford and Yale (doctorate 1904), head of Stanford's chemistry for over twenty years and its acting president (1929–33), mayor of Palo Alto (1914–16) and a founder of SRI International. (His own Wikipedia page does not name Harkins; Harkins's page names him as advisor.)",
+  "short": "Robert Swain"
  }
 ]

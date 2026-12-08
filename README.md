@@ -41,7 +41,8 @@ Name (the parts of a classical Arabic name)
 - `teachers: [{id | s, what, source}]`: who the person studied with (intellectual lineage). `id` is someone in
   family.json (linked to their card), `s` an outside scholar in `scholars.json`; `what` is what was passed on (a reading
   of the Qur'an, hadith, fiqh, the khirqa or leadership of an order), `source` a `{title, url}` citation. The panel's
-  "Teachers & students" section lists them, and gathers each person's students from everyone else's `teachers`.
+  "Teachers & students" section draws them as a graph (teachers and their teachers above, students below), and
+  gathers each person's students from everyone else's `teachers`. A scholar may also have `teachers` and a `short` name for the graph.
 - `students: [{s, what, source}]`: outside students (in `scholars.json`), for people whose students aren't in the family.
 - `clan: true`: a clan or branch name rather than a recorded person (the Kenzi clan genealogy above Qaddal). It is drawn
   like a person, but never counts as a father in a nasab.

@@ -199,6 +199,21 @@
   #panel .map { height: 240px; border: 2px solid rgba(232, 223, 206, .5); background: #efe4cc; position: relative; }
   #panel .map .empty { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none;
     color: #5b4632; font-size: 14px; text-shadow: 0 0 4px #efe4cc, 0 0 2px #efe4cc; }
+  #panel .isnad .graph { overflow: auto; max-height: 70vh; padding: 4px 0 8px; }
+  #panel .isnad .canvas { position: relative; margin: 0 auto; }
+  #panel .isnad svg { position: absolute; inset: 0; }
+  #panel .isnad svg path { fill: none; stroke: rgba(226, 187, 119, .55); stroke-width: 1.5; }
+  #panel .isnad .node { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center;
+    padding: 4px 8px; border: 1.5px solid rgba(232, 223, 206, .55); background: #1d2a40; cursor: pointer; overflow: hidden;
+    font-size: 11.5px; line-height: 1.25; color: #f0f4f8; }
+  #panel .isnad .node span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #panel .isnad .node small { color: rgba(240, 244, 248, .55); font-size: 10px; }
+  #panel .isnad .node.fam { border-color: #e2bb77; color: #f6e2b5; }
+  #panel .isnad .node.me { border: 2px solid #e2bb77; background: #2a3550; cursor: default; }
+  #panel .isnad .node.on { outline: 2px solid #e2bb77; }
+  #panel .isnad .info { margin-top: 8px; font-size: 13px; line-height: 1.5; color: rgba(240, 244, 248, .75); }
+  #panel .isnad .info .rel { margin-top: 4px; color: rgba(240, 244, 248, .62); }
+  #panel .isnad .info a { color: #e2bb77; }
   #panel .isnad h4 { margin: 12px 0 6px; font: 600 12px/1.2 system-ui, sans-serif; color: #e2bb77; letter-spacing: .04em; }
   #panel .isnad ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
   #panel .isnad li { margin: 4px 0; }
@@ -736,29 +751,75 @@ function renderMap(mapEl, places) {
 // ---- Intellectual lineage: who someone studied with ("teachers") and who studied with them. Each entry names a family
 // member ("id", linked to their card) or an outside scholar ("s", from scholars.json), what was passed on, and the
 // source. Students are gathered from everyone's teachers, plus any outside students listed on the person.
+// The section's frame; drawIsnad fills it once the panel is on the page.
+const teachersOf = key => key.startsWith("f:") ? (PEOPLE[key.slice(2)]?.teachers || []) : (SCHOLARS[key.slice(2)]?.teachers || []);
+const keyOf = t => t.id ? "f:" + t.id : "s:" + t.s;
+const studentsOf = p => [
+  ...Object.values(PEOPLE).flatMap(q => (q.teachers || []).filter(t => t.id === p.id).map(t => ({ id: q.id, what: t.what, source: t.source }))),
+  ...(p.students || []),
+];
 function isnadHtml(p) {
-  const nameOf_ = t => {
-    if (t.id && PEOPLE[t.id]) {
-      const q = PEOPLE[t.id], n = [q.prefix, q.shuhra ?? named(q, false, { all: false, prefix: false }) ?? nameOf(q), q.honorific].filter(Boolean).join(" ");
-      return `<a href="#" class="go" data-go="${esc(t.id)}">${esc(n)}</a>`;
+  if (!(p.teachers || []).length && !studentsOf(p).length) return "";
+  return `<h3>Teachers &amp; students</h3><div class="isnad"><div class="graph"></div><div class="info">Click a name for details.</div></div>`;
+}
+// A small layered graph: the person in the middle, their teachers in the row above, the teachers' own teachers above
+// those (each person drawn once, in the row nearest the person), and their students in the row below. Lines join each
+// student to their teacher. Clicking a family member goes to them; clicking an outside scholar shows their note.
+function drawIsnad(box, p) {
+  if (!box) return;
+  const graph = box.querySelector(".graph"), info = box.querySelector(".info");
+  const me = "f:" + p.id, level = new Map([[me, 0]]), edges = [], rows = [[me]], what = new Map();
+  for (let lv = 1, frontier = [me]; frontier.length && lv <= 14; lv++) {   // up through the teachers
+    const next = [];
+    for (const k of frontier) for (const t of teachersOf(k)) {
+      const tk = keyOf(t);
+      edges.push([k, tk]); what.set(k + ">" + tk, t);
+      if (!level.has(tk)) { level.set(tk, lv); next.push(tk); }
     }
-    const x = SCHOLARS[t.s];
-    if (!x) return esc(t.s || t.id || "?");
-    return `<span title="${esc(x.note || "")}">${esc(x.name)}</span>${x.ar ? ` <span class="ar">${esc(x.ar)}</span>` : ""}${x.died ? ` <span class="when">d. ${esc(x.died)}</span>` : ""}`;
+    if (next.length) rows.unshift(next);
+    frontier = next;
+  }
+  const studs = studentsOf(p).map(t => { const k = keyOf(t); edges.push([k, me]); what.set(k + ">" + me, t); level.set(k, -1); return k; });
+  if (studs.length) rows.push(studs);
+  const label = k => {
+    if (k.startsWith("f:")) { const q = PEOPLE[k.slice(2)]; return [q.prefix, q.shuhra ?? named(q, false, { all: false, prefix: false }) ?? nameOf(q), q.honorific].filter(Boolean).join(" "); }
+    const x = SCHOLARS[k.slice(2)]; return x ? (x.short || x.name) : k.slice(2);
   };
-  const item = t => `<li>${nameOf_(t)}${t.what ? ` <span class="note">· ${esc(t.what)}</span>` : ""}${t.source ? (t.source.url
-    ? ` <a class="src" href="${esc(t.source.url)}" target="_blank" rel="noopener" title="${esc(t.source.title)}">source</a>`
-    : ` <span class="src" title="${esc(t.source.title)}">source</span>`) : ""}${!t.id && SCHOLARS[t.s]?.note ? `<div class="snote">${esc(SCHOLARS[t.s].note)}</div>` : ""}${
-    !t.id && SCHOLARS[t.s]?.teachers ? `<ul class="up">${SCHOLARS[t.s].teachers.map(u => item(u).replace("<li>", `<li><span class="note">who studied with</span> `)).join("")}</ul>` : ""}</li>`;
-  const teachers = p.teachers || [];
-  const students = [
-    ...Object.values(PEOPLE).flatMap(q => (q.teachers || []).filter(t => t.id === p.id).map(t => ({ id: q.id, what: t.what, source: t.source }))),
-    ...(p.students || []),
-  ];
-  if (!teachers.length && !students.length) return "";
-  return `<h3>Teachers &amp; students</h3><div class="isnad">
-    ${teachers.length ? `<h4>Studied with</h4><ul>${teachers.map(item).join("")}</ul>` : ""}
-    ${students.length ? `<h4>Students</h4><ul>${students.map(item).join("")}</ul>` : ""}</div>`;
+  const W = 150, H = 46, GX = 14, GY = 34;
+  const width = Math.max(...rows.map(r => r.length)) * (W + GX) - GX, pos = new Map();
+  rows.forEach((r, i) => {
+    const rw = r.length * (W + GX) - GX, x0 = (width - rw) / 2;
+    r.forEach((k, j) => pos.set(k, { x: x0 + j * (W + GX), y: i * (H + GY) }));
+  });
+  const height = rows.length * (H + GY) - GY;
+  const lines = edges.filter(([a, b]) => pos.has(a) && pos.has(b)).map(([a, b]) => {
+    const A = pos.get(a), B = pos.get(b), x1 = A.x + W / 2, y1 = A.y, x2 = B.x + W / 2, y2 = B.y + H, my = (y1 + y2) / 2;
+    return `<path d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}"/>`;
+  }).join("");
+  const nodes = [...pos].map(([k, q]) => {
+    const fam = k.startsWith("f:"), x = fam ? null : SCHOLARS[k.slice(2)];
+    const sub = fam ? "" : (x?.died ? `d. ${x.died}` : "");
+    return `<div class="node${k === me ? " me" : ""}${fam ? " fam" : ""}" data-k="${esc(k)}" style="left:${q.x}px;top:${q.y}px;width:${W}px;height:${H}px"
+      title="${esc(fam ? "" : (x?.name || ""))}"><span>${esc(label(k))}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</div>`;
+  }).join("");
+  graph.innerHTML = `<div class="canvas" style="width:${width}px;height:${height}px"><svg width="${width}" height="${height}">${lines}</svg>${nodes}</div>`;
+  graph.querySelectorAll(".node").forEach(n => n.onclick = () => {
+    const k = n.dataset.k;
+    if (k === me) return;
+    if (k.startsWith("f:")) { document.dispatchEvent(new CustomEvent("tree-go", { detail: k.slice(2) })); openPanel(k.slice(2)); return; }
+    const x = SCHOLARS[k.slice(2)] || {};
+    const rel = [...what].filter(([e]) => e.startsWith(k + ">") || e.endsWith(">" + k)).map(([e, t]) => {
+      const [from, to] = e.split(">"), src = t.source ? (t.source.url ? ` <a href="${esc(t.source.url)}" target="_blank" rel="noopener">source</a>` : ` <span title="${esc(t.source.title)}">(source)</span>`) : "";
+      return `<div class="rel">${esc(label(from))} studied with ${esc(label(to))}${t.what ? `: ${esc(t.what)}` : ""}${src}</div>`;
+    }).join("");
+    info.innerHTML = `<b>${esc(x.name || k)}</b>${x.ar ? ` <span class="ar">${esc(x.ar)}</span>` : ""}${x.died ? ` <span class="when">d. ${esc(x.died)}</span>` : ""}
+      ${x.note ? `<div>${esc(x.note)}</div>` : ""}${rel}`;
+    graph.querySelectorAll(".node.on").forEach(m => m.classList.remove("on")); n.classList.add("on");
+  });
+  // Open on the person: centred across, and scrolled so they sit low in view with their nearest teachers above.
+  graph.scrollLeft = (width - graph.clientWidth) / 2;
+  const mp = pos.get(me);
+  graph.scrollTop = Math.max(0, mp.y + H + (studs.length ? H + GY : 0) + 8 - graph.clientHeight);
 }
 
 function openPanel(id) {
@@ -814,6 +875,7 @@ function openPanel(id) {
   };
   panel.classList.add("open"); document.getElementById("panel-backdrop").classList.add("open");
   panel.scrollTop = 0;
+  drawIsnad(panel.querySelector(".isnad"), p);
   const mapEl = panel.querySelector(".map");
   renderMap(mapEl, places);
 }
