@@ -184,6 +184,7 @@
   #panel .close:hover { color: #e2bb77; }
   #panel h2 { font: 700 17px/1.35 "Pixelify Sans", monospace; margin: 0 34px 2px 0; color: #f6e2b5; }
   #panel .h2ar { font: 700 22px/1.5 "Amiri", serif; direction: rtl; text-align: left; unicode-bidi: plaintext; color: #ecd6a4; }
+  #panel .kin { margin-top: 6px; font-size: 14px; color: #e2bb77; }
   #panel .dates { color: rgba(240, 244, 248, .62); font-size: 14px; margin-top: 4px; }
   #panel h3 { font: 700 11px/1 "Silkscreen", monospace; letter-spacing: .18em; text-transform: uppercase;
     color: rgba(240, 244, 248, .55); margin: 24px 0 10px; padding-bottom: 6px; border-bottom: 2px solid rgba(232, 223, 206, .2); }
@@ -878,6 +879,53 @@ function drawIsnad(box, p) {
   graph.scrollTop = Math.max(0, mp.y + H + (studs.length ? H + GY : 0) + 8 - graph.clientHeight);
 }
 
+// ---- How someone is related to Yahya, from the nearest ancestor they share (both parents' sides). Direct ancestors are
+// father, grandmother, great-grandfather, then "4× great-grandfather"; side relatives are uncle/aunt, nephew/niece and
+// "nth cousin, m times removed"; "half-" when the two lines come from different partners of the shared ancestor. The
+// side is named by Yahya's grandparent the line runs through. Someone who only married in is described through
+// their spouse ("husband of your aunt").
+const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+const TIMES = n => n === 1 ? "once" : n === 2 ? "twice" : n === 3 ? "three times" : `${n} times`;
+const greats = (n, base) => n <= 0 ? base : n === 1 ? `great-${base}` : n === 2 ? `great-great-${base}` : `${n}× great-${base}`;
+function upFrom(id) {   // every ancestor of id → its distance and the person on id's side one step below it
+  const seen = new Map([[id, { d: 0, path: [id] }]]), q = [id];
+  while (q.length) {
+    const x = q.shift(), cur = seen.get(x);
+    for (const pid of PEOPLE[x]?.parents || []) if (PEOPLE[pid] && !seen.has(pid)) { seen.set(pid, { d: cur.d + 1, path: [...cur.path, pid] }); q.push(pid); }
+  }
+  return seen;
+}
+function relationToMe(id, depth = 0) {
+  const p = PEOPLE[id]; if (!p || id === "yahya") return "";
+  if (p.clan) return "A clan or branch name in your Kenzi line (dashed: unsourced)";
+  const F = p.sex === "F", me = upFrom("yahya"), them = upFrom(id);
+  let best = null;
+  for (const [a, t] of them) { const m = me.get(a); if (m && (!best || m.d + t.d < best.m.d + best.t.d || (m.d + t.d === best.m.d + best.t.d && m.d < best.m.d))) best = { a, m, t }; }
+  if (!best) {   // no shared ancestor: describe through a spouse who is a relative
+    if (depth) return "";
+    for (const sid of [...(p.spouses || []), ...Object.values(PEOPLE).filter(q => (q.spouses || []).includes(id)).map(q => q.id)]) {
+      const r = relationToMe(sid, 1);
+      if (r) return `${F ? "Wife" : "Husband"} of ${r.replace(/^Your /, "your ").replace(/ ·.*$/, "")} ${nameOf(PEOPLE[sid]) || ""}`.trim();
+    }
+    return "No blood relation";
+  }
+  const dy = best.m.d, dx = best.t.d;
+  // Half: the two lines reach the shared ancestor through children whose other parents are both known and differ.
+  const cy = best.m.path[dy - 1], cx = best.t.path[dx - 1];
+  const other = c => (PEOPLE[c]?.parents || []).find(q => q !== best.a);
+  const half = dx > 0 && dy > 0 && other(cy) && other(cx) && other(cy) !== other(cx) && !them.has(other(cy)) ? "half-" : "";
+  let r;
+  if (dx === 0) r = dy === 1 ? (F ? "mother" : "father") : greats(dy - 2, F ? "grandmother" : "grandfather");
+  else if (dy === 0) r = dx === 1 ? (F ? "daughter" : "son") : greats(dx - 2, F ? "granddaughter" : "grandson");
+  else if (dx === 1 && dy === 1) r = half + (F ? "sister" : "brother");
+  else if (dx === 1) r = (half ? "half " : "") + (dy === 2 ? "" : greats(dy - 2, "")) + (F ? "aunt" : "uncle");
+  else if (dy === 1) r = (half ? "half " : "") + (dx === 2 ? "" : greats(dx - 2, "")) + (F ? "niece" : "nephew");
+  else { const c = Math.min(dx, dy) - 1, rem = Math.abs(dx - dy); r = `${half ? "half " : ""}${ORD(c)} cousin${rem ? `, ${TIMES(rem)} removed` : ""}`; }
+  const gp = dy >= 2 ? PEOPLE[best.m.path[2]] : null;   // Yahya's grandparent on this side
+  const side = gp && !(dx === 0 && dy === 2) ? ` · through your ${gp.sex === "F" ? "grandmother" : "grandfather"} ${nameOf(gp)}` : "";
+  return `Your ${r}${side}`;
+}
+
 function openPanel(id) {
   const p = PEOPLE[id], a = p.ar || {}, panel = document.getElementById("panel");
   const head = p.shuhra ?? named(p, false, { all: false, prefix: false }) ?? nameOf(p) ?? "Unknown";
@@ -907,6 +955,7 @@ function openPanel(id) {
     <h2>${esc(`${p.prefix ? p.prefix + " " : ""}${head}${p.honorific ? " " + p.honorific : ""}`)}</h2>
     ${arHead ? `<div class="h2ar">${esc(arHead)}</div>` : ""}
     ${life ? `<div class="dates">${esc(life)}</div>` : ""}
+    ${id !== "yahya" ? (r => r ? `<div class="kin">${esc(r)}</div>` : "")(relationToMe(id)) : ""}
     <div class="cols"><div class="col-a">
     <h3>Name</h3><dl>${rows}</dl>
     ${p.altParents ? `<p class="unverified">The sources differ on ${p.sex === "F" ? "her" : "his"} father: ${(p.parents || []).map(id => PEOPLE[id]).filter(Boolean).map(q => esc(named(q) + (fatherOf(q) ? " ibn " + linkName(fatherOf(q)) : q.nasab ? " " + q.nasab : ""))).join(" <em>or</em> ")} (both dashed in the tree).</p>`
