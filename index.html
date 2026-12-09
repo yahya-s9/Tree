@@ -710,20 +710,9 @@ async function drawMap(el, places) {
     MAP.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   }
   MARKERS.forEach(m => m.remove()); MARKERS = [];
-  // Homes (places lived) get numbered pins joined by the dashed route; travels ("kind": "travel") get small teal pins
-  // of their own, off the route.
+  // Homes (places lived) get numbered gold pins; travels ("kind": "travel") get small teal pins. No lines between them.
   const located = places.filter(q => typeof q.lat === "number" && typeof q.lon === "number");
   const pts = located.filter(q => q.kind !== "travel"), trips = located.filter(q => q.kind === "travel");
-  const route = { type: "Feature", geometry: { type: "LineString", coordinates: pts.map(q => [q.lon, q.lat]) } };
-  const addRoute = () => {
-    if (MAP.getSource("route")) MAP.getSource("route").setData(route);
-    else {
-      MAP.addSource("route", { type: "geojson", data: route });
-      MAP.addLayer({ id: "route", type: "line", source: "route",
-        paint: { "line-color": "#9a6b2f", "line-width": 2, "line-dasharray": [2, 2], "line-opacity": .8 } });
-    }
-  };
-  MAP.isStyleLoaded() ? addRoute() : MAP.once("load", addRoute);
   // Pins closer than about 26 pixels on screen share one, labelled with both numbers (Lafayette and Berkeley at
   // world zoom); they're regrouped on every zoom, so zooming in splits them back into their own pins.
   const pinText = q => [q.place, [q.from, q.to].filter(Boolean).join("–"), q.note].filter(Boolean).join(" · ");
