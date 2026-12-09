@@ -47,6 +47,7 @@ Name (the parts of a classical Arabic name)
 - `places[].kind: "travel"`: a place visited rather than lived in. Homes get numbered gold pins;
   travels get small teal pins and their own "Travels" list in the panel. A place may have a `url`
   (e.g. a Google Maps link); its name in the list then links to it.
+- `called`: the name someone is usually called by in the family (Mohamed Gaber), used where a short name could be ambiguous.
 - `clan: true`: a clan or branch name rather than a recorded person (the Kenzi clan genealogy above Qaddal). It is drawn
   like a person, but never counts as a father in a nasab.
 - `nasabStop: true`: descendants' nasabs end at this forefather (Nasr "Qutaysh", founder of the Qteishat), in the

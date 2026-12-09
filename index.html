@@ -905,7 +905,7 @@ function relationToMe(id, depth = 0) {
     if (depth) return "";
     for (const sid of [...(p.spouses || []), ...Object.values(PEOPLE).filter(q => (q.spouses || []).includes(id)).map(q => q.id)]) {
       const r = relationToMe(sid, 1);
-      if (r) return `${F ? "Wife" : "Husband"} of ${r.replace(/ ·.*$/, "")} ${nameOf(PEOPLE[sid]) || ""}`.trim();
+      if (r) return `${F ? "Wife" : "Husband"} of ${r.replace(/ ·.*$/, "")} ${PEOPLE[sid].called || nameOf(PEOPLE[sid]) || ""}`.trim();
     }
     return "No blood relation";
   }
@@ -922,7 +922,7 @@ function relationToMe(id, depth = 0) {
   else if (dy === 1) r = (half ? "half " : "") + (dx === 2 ? "" : greats(dx - 2, "")) + (F ? "niece" : "nephew");
   else { const c = Math.min(dx, dy) - 1, rem = Math.abs(dx - dy); r = `${half ? "half " : ""}${ORD(c)} cousin${rem ? `, ${TIMES(rem)} removed` : ""}`; }
   const gp = dy >= 2 ? PEOPLE[best.m.path[2]] : null;   // Yahya's grandparent on this side
-  const side = gp && !(dx === 0 && dy === 2) ? ` · through his ${gp.sex === "F" ? "grandmother" : "grandfather"} ${nameOf(gp)}` : "";
+  const side = gp && !(dx === 0 && dy === 2) ? ` · through his ${gp.sex === "F" ? "grandmother" : "grandfather"} ${gp.called || nameOf(gp)}` : "";
   return `Yahya's ${r}${side}`;
 }
 
