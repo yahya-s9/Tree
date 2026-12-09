@@ -359,8 +359,22 @@
   "id": "alauddin-bakri",
   "short": "Sh. Alauddin El-Bakri",
   "short_ar": "الشيخ علاء الدين البكري",
-  "name": "al-Shaykh Ala' al-Din al-Bakri",
-  "ar": "الشيخ علاء الدين البكري",
-  "note": "Yahya's teacher in Islam."
+  "name": "al-Shaykh Ala' al-Din al-Bakri al-Khalili al-Maqdisi",
+  "ar": "الشيخ علاء الدين البكري الخليلي المقدسي",
+  "note": "Of Al al-Bakri, a family of Hebron (al-Khalil) and Jerusalem who trace their line to Abu Bakr al-Siddiq. His grandfather was Shaykh Yasin Sadiq al-Bakri (1904–1973): born in Hebron, a graduate of al-Azhar, he taught at the school of al-Masjid al-Aqsa from 1930, led the defenders of the walls of Jerusalem's Old City in the 1948 war with al-Jihad al-Muqaddas, served as imam and teacher at al-Aqsa until his death, and is buried in the Bab al-Rahma cemetery under the Haram's eastern wall. Shaykh Alauddin began his study of Islam in North Africa and continued it in Jordan, where he took a bachelor's and a master's degree, and studied with scholars in Jordan, Saudi Arabia and Pakistan, receiving ijazas in the Qur'an, hadith and sira. He came to the United States as an imam in 1996, was a founding member of IMAN in Chicago, and founded the Tawasaw Institute in the Bay Area. Yahya's teacher in Islam.",
+  "sources": [
+   {
+    "title": "Tawasaw Institute, Our Team",
+    "url": "https://www.tawasaw.org/our-team"
+   },
+   {
+    "title": "Arabic Wikipedia, ياسين البكري",
+    "url": "https://ar.wikipedia.org/wiki/%D9%8A%D8%A7%D8%B3%D9%8A%D9%86_%D8%A7%D9%84%D8%A8%D9%83%D8%B1%D9%8A"
+   },
+   {
+    "title": "Arabi21, الشيخ ياسين البكري.. سيرة صاحب الصورة الشهيرة في معركة أسوار القدس",
+    "url": "https://arabi21.com/story/1662173"
+   }
+  ]
  }
 ]

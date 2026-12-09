@@ -834,7 +834,8 @@ function drawIsnad(box, p) {
       return `<div class="rel">${esc(label(from))} studied with ${esc(label(to))}${t.what ? `: ${esc(t.what)}` : ""}${src}</div>`;
     }).join("");
     info.innerHTML = `<b>${esc(x.name || k)}</b>${x.ar ? ` <span class="ar">${esc(x.ar)}</span>` : ""}${x.died ? ` <span class="when">d. ${esc(x.died)}</span>` : ""}
-      ${x.note ? `<div>${esc(x.note)}</div>` : ""}${rel}`;
+      ${x.note ? `<div>${esc(x.note)}</div>` : ""}${rel}${(x.sources || []).length ? `<div class="rel">Sources: ${x.sources.map(z =>
+        z.url ? `<a href="${esc(z.url)}" target="_blank" rel="noopener">${esc(z.title)}</a>` : esc(z.title)).join(" · ")}</div>` : ""}`;
     graph.querySelectorAll(".node.on").forEach(m => m.classList.remove("on")); n.classList.add("on");
   });
   // Open on the person: centred across, and scrolled so they sit low in view with their nearest teachers above.
