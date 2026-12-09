@@ -200,6 +200,8 @@
   #panel .map .empty { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none;
     color: #5b4632; font-size: 14px; text-shadow: 0 0 4px #efe4cc, 0 0 2px #efe4cc; }
   #panel .isnad .graph { overflow: auto; max-height: 70vh; padding: 4px 0 8px; }
+  #panel .isnad .legend { display: flex; gap: 14px; justify-content: center; margin: 0 0 10px; font-size: 12px; color: rgba(240, 244, 248, .75); }
+  #panel .isnad .legend i { display: inline-block; width: 12px; height: 3px; margin-right: 6px; vertical-align: middle; }
   #panel .isnad .canvas { position: relative; margin: 0 auto; }
   #panel .isnad svg { position: absolute; inset: 0; }
   #panel .isnad svg path { fill: none; stroke: rgba(226, 187, 119, .55); stroke-width: 1.5; }
@@ -771,11 +773,18 @@ function drawIsnad(box, p) {
   if (!box) return;
   const graph = box.querySelector(".graph"), info = box.querySelector(".info");
   const me = "f:" + p.id, level = new Map([[me, 0]]), edges = [], rows = [[me]], what = new Map();
+  // Branches: each teacher of the person starts a branch named by what they taught ("machine learning", "Urdu", "Islam");
+  // their own teachers stay in it. A teacher of several subjects ("machine learning and Urdu") is where branches meet,
+  // and each of their teachers starts the branch of what they taught.
+  const branch = new Map(), bLabel = new Map(), mixed = w => / and /.test(w || "");
+  // A branch is named by the subject's first word ("hadith (his maternal grandfather)" is still "hadith").
+  const bKey = w => { if (!w || mixed(w)) return w || ""; const k = w.split(/[\s(,;:]/)[0].toLowerCase(); if (!bLabel.has(k)) bLabel.set(k, w); return k; };
   for (let lv = 1, frontier = [me]; frontier.length && lv <= 14; lv++) {   // up through the teachers
     const next = [];
     for (const k of frontier) for (const t of teachersOf(k)) {
       const tk = keyOf(t);
       edges.push([k, tk]); what.set(k + ">" + tk, t);
+      if (!branch.has(tk)) branch.set(tk, k === me || mixed(branch.get(k)) ? bKey(t.what) : branch.get(k));
       if (!level.has(tk)) { level.set(tk, lv); next.push(tk); }
     }
     if (next.length) rows.unshift(next);
@@ -792,6 +801,18 @@ function drawIsnad(box, p) {
     const x = SCHOLARS[k.slice(2)]; return x ? (x.short_ar || x.ar || "") : "";
   };
   const W = 150, H = 60, GX = 14, GY = 34;
+  // Colour by branch when there are at least two (a scholar's own graph of "hadith" teachers stays plain).
+  // Branch order: follow the teachers in the order they're listed, depth first (Saad's machine learning, then Urdu,
+  // then Sh. Alauddin's Islam).
+  const NAMES = [], seenK = new Set();
+  const walk = k => { if (seenK.has(k)) return; seenK.add(k);
+    const b = branch.get(k); if (b && !mixed(b) && !NAMES.includes(b)) NAMES.push(b);
+    teachersOf(k).forEach(t => walk(keyOf(t))); };
+  walk(me);
+  const COLORS = ["#7fb3e6", "#8cc78a", "#e2bb77", "#d79ad8", "#e69a7f"];
+  const colored = NAMES.length >= 2 && NAMES.length <= COLORS.length;
+  const colorOf = k => colored && NAMES.includes(branch.get(k)) ? COLORS[NAMES.indexOf(branch.get(k))] : null;
+  const bOrder = k => { const b = branch.get(k); return colored ? (NAMES.includes(b) ? NAMES.indexOf(b) : -1) : 0; };
   // Each row is laid out evenly; then, from the person's row upward, each teacher moves over the middle of their own
   // students in the row below (kept in order and a card apart), so a single line of teachers stands straight.
   const pos = new Map(), meRow = rows.findIndex(r => r.includes(me));
@@ -800,9 +821,12 @@ function drawIsnad(box, p) {
     const want = rows[i].map(k => {
       const below = edges.filter(([a, b]) => b === k && rows[i + 1].includes(a)).map(([a]) => pos.get(a).x);
       return [k, below.length ? below.reduce((s, x) => s + x, 0) / below.length : pos.get(k).x];
-    }).sort((a, b) => a[1] - b[1]);
-    let prev = -Infinity;
-    for (const [k, x] of want) { const nx = Math.max(x, prev + W + GX); pos.get(k).x = nx; prev = nx; }
+    }).sort((a, b) => (bOrder(a[0]) - bOrder(b[0])) || (a[1] - b[1]));
+    let prev = -Infinity, prevB = null;
+    for (const [k, x] of want) {
+      const gap = prevB !== null && bOrder(k) !== prevB ? 4 * GX : 0;   // a wider gap between branches
+      const nx = Math.max(x, prev + W + GX + gap); pos.get(k).x = nx; prev = nx; prevB = bOrder(k);
+    }
     // Pushing apart drifts the row rightward; shift it back so on average it sits over the students it serves.
     const drift = want.reduce((s, [k, x]) => s + pos.get(k).x - x, 0) / want.length;
     for (const [k] of want) pos.get(k).x -= drift;
@@ -815,15 +839,18 @@ function drawIsnad(box, p) {
   const height = rows.length * (H + GY) - GY;
   const lines = edges.filter(([a, b]) => pos.has(a) && pos.has(b)).map(([a, b]) => {
     const A = pos.get(a), B = pos.get(b), x1 = A.x + W / 2, y1 = A.y, x2 = B.x + W / 2, y2 = B.y + H, my = (y1 + y2) / 2;
-    return `<path d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}"/>`;
+    const c = colorOf(b);
+    return `<path d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}"${c ? ` style="stroke:${c}"` : ""}/>`;
   }).join("");
   const nodes = [...pos].map(([k, q]) => {
     const fam = k.startsWith("f:"), x = fam ? null : SCHOLARS[k.slice(2)];
     const sub = fam ? "" : (x?.died ? `d. ${x.died}` : "");
-    return `<div class="node${k === me ? " me" : ""}${fam ? " fam" : ""}" data-k="${esc(k)}" style="left:${q.x}px;top:${q.y}px;width:${W}px;height:${H}px"
+    const c = colorOf(k);
+    return `<div class="node${k === me ? " me" : ""}${fam ? " fam" : ""}" data-k="${esc(k)}" style="left:${q.x}px;top:${q.y}px;width:${W}px;height:${H}px${c ? `;border-color:${c}` : ""}"
       title="${esc(fam ? "" : (x?.name || ""))}"><span>${esc(label(k))}</span>${labelAr(k) ? `<i class="ar">${esc(labelAr(k))}</i>` : ""}${sub ? `<small>${esc(sub)}</small>` : ""}</div>`;
   }).join("");
-  graph.innerHTML = `<div class="canvas" style="width:${width}px;height:${height}px"><svg width="${width}" height="${height}">${lines}</svg>${nodes}</div>`;
+  const legend = colored ? `<div class="legend">${NAMES.map((n, i) => `<span><i style="background:${COLORS[i]}"></i>${esc((bLabel.get(n) || n)[0].toUpperCase() + (bLabel.get(n) || n).slice(1))}</span>`).join("")}</div>` : "";
+  graph.innerHTML = legend + `<div class="canvas" style="width:${width}px;height:${height}px"><svg width="${width}" height="${height}">${lines}</svg>${nodes}</div>`;
   graph.querySelectorAll(".node").forEach(n => n.onclick = () => {
     const k = n.dataset.k;
     if (k === me) return;
