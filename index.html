@@ -231,11 +231,16 @@
   #panel ol.sources li { margin-bottom: 5px; }
   #panel ol.sources a { color: #ddb58c; text-decoration: none; border-bottom: 1px solid rgba(221, 181, 140, .35); }
   #panel ol.sources a:hover { color: #f6e2b5; }
-  #panel ol.places { margin: 10px 0 0; padding-left: 22px; font-size: 14px; line-height: 1.45; }
-  #panel ol.places li { margin-bottom: 6px; }
-  #panel ol.places .when { color: #e2bb77; }
-  #panel ol.places .note { color: rgba(240, 244, 248, .62); }
+  #panel .places { margin: 10px 0 0; padding-left: 22px; font-size: 14px; line-height: 1.45; }
+  #panel .places li { margin-bottom: 6px; }
+  #panel .places .when { color: #e2bb77; }
+  #panel .places .note { color: rgba(240, 244, 248, .62); }
   .maplibregl-popup-content { white-space: pre-line; color: #141a29; font: 400 13px/1.4 "Pixelify Sans", monospace; }
+  .trip { width: 11px; height: 11px; border-radius: 50%; background: rgba(241, 231, 208, .9); border: 2.5px solid #2f8f86;
+    box-shadow: 0 0 0 1px rgba(20, 26, 41, .5); cursor: pointer; }
+  #panel .trips-h { margin: 14px 0 6px; font: 700 11px/1 "Silkscreen", monospace; letter-spacing: .12em; text-transform: uppercase; color: #7fd1c7; letter-spacing: .04em; }
+  #panel .trips-h i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 2px solid #2f8f86; margin-right: 7px; vertical-align: -1px; }
+  #panel ul.trips { list-style: none; padding-left: 4px; margin-top: 0; }
   .pin { width: 22px; height: 22px; border-radius: 50%; background: #e2bb77; color: #141a29; border: 2px solid #141a29;
     display: grid; place-items: center; font: 700 11px/1 "Pixelify Sans", monospace; box-shadow: 0 0 0 2px rgba(226, 187, 119, .5); }
 
@@ -704,7 +709,10 @@ async function drawMap(el, places) {
     MAP.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   }
   MARKERS.forEach(m => m.remove()); MARKERS = [];
-  const pts = places.filter(q => typeof q.lat === "number" && typeof q.lon === "number");
+  // Homes (places lived) get numbered pins joined by the dashed route; travels ("kind": "travel") get small teal pins
+  // of their own, off the route.
+  const located = places.filter(q => typeof q.lat === "number" && typeof q.lon === "number");
+  const pts = located.filter(q => q.kind !== "travel"), trips = located.filter(q => q.kind === "travel");
   const route = { type: "Feature", geometry: { type: "LineString", coordinates: pts.map(q => [q.lon, q.lat]) } };
   const addRoute = () => {
     if (MAP.getSource("route")) MAP.getSource("route").setData(route);
@@ -733,13 +741,18 @@ async function drawMap(el, places) {
       const pop = new maplibregl.Popup({ offset: 14 }).setText(g.items.map(([i, q]) => `${i + 1}. ${pinText(q)}`).join("\n"));
       MARKERS.push(new maplibregl.Marker({ element: dot }).setLngLat([g.q.lon, g.q.lat]).setPopup(pop).addTo(MAP));
     });
+    trips.forEach(q => {
+      const dot = document.createElement("div"); dot.className = "trip"; dot.title = q.place;
+      const pop = new maplibregl.Popup({ offset: 8 }).setText(`Travel: ${pinText(q)}`);
+      MARKERS.push(new maplibregl.Marker({ element: dot }).setLngLat([q.lon, q.lat]).setPopup(pop).addTo(MAP));
+    });
   };
   if (MAP._pinHandler) MAP.off("zoomend", MAP._pinHandler);
   MAP._pinHandler = renderPins; MAP.on("zoomend", renderPins);
   MAP.resize();
-  if (pts.length === 1) MAP.jumpTo({ center: [pts[0].lon, pts[0].lat], zoom: 6 });
-  else if (pts.length > 1) {
-    const b = new maplibregl.LngLatBounds(); pts.forEach(q => b.extend([q.lon, q.lat]));
+  if (located.length === 1) MAP.jumpTo({ center: [located[0].lon, located[0].lat], zoom: 6 });
+  else if (located.length > 1) {
+    const b = new maplibregl.LngLatBounds(); located.forEach(q => b.extend([q.lon, q.lat]));
     MAP.fitBounds(b, { padding: { top: 36, bottom: 48, left: 36, right: 56 }, maxZoom: 7, duration: 0 });   // clear of the zoom buttons and credits
   } else MAP.jumpTo({ center: [39, 27], zoom: 2.2 });
   renderPins();
@@ -889,10 +902,12 @@ function openPanel(id) {
   }).join("");
   const bio = [...paras(p.bio || "").map(t => `<p>${esc(t)}</p>`), ...paras(a.bio || "").map(t => `<p class="ar">${esc(t)}</p>`)].join("");
   const places = p.places || [];
-  const list_ = places.map(q => {
+  const placeLi = q => {
     const when = [q.from, q.to].filter(Boolean).join("–");
     return `<li>${esc(q.place || "")}${when ? ` <span class="when">${esc(when)}</span>` : ""}${q.note ? ` <span class="note">· ${esc(q.note)}</span>` : ""}</li>`;
-  }).join("");
+  };
+  const list_ = places.filter(q => q.kind !== "travel").map(placeLi).join("");
+  const travels_ = places.filter(q => q.kind === "travel").map(placeLi).join("");
   panel.innerHTML = `<button class="close" type="button" aria-label="Close">✕</button>
     <h2>${esc(`${p.prefix ? p.prefix + " " : ""}${head}${p.honorific ? " " + p.honorific : ""}`)}</h2>
     ${arHead ? `<div class="h2ar">${esc(arHead)}</div>` : ""}
@@ -908,6 +923,7 @@ function openPanel(id) {
     <h3>Where and when</h3>
     <div class="map">${places.length ? "" : `<div class="empty">No places recorded yet.</div>`}</div>
     ${list_ ? `<ol class="places">${list_}</ol>` : ""}
+    ${travels_ ? `<h4 class="trips-h"><i></i>Travels</h4><ul class="places trips">${travels_}</ul>` : ""}
     </div></div>
     ${isnadHtml(p)}`;   // full width under both columns, so a wide graph isn't cut off
   panel.querySelector(".close").onclick = closePanel;

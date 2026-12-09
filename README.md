@@ -44,6 +44,8 @@ Name (the parts of a classical Arabic name)
   "Teachers & students" section draws them as a graph (teachers and their teachers above, students below), and
   gathers each person's students from everyone else's `teachers`. A scholar may also have `teachers` and a `short` name for the graph.
 - `students: [{s, what, source}]`: outside students (in `scholars.json`), for people whose students aren't in the family.
+- `places[].kind: "travel"`: a place visited rather than lived in. Homes get numbered pins joined by the dashed route;
+  travels get small teal pins off the route and their own "Travels" list in the panel.
 - `clan: true`: a clan or branch name rather than a recorded person (the Kenzi clan genealogy above Qaddal). It is drawn
   like a person, but never counts as a father in a nasab.
 - `nasabStop: true`: descendants' nasabs end at this forefather (Nasr "Qutaysh", founder of the Qteishat), in the
