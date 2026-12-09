@@ -383,9 +383,11 @@
     <button class="close" type="button" aria-label="Close">✕</button>
     <h3>The lands of the line</h3>
     <div class="bigmap"></div>
-    <div class="lands-key"><span><i style="background:#d79b2c"></i>Sahar's mother's side: the Kenzi line, through Salwa (Marwaw and Aswan)</span>
-      <span><i style="background:#3f9a63"></i>Sahar's father's side: the El-Kassed family, through Mohamed Gaber (Monufia and Sohag)</span>
-      <span><i style="background:#e2bb77;border-radius:50%"></i>Both meet in Cairo, in Sahar</span></div>
+    <div class="lands-key"><span><i style="background:#4a78c2"></i>Qteishat line, through Mohammed Wagdi (Hejaz, al-Khalil, al-Salt)</span>
+      <span><i style="background:#c0504a"></i>Syrian line, through Fareeha (Hama, Damascus)</span>
+      <span><i style="background:#d79b2c"></i>Kenzi line, through Salwa (Marwaw, Aswan)</span>
+      <span><i style="background:#3f9a63"></i>El-Kassed line, through Mohamed Gaber (Monufia, Sohag)</span>
+      <span><i style="background:#e2bb77;border-radius:50%"></i>All four meet in Cairo, in Sufyan and Sahar</span></div>
   </div>
 </div>
 <div id="panel-backdrop"></div>
@@ -1335,12 +1337,13 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
       LMAP.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
       LMAP.once("load", drawLands);
     } else LMAP.resize();
-    LMAP.fitBounds([[27.5, 22.6], [35.2, 31.4]], { padding: 40, duration: 0 });
+    LMAP.fitBounds([[27.5, 22.6], [40.6, 35.6]], { padding: 40, duration: 0 });
   }
-  // Sahar's two sides, meeting in Cairo: her mother Salwa's Kenzi line from Marwaw and Aswan (gold), and her father
-  // Mohamed Gaber's El-Kassed side from Monufia in the Delta and from Sohag (green). Each place is a soft glow (no
-  // borders), with curved arrows running to Cairo.
-  const LAND = { kenzi: "#d79b2c", kassed: "#3f9a63" };
+  // Yahya's four grandparents' lines, meeting in Cairo: the Qteishat line from the Hejaz through al-Khalil and al-Salt
+  // (blue), Fareeha's Syrian line from Hama and Damascus (red), Salwa's Kenzi line from Marwaw and Aswan (gold), and
+  // Mohamed Gaber's El-Kassed side from Monufia and Sohag (green). Each place is a soft glow, with curved arrows.
+  const LAND = { kenzi: "#d79b2c", kassed: "#3f9a63", qteishat: "#4a78c2", syrian: "#c0504a" };
+  const MEDINA = [39.61, 24.47], KHALIL = [35.0969, 31.5286], SALT = [35.7333, 32.0333], HAMA = [36.75, 35.135], DAMASCUS = [36.3094, 33.5131];
   const CAIRO = [31.2358, 30.0444], MARWAW = [32.95, 23.3831], ASWAN = [32.8997, 24.0889];
   const MONUFIA = [31.0119, 30.5586], SOHAG = [31.6948, 26.5569];   // Shibin el-Kom, Sohag city
   function drawLands() {
@@ -1360,12 +1363,18 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
       return [{ type: "Feature", properties: { line }, geometry: { type: "LineString", coordinates: path } },
               { type: "Feature", properties: { line }, geometry: { type: "Polygon", coordinates: [[...head, head[0]]] } }];
     };
-    const arrows = [...arrow([MARWAW, ASWAN, CAIRO], "kenzi", .2), ...arrow([MONUFIA, CAIRO], "kassed", .35), ...arrow([SOHAG, CAIRO], "kassed", -.3)];
-    const pt = (c, name, ar, line, glow) => ({ type: "Feature", properties: { label: `${name}\n${ar}`, line, glow }, geometry: { type: "Point", coordinates: c } });
+    const arrows = [...arrow([MARWAW, ASWAN, CAIRO], "kenzi", .2), ...arrow([MONUFIA, CAIRO], "kassed", .35), ...arrow([SOHAG, CAIRO], "kassed", -.3),
+                    ...arrow([MEDINA, KHALIL, SALT, CAIRO], "qteishat", .12), ...arrow([HAMA, DAMASCUS, CAIRO], "syrian", -.12)];
+    // Each label goes on the side with room: "left" puts it to the right of the dot, "right" to the left of it.
+    const pt = (c, name, ar, line, glow, anchor = "left") => ({ type: "Feature",
+      properties: { label: `${name}\n${ar}`, line, glow, anchor, dx: anchor === "right" ? -.9 : anchor === "left" ? .9 : 0, dy: anchor === "bottom" ? -.6 : 0 },
+      geometry: { type: "Point", coordinates: c } });
     const places = [pt(MARWAW, "Marwaw", "مرواو", "kenzi", 1), pt(ASWAN, "Aswan", "أسوان", "kenzi", 1),
-                    pt(SOHAG, "Sohag", "سوهاج", "kassed", 1), pt(MONUFIA, "Monufia", "المنوفية", "kassed", 1),
-                    pt(CAIRO, "Cairo · Sahar", "القاهرة", "meet", 0)];
-    const color = ["match", ["get", "line"], "kenzi", LAND.kenzi, "kassed", LAND.kassed, "#e2bb77"];
+                    pt(SOHAG, "Sohag", "سوهاج", "kassed", 1), pt(MONUFIA, "Monufia", "المنوفية", "kassed", 1, "right"),
+                    pt(MEDINA, "Hejaz (Ahl al-Bayt)", "الحجاز", "qteishat", 1), pt(KHALIL, "al-Khalil", "الخليل", "qteishat", 1, "right"),
+                    pt(SALT, "al-Salt", "السلط", "qteishat", 1), pt(HAMA, "Hama", "حماة", "syrian", 1), pt(DAMASCUS, "Damascus", "دمشق", "syrian", 1),
+                    pt(CAIRO, "Cairo · Sufyan & Sahar", "القاهرة", "meet", 0, "right")];
+    const color = ["match", ["get", "line"], "kenzi", LAND.kenzi, "kassed", LAND.kassed, "qteishat", LAND.qteishat, "syrian", LAND.syrian, "#e2bb77"];
     LMAP.addSource("land-places", { type: "geojson", data: { type: "FeatureCollection", features: places } });
     LMAP.addLayer({ id: "land-glow", type: "circle", source: "land-places", filter: ["==", ["get", "glow"], 1],
       paint: { "circle-color": color, "circle-opacity": .45, "circle-blur": 1,
@@ -1378,7 +1387,8 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
       paint: { "circle-radius": ["case", ["==", ["get", "line"], "meet"], 7, 4], "circle-color": color,
                "circle-stroke-color": "#141a29", "circle-stroke-width": 1.5 } });
     LMAP.addLayer({ id: "land-names", type: "symbol", source: "land-places",
-      layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Regular"], "text-size": 14, "text-anchor": "left", "text-offset": [.9, 0] },
+      layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Regular"], "text-size": 14, "text-anchor": ["get", "anchor"], "text-offset": ["case", ["==", ["get", "anchor"], "right"], ["literal", [-.9, 0]], ["literal", [.9, 0]]],
+               "text-allow-overlap": true },   // ours always show, and hide any base-map name they collide with
       paint: { "text-color": "#2e2112", "text-halo-color": "rgba(241, 231, 208, .95)", "text-halo-width": 2 } });
   }
   mapView.querySelector(".close").onclick = () => { mapView.hidden = true; };
