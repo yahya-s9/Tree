@@ -370,8 +370,8 @@
   ],
   "teachers": [
    {
-    "s": "yasin-bakri",
-    "what": "his grandfather"
+    "s": "rawhi-bakri",
+    "what": "his father"
    }
   ]
  },
@@ -382,7 +382,7 @@
   "name": "al-Shaykh al-Mujahid Yasin Sadiq al-Bakri al-Khalili al-Maqdisi al-Azhari",
   "ar": "الشيخ المجاهد ياسين صادق البكري الخليلي المقدسي الأزهري",
   "died": "1973 CE",
-  "note": "Born in Hebron (1904), a graduate of al-Azhar; from 1930 he taught at the school of al-Masjid al-Aqsa in Jerusalem. In the 1948 war he led the al-Jihad al-Muqaddas fighters defending the walls of Jerusalem's Old City and is remembered as the commander of the Battle of the Walls. He served as imam and teacher at al-Aqsa until he died on 29 April 1973, and is buried in the Bab al-Rahma cemetery beneath the Haram's eastern wall. Grandfather of Shaykh Alauddin El-Bakri.",
+  "note": "Born in Hebron (1904), a graduate of al-Azhar; from 1930 he taught at the school of al-Masjid al-Aqsa in Jerusalem. In the 1948 war he led the al-Jihad al-Muqaddas fighters defending the walls of Jerusalem's Old City and is remembered as the commander of the Battle of the Walls. He served as imam and teacher at al-Aqsa until he died on 29 April 1973, and is buried in the Bab al-Rahma cemetery beneath the Haram's eastern wall. Father of Rawhi al-Bakri and grandfather of Shaykh Alauddin El-Bakri.",
   "sources": [
    {
     "title": "Arabic Wikipedia, ياسين البكري",
@@ -393,5 +393,19 @@
     "url": "https://arabi21.com/story/1662173"
    }
   ]
+ },
+ {
+  "id": "rawhi-bakri",
+  "short": "Rawhi al-Bakri",
+  "short_ar": "روحي البكري",
+  "name": "Rawhi ibn Yasin al-Bakri al-Khalili al-Maqdisi",
+  "ar": "روحي بن ياسين البكري الخليلي المقدسي",
+  "teachers": [
+   {
+    "s": "yasin-bakri",
+    "what": "his father"
+   }
+  ],
+  "note": "Son of Shaykh Yasin al-Bakri and father of Shaykh Alauddin El-Bakri. By the family's account he did much work on the aquifers of Libya and was part of the Palestine Liberation Organization; no published source on him has been found yet."
  }
 ]
