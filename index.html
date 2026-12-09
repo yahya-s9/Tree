@@ -897,7 +897,7 @@ function upFrom(id) {   // every ancestor of id → its distance and the person 
 }
 function relationToMe(id, depth = 0) {
   const p = PEOPLE[id]; if (!p || id === "yahya") return "";
-  if (p.clan) return "A clan or branch name in your Kenzi line (dashed: unsourced)";
+  if (p.clan) return "A clan or branch name in Yahya's Kenzi line (dashed: unsourced)";
   const F = p.sex === "F", me = upFrom("yahya"), them = upFrom(id);
   let best = null;
   for (const [a, t] of them) { const m = me.get(a); if (m && (!best || m.d + t.d < best.m.d + best.t.d || (m.d + t.d === best.m.d + best.t.d && m.d < best.m.d))) best = { a, m, t }; }
@@ -905,7 +905,7 @@ function relationToMe(id, depth = 0) {
     if (depth) return "";
     for (const sid of [...(p.spouses || []), ...Object.values(PEOPLE).filter(q => (q.spouses || []).includes(id)).map(q => q.id)]) {
       const r = relationToMe(sid, 1);
-      if (r) return `${F ? "Wife" : "Husband"} of ${r.replace(/^Your /, "your ").replace(/ ·.*$/, "")} ${nameOf(PEOPLE[sid]) || ""}`.trim();
+      if (r) return `${F ? "Wife" : "Husband"} of ${r.replace(/ ·.*$/, "")} ${nameOf(PEOPLE[sid]) || ""}`.trim();
     }
     return "No blood relation";
   }
@@ -922,8 +922,8 @@ function relationToMe(id, depth = 0) {
   else if (dy === 1) r = (half ? "half " : "") + (dx === 2 ? "" : greats(dx - 2, "")) + (F ? "niece" : "nephew");
   else { const c = Math.min(dx, dy) - 1, rem = Math.abs(dx - dy); r = `${half ? "half " : ""}${ORD(c)} cousin${rem ? `, ${TIMES(rem)} removed` : ""}`; }
   const gp = dy >= 2 ? PEOPLE[best.m.path[2]] : null;   // Yahya's grandparent on this side
-  const side = gp && !(dx === 0 && dy === 2) ? ` · through your ${gp.sex === "F" ? "grandmother" : "grandfather"} ${nameOf(gp)}` : "";
-  return `Your ${r}${side}`;
+  const side = gp && !(dx === 0 && dy === 2) ? ` · through his ${gp.sex === "F" ? "grandmother" : "grandfather"} ${nameOf(gp)}` : "";
+  return `Yahya's ${r}${side}`;
 }
 
 function openPanel(id) {
