@@ -1078,7 +1078,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   }
   function goTo(id, transition_time = 700) {
     if (PEOPLE[id].jump && childOf(id)) return jumpTo(id);
-    SEL = id;
+    SEL = id; HILITE = null; chart.setAncestryDepth(3);   // back to all four lines, after a line button's view
     const tries = [];
     for (let down = DOWN; down >= 0; down--) tries.push([UP, down]);
     for (let up = UP - 1; up >= 0; up--) tries.push([up, 0]);
@@ -1130,15 +1130,16 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
       for (let p = PEOPLE[gp]; p; p = fatherOf(p)) MYLINE.add(p.id);
     }
   const myLineOn = true;   // "My line" is always shown (no button)
+  let HILITE = null;       // a line button's own highlight; null: all four lines (MYLINE)
   const AFTER = [];   // more things to redo after each update (set up with the buttons below)
   const markMyLine = () => {
-    d3.select(chart.cont).selectAll("div.card_cont").classed("myline", d => myLineOn && MYLINE.has(d.data.id));
+    d3.select(chart.cont).selectAll("div.card_cont").classed("myline", d => myLineOn && (HILITE || MYLINE).has(d.data.id));
     d3.select(chart.svg).selectAll("path.link").classed("myline", l => {
       if (!myLineOn || l.spouse) return false;
       const child = l.is_ancestry ? l.source : l.target;
       const parents = l.is_ancestry ? l.target : l.source;
-      return !!(child && child.data && MYLINE.has(child.data.id) &&
-        [].concat(parents).some(q => q && q.data && MYLINE.has(q.data.id)));
+      return !!(child && child.data && (HILITE || MYLINE).has(child.data.id) &&
+        [].concat(parents).some(q => q && q.data && (HILITE || MYLINE).has(q.data.id)));
     });
   };
 
@@ -1203,28 +1204,33 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     nav.append(b);
     return b;
   };
-  lineButton("Qteishat line", "Mohammed Wagdi's line: Nasr \"Qutaysh\", founder of the Qteishat (the line continues up to Ali ibn Abi Talib)",
-    () => goTo("a9"));
-  // "↑ Kenzi line": Salwa's forefather Qaddal with the dashed Kenzi clan genealogy above him. Viewed from the al-Qaddal
-  // branch so the whole chain, up to Amir Sharaf al-Din, fits in one view; Qaddal is the one highlighted.
-  const kenziBtn = document.createElement("button");
-  kenziBtn.type = "button"; kenziBtn.textContent = "Kenzi line";
-  kenziBtn.title = "Salwa's line: Qaddal and the Kenzi clan genealogy above him (dashed: unsourced)";
-  kenziBtn.onclick = () => {
-    goTo("clan-qaddal");
-    SEL = "qdall";
-    d3.select(chart.cont).selectAll("div.card_cont").classed("sel", d => d.data.id === SEL);
-    showFullName(PEOPLE.qdall);
-    // Zoom to fit the whole chain, from Amir Sharaf al-Din down to Awad.
+  // Each grandparent's line: a view from Yahya's parent up that line, with only that line highlighted.
+  const fatherLine = id => { const out = []; for (let q = PEOPLE[id]; q; q = fatherOf(q)) out.push(q.id); return out; };
+  function fitAll(transition_time) {
     const pts = chart.store.getTree().data.filter(n => !n.data.data.virtual);
     const HW = 110, HH = 70, xs = pts.map(n => n.x), ys = pts.map(n => n.y);
-    f3.handlers.treeFit({ svg: chart.svg, svg_dim: chart.svg.getBoundingClientRect(), transition_time: 700,
+    f3.handlers.treeFit({ svg: chart.svg, svg_dim: chart.svg.getBoundingClientRect(), transition_time,
       tree_dim: { width: Math.max(...xs) - Math.min(...xs) + 2 * HW, height: Math.max(...ys) - Math.min(...ys) + 2 * HH,
                   x_off: HW - Math.min(...xs), y_off: HH - Math.min(...ys) } });
-  };
-  nav.append(kenziBtn);
-  lineButton("El-Kassed line", "Mohamed Gaber El-Kassed's line", () => goTo("sahar-father"));
-  lineButton("Syrian line", "Fareeha's line", () => goTo("fareeha"));
+  }
+  function showLine(main, depth, hilite) {
+    SEL = main; HILITE = new Set(hilite);
+    chart.setSortChildrenFunction(undefined);
+    chart.setAncestryDepth(depth); chart.setProgenyDepth(0);
+    chart.updateMainId(main);
+    chart.updateTree({ tree_position: "inherit", transition_time: 0 });
+    fitAll(700);
+  }
+  const depthTo = (from, to) => fatherLine(from).indexOf(to);   // generations from a person up their father's line
+  lineButton("Qteishat line", "Mohammed Wagdi's line: Sufyan up to Nasr \"Qutaysh\", founder of the Qteishat",
+    () => showLine("sufyan", depthTo("sufyan", "a9"), fatherLine("sufyan")));
+  lineButton("Kenzi line", "Salwa's line: Sahar, Salwa, and up to Qaddal and the Kenzi clan genealogy (dashed: unsourced)",
+    () => showLine("sahar", 1 + fatherLine("salwa").length - 1, ["sahar", ...fatherLine("salwa")]));
+  lineButton("El-Kassed line", "Mohamed Gaber El-Kassed's line: Sahar up to her father",
+    () => showLine("sahar", Math.max(1, fatherLine("sahar-father").length), ["sahar", ...fatherLine("sahar-father")]));
+  lineButton("Syrian line", "Fareeha's line: Sufyan up to his mother",
+    () => { const up = []; for (let q = PEOPLE.fareeha; q; q = fatherOf(q)) up.push(q.id);
+            showLine("sufyan", Math.max(1, up.length), up); });
   markMyLine();   // always on: the paths to Yahya's four grandparents and up their lines are highlighted in gold
   // Yahya's blood relatives: his ancestors (both sides, all the way up) and everyone descended from any of them.
   // Anyone else in view (a spouse who married in) is always greyed out.
