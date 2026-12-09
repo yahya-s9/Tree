@@ -48,6 +48,10 @@
     box-shadow: 4px 4px 0 rgba(0, 0, 0, .45);
   }
   /* The selected person gets the highlight; the library's own "main" card (the view's root, usually the grandfather) doesn't. */
+  #tree.f3 div.card_cont .up-line { position: absolute; left: 50%; top: -46px; transform: translateX(-50%); z-index: 3;
+    width: 38px; height: 34px; padding: 0; border: 2px solid #e2bb77; border-radius: 5px; background: #141a29; color: #e2bb77;
+    font: 700 22px/1 system-ui, sans-serif; cursor: pointer; box-shadow: 2px 2px 0 rgba(0, 0, 0, .4); }
+  #tree.f3 div.card_cont .up-line:hover { background: #e2bb77; color: #141a29; }
   #tree.f3 div.card_cont.virtual, #tree.f3 path.link.virtual { display: none; }   /* the hidden root joining two families */
   #tree.f3 div.card-main div.card-inner { outline: none; box-shadow: 4px 4px 0 rgba(0, 0, 0, .45); }
   #tree.f3 div.card_cont.sel div.card-inner { border-color: #e2bb77; outline: 4px solid rgba(220, 220, 220, 1);
@@ -1131,6 +1135,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     }
   const myLineOn = true;   // "My line" is always shown (no button)
   let HILITE = null;       // a line button's own highlight; null: all four lines (MYLINE)
+  const LINE_GO = {};      // grandparent id → { title, fn } opening their line (filled with the line buttons)
   const AFTER = [];   // more things to redo after each update (set up with the buttons below)
   const markMyLine = () => {
     d3.select(chart.cont).selectAll("div.card_cont").classed("myline", d => myLineOn && (HILITE || MYLINE).has(d.data.id));
@@ -1155,6 +1160,16 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     markUncertain();
     markMyLine();
     AFTER.forEach(f => f());
+    // In the default view (Yahya), an ↑ over each grandparent opens that grandparent's line.
+    d3.select(chart.cont).selectAll("div.card_cont").each(function (d) {
+      this.querySelector(".up-line")?.remove();
+      const go = SEL === "yahya" && !HILITE && LINE_GO[d.data.id];
+      if (!go) return;
+      const a = document.createElement("button");
+      a.type = "button"; a.className = "up-line"; a.textContent = "↑"; a.title = go.title;
+      a.onclick = e => { e.stopPropagation(); go.fn(); };
+      (this.querySelector(".card-inner") || this).append(a);
+    });
     d3.select(chart.cont).selectAll("div.card_cont").classed("sel", d => d.data.id === SEL).classed("virtual", d => !!d.data.data.virtual);
     d3.select(chart.svg).selectAll("path.link").classed("virtual", l => [].concat(l.source, l.target).some(q => q && q.data && q.data.data.virtual));
     const id = SEL;
@@ -1222,15 +1237,18 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     fitAll(700);
   }
   const depthTo = (from, to) => fatherLine(from).indexOf(to);   // generations from a person up their father's line
-  lineButton("Qteishat line", "Mohammed Wagdi's line: Sufyan up to Nasr \"Qutaysh\", founder of the Qteishat",
-    () => showLine("sufyan", depthTo("sufyan", "a9"), fatherLine("sufyan")));
-  lineButton("Kenzi line", "Salwa's line: Sahar, Salwa, and up to Qaddal and the Kenzi clan genealogy (dashed: unsourced)",
-    () => showLine("sahar", 1 + fatherLine("salwa").length - 1, ["sahar", ...fatherLine("salwa")]));
-  lineButton("El-Kassed line", "Mohamed Gaber El-Kassed's line: Sahar up to her father",
-    () => showLine("sahar", Math.max(1, fatherLine("sahar-father").length), ["sahar", ...fatherLine("sahar-father")]));
-  lineButton("Syrian line", "Fareeha's line: Sufyan up to his mother",
-    () => { const up = []; for (let q = PEOPLE.fareeha; q; q = fatherOf(q)) up.push(q.id);
-            showLine("sufyan", Math.max(1, up.length), up); });
+  const LINES = [
+    ["a1", "Qteishat line", "Mohammed Wagdi's line: Sufyan up to Nasr \"Qutaysh\", founder of the Qteishat",
+      () => showLine("sufyan", depthTo("sufyan", "a9"), fatherLine("sufyan"))],
+    ["salwa", "Kenzi line", "Salwa's line: Sahar, Salwa, and up to Qaddal and the Kenzi clan genealogy (dashed: unsourced)",
+      () => showLine("sahar", fatherLine("salwa").length, ["sahar", ...fatherLine("salwa")])],
+    ["sahar-father", "El-Kassed line", "Mohamed Gaber El-Kassed's line: Sahar up to her father",
+      () => showLine("sahar", Math.max(1, fatherLine("sahar-father").length), ["sahar", ...fatherLine("sahar-father")])],
+    ["fareeha", "Syrian line", "Fareeha's line: Sufyan up to his mother",
+      () => showLine("sufyan", Math.max(1, fatherLine("fareeha").length), fatherLine("fareeha"))],
+  ];
+  for (const [gp, label, title, fn] of LINES) { lineButton(label, title, fn); LINE_GO[gp] = { title, fn }; }
+  goTo("yahya", 0);   // redraw the first view now the ↑ arrows have somewhere to go
   markMyLine();   // always on: the paths to Yahya's four grandparents and up their lines are highlighted in gold
   // Yahya's blood relatives: his ancestors (both sides, all the way up) and everyone descended from any of them.
   // Anyone else in view (a spouse who married in) is always greyed out.
