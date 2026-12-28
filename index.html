@@ -241,6 +241,22 @@
   #panel .places .when { color: #e2bb77; }
   #panel .places a { color: inherit; text-decoration: underline; text-decoration-color: rgba(226, 187, 119, .6); }
   #panel .places .note { color: rgba(240, 244, 248, .62); }
+  /* DNA: a person's genetic ancestry estimate (family.json "dna"), as nested bars. */
+  #panel .dna .stack { display: flex; height: 14px; margin: 4px 0 6px; border: 1px solid rgba(232, 223, 206, .25); }
+  #panel .dna .stack span { display: block; height: 100%; }
+  #panel .dna .skey { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: rgba(240, 244, 248, .7); margin-bottom: 12px; }
+  #panel .dna .skey i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: -1px; }
+  #panel .dna .row { display: grid; grid-template-columns: minmax(0, 1fr) 160px 46px; gap: 10px; align-items: center;
+    padding: 3px 0 3px var(--ind); font-size: 14px; }
+  #panel .dna .row.l0 { font-weight: 700; margin-top: 8px; border-top: 1px solid rgba(232, 223, 206, .12); padding-top: 8px; }
+  #panel .dna .row .bar { height: 7px; background: rgba(232, 223, 206, .1); }
+  #panel .dna .row .bar b { display: block; height: 100%; min-width: 2px; }
+  #panel .dna .row .pct { text-align: right; color: #e2bb77; font-variant-numeric: tabular-nums; }
+  #panel .dna .regions { font-size: 12px; color: rgba(240, 244, 248, .55); margin-top: 1px; }
+  #panel .dna .chip { display: inline-block; font-size: 11px; padding: 1px 6px; margin: 0 0 0 6px; border-radius: 8px;
+    color: #141a29; font-weight: 600; vertical-align: 1px; }
+  #panel .dna .fine { font-size: 12px; color: rgba(240, 244, 248, .5); margin: 10px 0 0; line-height: 1.45; }
+  @media (max-width: 640px) { #panel .dna .row { grid-template-columns: minmax(0, 1fr) 70px 42px; } }
   .maplibregl-popup-content { white-space: pre-line; color: #141a29; font: 400 13px/1.4 "Pixelify Sans", monospace; }
   .trip { width: 11px; height: 11px; border-radius: 50%; background: rgba(241, 231, 208, .9); border: 2.5px solid #2f8f86;
     box-shadow: 0 0 0 1px rgba(20, 26, 41, .5); cursor: pointer; }
@@ -777,6 +793,29 @@ const studentsOf = p => [
   ...Object.values(PEOPLE).flatMap(q => (q.teachers || []).filter(t => t.id === p.id).map(t => ({ id: q.id, what: t.what, source: t.source }))),
   ...(p.students || []),
 ];
+// Genetic ancestry ("dna": { source, updated, groups: [{ name, pct, regions, lines, note, sub: [...] }] }).
+// "lines" tags a population with the grandparent lines it most plausibly comes from; the colours match the lands map.
+const LINE_COLOR = { kenzi: "#d79b2c", kassed: "#3f9a63", qteishat: "#4a78c2", syrian: "#c0504a" };
+const LINE_NAME = { kenzi: "Kenzi", kassed: "El-Kassed", qteishat: "Qteishat", syrian: "Syrian" };
+const DNA_COLOR = ["#e2bb77", "#b5714a", "#7fa7c9", "#9b8fc4", "#8fb18a", "#8a8a8a"];
+function dnaHtml(p) {
+  const d = p.dna; if (!d || !(d.groups || []).length) return "";
+  const top = d.groups, col = i => DNA_COLOR[i % DNA_COLOR.length];
+  const stack = top.map((g, i) => `<span style="width:${g.pct}%;background:${col(i)}" title="${esc(g.name)} ${g.pct}%"></span>`).join("");
+  const skey = top.map((g, i) => `<span><i style="background:${col(i)}"></i>${esc(g.name)} ${g.pct}%</span>`).join("");
+  const rows = (gs, lv, c) => gs.map((g, i) => {
+    const cc = lv ? c : col(i);
+    const chips = (g.lines || []).map(l => `<span class="chip" style="background:${LINE_COLOR[l]}">${LINE_NAME[l]}</span>`).join("");
+    const extra = [...(g.regions || []), ...(g.note ? [g.note] : [])].join(" · ");
+    return `<div class="row l${lv}" style="--ind:${lv * 16}px"><div>${esc(g.name)}${chips}${extra ? `<div class="regions">${esc(extra)}</div>` : ""}</div>` +
+      `<div class="bar"><b style="width:${g.pct}%;background:${cc}"></b></div><div class="pct">${g.pct}%</div></div>` +
+      rows(g.sub || [], lv + 1, cc);
+  }).join("");
+  return `<h3>DNA</h3><div class="dna"><div class="stack">${stack}</div><div class="skey">${skey}</div>${rows(top, 0)}
+    <p class="fine">${esc(d.source || "")}${d.updated ? `, updated ${esc(d.updated)}` : ""}. The estimate compares DNA with people
+    living in these regions today, so it suggests where ancestors came from rather than tracing them. The coloured tags mark the
+    grandparent line each population most plausibly comes through; they are a reading of the family tree, not part of the test.</p></div>`;
+}
 function isnadHtml(p) {
   if (!(p.teachers || []).length && !studentsOf(p).length) return "";
   return `<h3>Teachers &amp; students</h3><div class="isnad"><div class="graph"></div><div class="info">Click a name for details.</div></div>`;
@@ -976,6 +1015,7 @@ function openPanel(id) {
     ${list_ ? `<ol class="places">${list_}</ol>` : ""}
     ${travels_ ? `<h4 class="trips-h"><i></i>Travels</h4><ul class="places trips">${travels_}</ul>` : ""}
     </div></div>
+    ${dnaHtml(p)}
     ${isnadHtml(p)}`;   // full width under both columns, so a wide graph isn't cut off
   panel.querySelector(".close").onclick = closePanel;
   panel.querySelectorAll("a.go").forEach(a => a.onclick = e => {   // a teacher or student in the family: show them
@@ -1342,7 +1382,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   // Yahya's four grandparents' lines, meeting in Cairo: the Qteishat line from the Hejaz through al-Khalil and al-Salt
   // (blue), Fareeha's Syrian line from Hama and Damascus (red), Salwa's Kenzi line from Marwaw and Aswan (gold), and
   // Mohamed Gaber's El-Kassed side from Monufia and Sohag (green). Each place is a soft glow, with curved arrows.
-  const LAND = { kenzi: "#d79b2c", kassed: "#3f9a63", qteishat: "#4a78c2", syrian: "#c0504a" };
+  const LAND = LINE_COLOR;
   const MEDINA = [39.61, 24.47], KHALIL = [35.0969, 31.5286], SALT = [35.7333, 32.0333], HAMA = [36.75, 35.135], DAMASCUS = [36.3094, 33.5131];
   const CAIRO = [31.2358, 30.0444], MARWAW = [32.95, 23.3831], ASWAN = [32.8997, 24.0889];
   const MONUFIA = [31.0119, 30.5586], SOHAG = [31.6948, 26.5569];   // Shibin el-Kom, Sohag city
