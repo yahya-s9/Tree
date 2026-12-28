@@ -252,6 +252,12 @@
   #panel .dna .dot { display: inline-block; width: 9px; height: 9px; margin-right: 8px; vertical-align: 0; }
   #panel .dna .regions { padding-left: 17px; }
   #panel .dna .regions em { font-style: normal; font-size: 11px; }
+  #panel .dna details.small summary { display: flex; justify-content: space-between; cursor: pointer; padding: 7px 0;
+    border-top: 1px solid rgba(232, 223, 206, .08); font-size: 14px; color: rgba(240, 244, 248, .75); list-style: none; }
+  #panel .dna details.small summary::-webkit-details-marker { display: none; }
+  #panel .dna details.small summary > span:first-child::before { content: "▸"; display: inline-block; width: 17px; color: #e2bb77; }
+  #panel .dna details.small[open] summary > span:first-child::before { content: "▾"; }
+  #panel .dna details.small summary .pct { color: #e2bb77; }
   #panel .dna .m-close { color: #9fd3a0; } #panel .dna .m-far { color: rgba(240, 244, 248, .4); }
   #panel .dna .row .bar { height: 7px; background: rgba(232, 223, 206, .1); }
   #panel .dna .row .bar b { display: block; height: 100%; min-width: 2px; }
@@ -306,6 +312,12 @@
   #map-view .bigmap { flex: 1; position: relative; min-height: 0; background: #0c0f18; border: 2px solid rgba(232, 223, 206, .5); }
   #map-view .lands-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 2px 0; font-size: 12px; color: rgba(240, 244, 248, .75); }
   #map-view .lands-key i { display: inline-block; width: 14px; height: 6px; margin-right: 6px; vertical-align: middle; }
+  #map-view .dna-toggle { margin-left: auto; font: 600 12px/1 system-ui, sans-serif; padding: 5px 10px; cursor: pointer;
+    background: none; color: #c4b3f0; border: 1px solid rgba(160, 135, 225, .6); }
+  #map-view .dna-toggle[aria-pressed="true"] { background: #7a5fc4; color: #fff; border-color: #7a5fc4; }
+  #map-view .dna-key { margin: 6px 2px 0; font-size: 12px; color: rgba(240, 244, 248, .65); }
+  #map-view .dna-key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -2px;
+    background: radial-gradient(#8f72e0, rgba(143, 114, 224, 0)); }
   #source-view { position: fixed; inset: 0; z-index: 30; background: rgba(8, 10, 18, .88); display: grid; place-items: center; padding: 16px; }
   #source-view[hidden] { display: none; }
   #source-view .box { position: relative; max-width: min(760px, 100%); max-height: 100%; overflow: auto; background: #141a29;
@@ -407,7 +419,10 @@
       <span><i style="background:#c0504a"></i>Syrian line, through Fareeha (Hama, Damascus)</span>
       <span><i style="background:#d79b2c"></i>Kenzi line, through Salwa (Marwaw, Aswan)</span>
       <span><i style="background:#3f9a63"></i>El-Kassed line, through Mohamed Gaber (Monufia, Sohag)</span>
-      <span><i style="background:#e2bb77;border-radius:50%"></i>All four meet in Cairo, in Sufyan and Sahar</span></div>
+      <span><i style="background:#e2bb77;border-radius:50%"></i>All four meet in Cairo, in Sufyan and Sahar</span>
+      <button class="dna-toggle" type="button" aria-pressed="false">Show DNA regions</button></div>
+    <p class="dna-key" hidden><i></i>Yahya's 23andMe regions: the larger and brighter the glow, the bigger the share and the
+      closer the match ("very close" bright, "distant" faint). The glows mark where people with similar DNA live today.</p>
   </div>
 </div>
 <div id="panel-backdrop"></div>
@@ -813,13 +828,18 @@ function dnaHtml(p) {
   const max = Math.max(...leaves.map(x => x.pct));
   const stack = [...leaves].sort((x, y) => x.ci - y.ci || y.pct - x.pct).map(x => `<span style="width:${x.pct}%;background:${col(x.ci)}" title="${esc(x.name)} ${x.pct}%"></span>`).join("");
   const skey = top.map((g, i) => `<span><i style="background:${col(i)}"></i>${esc(g.name)} ${g.pct}%</span>`).join("");
-  const rows = leaves.map(x => {
+  const row = x => {
     const chips = (x.lines || []).map(l => `<span class="chip" style="background:${LINE_COLOR[l]}">${LINE_NAME[l]}</span>`).join("");
     const regs = (x.regions || []).map(r => typeof r === "string" ? esc(r) : `${esc(r.name)}${r.match ? ` <em class="m-${r.match === "very close" ? "close" : "far"}">${esc(r.match)}</em>` : ""}`);
     const extra = [...regs, ...(x.note ? [esc(x.note)] : [])].join(" · ");
     return `<div class="row"><div><i class="dot" style="background:${col(x.ci)}"></i>${esc(x.name)}${chips}${extra ? `<div class="regions">${extra}</div>` : ""}</div>` +
       `<div class="bar"><b style="width:${x.pct / max * 100}%;background:${col(x.ci)}"></b></div><div class="pct">${x.pct}%</div></div>`;
-  }).join("");
+  };
+  // Populations under 1% fold away under a triangle, so the list isn't busy.
+  const big = leaves.filter(x => x.pct >= 1), small = leaves.filter(x => x.pct < 1);
+  const smallSum = Math.round(small.reduce((t, x) => t + x.pct, 0) * 10) / 10;
+  const rows = big.map(row).join("") + (small.length ? `<details class="small"><summary><span>${small.length} populations under 1%</span>` +
+    `<span class="pct">${smallSum}%</span></summary>${small.map(row).join("")}</details>` : "");
   return `<h3>DNA</h3><div class="dna"><div class="stack">${stack}</div><div class="skey">${skey}</div>${rows}
     <p class="fine">${esc(d.source || "")}${d.updated ? `, updated ${esc(d.updated)}` : ""}. The estimate compares DNA with people
     living in these regions today, so it suggests where ancestors came from rather than tracing them. The regions under a
@@ -1388,8 +1408,18 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
       LMAP.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
       LMAP.once("load", drawLands);
     } else LMAP.resize();
-    LMAP.fitBounds([[27.5, 22.6], [40.6, 35.6]], { padding: 40, duration: 0 });
+    fitLands(0);
   }
+  let SHOW_DNA = false;
+  const fitLands = dur => LMAP.fitBounds(SHOW_DNA ? [[26.5, 12], [52, 42]] : [[27.5, 22.6], [40.6, 35.6]], { padding: 40, duration: dur });
+  const dnaBtn = mapView.querySelector(".dna-toggle");
+  dnaBtn.onclick = () => {
+    SHOW_DNA = !SHOW_DNA; dnaBtn.setAttribute("aria-pressed", SHOW_DNA); dnaBtn.textContent = SHOW_DNA ? "Hide DNA regions" : "Show DNA regions";
+    mapView.querySelector(".dna-key").hidden = !SHOW_DNA;
+    if (!LMAP) return;
+    for (const id of ["dna-glow", "dna-names"]) if (LMAP.getLayer(id)) LMAP.setLayoutProperty(id, "visibility", SHOW_DNA ? "visible" : "none");
+    fitLands(600);
+  };
   // Yahya's four grandparents' lines, meeting in Cairo: the Qteishat line from the Hejaz through al-Khalil and al-Salt
   // (blue), Fareeha's Syrian line from Hama and Damascus (red), Salwa's Kenzi line from Marwaw and Aswan (gold), and
   // Mohamed Gaber's El-Kassed side from Monufia and Sohag (green). Each place is a soft glow, with curved arrows.
@@ -1420,7 +1450,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     const pt = (c, name, ar, line, glow, anchor = "left") => ({ type: "Feature",
       properties: { label: `${name}\n${ar}`, line, glow, anchor, dx: anchor === "right" ? -.9 : anchor === "left" ? .9 : 0, dy: anchor === "bottom" ? -.6 : 0 },
       geometry: { type: "Point", coordinates: c } });
-    const places = [pt(MARWAW, "Marwaw", "مرواو", "kenzi", 1), pt(ASWAN, "Aswan", "أسوان", "kenzi", 1),
+    const places = [pt(MARWAW, "Marwaw", "مرواو", "kenzi", 1, "right"), pt(ASWAN, "Aswan", "أسوان", "kenzi", 1),
                     pt(SOHAG, "Sohag", "سوهاج", "kassed", 1), pt(MONUFIA, "Monufia", "المنوفية", "kassed", 1, "right"),
                     pt(MEDINA, "Hejaz (Ahl al-Bayt)", "الحجاز", "qteishat", 1), pt(KHALIL, "al-Khalil", "الخليل", "qteishat", 1, "right"),
                     pt(SALT, "al-Salt", "السلط", "qteishat", 1), pt(HAMA, "Hama", "حماة", "syrian", 1), pt(DAMASCUS, "Damascus", "دمشق", "syrian", 1),
@@ -1430,6 +1460,20 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     LMAP.addLayer({ id: "land-glow", type: "circle", source: "land-places", filter: ["==", ["get", "glow"], 1],
       paint: { "circle-color": color, "circle-opacity": .45, "circle-blur": 1,
                "circle-radius": ["interpolate", ["exponential", 2], ["zoom"], 3, 14, 5, 40, 7, 120] } });
+    // Yahya's 23andMe regions (family.json "dna"): a purple glow per region, sized by its population's share and bright
+    // or faint by how closely the DNA matches. Hidden until "Show DNA regions".
+    const leaves = g => g.sub?.length ? g.sub.flatMap(leaves) : [g];
+    const dnaPts = (PEOPLE.yahya?.dna?.groups || []).flatMap(leaves).flatMap(g => (g.regions || []).filter(r => typeof r.lat === "number")
+      .map(r => ({ type: "Feature", properties: { name: r.name, pct: g.pct, close: r.match === "very close" ? 1 : 0 },
+                   geometry: { type: "Point", coordinates: [r.lon, r.lat] } })));
+    LMAP.addSource("dna", { type: "geojson", data: { type: "FeatureCollection", features: dnaPts } });
+    const vis = { visibility: SHOW_DNA ? "visible" : "none" };
+    LMAP.addLayer({ id: "dna-glow", type: "circle", source: "dna", layout: vis,
+      paint: { "circle-color": "#8f72e0", "circle-blur": 1, "circle-opacity": ["case", ["==", ["get", "close"], 1], .55, .32],
+               "circle-radius": ["interpolate", ["exponential", 2], ["zoom"], 3, ["*", .9, ["interpolate", ["linear"], ["sqrt", ["get", "pct"]], 1, 18, 7.5, 60]], 5, ["*", 2.2, ["interpolate", ["linear"], ["sqrt", ["get", "pct"]], 1, 18, 7.5, 60]], 7, ["*", 6, ["interpolate", ["linear"], ["sqrt", ["get", "pct"]], 1, 18, 7.5, 60]]] } }, "land-glow");
+    LMAP.addLayer({ id: "dna-names", type: "symbol", source: "dna", layout: { ...vis, "text-field": ["get", "name"],
+        "text-font": ["Noto Sans Italic"], "text-size": 11, "text-max-width": 9, "text-offset": [0, 1.4] },
+      paint: { "text-color": "#4b3787", "text-halo-color": "rgba(241, 231, 208, .85)", "text-halo-width": 1.5 } });
     LMAP.addSource("arrows", { type: "geojson", data: { type: "FeatureCollection", features: arrows } });
     LMAP.addLayer({ id: "arrow-lines", type: "line", source: "arrows", filter: ["==", ["geometry-type"], "LineString"],
       layout: { "line-cap": "round" }, paint: { "line-color": color, "line-width": 3.5 } });

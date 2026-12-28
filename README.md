@@ -48,9 +48,10 @@ Name (the parts of a classical Arabic name)
   travels get small teal pins and their own "Travels" list in the panel. A place may have a `url`
   (e.g. a Google Maps link); its name in the list then links to it.
 - `dna`: a genetic ancestry estimate shown as bars in the panel: `{ "source", "updated", "groups": [{ "name",
-  "pct", "regions": [{ "name", "match": "very close" | "distant" }], "lines": ["kenzi" | "kassed" | "qteishat" | "syrian"], "note", "sub": [...] }] }`. `lines`
+  "pct", "regions": [{ "name", "match": "very close" | "distant", "lat", "lon" }], "lines": ["kenzi" | "kassed" | "qteishat" | "syrian"], "note", "sub": [...] }] }`. `lines`
   tags a population with the grandparent lines it most plausibly comes through (coloured as on the lands map). The
-  panel lists only the innermost populations (the larger groups are sums of them), largest first.
+  panel lists only the innermost populations (the larger groups are sums of them), largest first, with those under 1%
+  folded away. Regions with lat/lon also glow on the lands map under "Show DNA regions".
 - `called`: the name someone is usually called by in the family (Mohamed Gaber), used where a short name could be ambiguous.
 - `clan: true`: a clan or branch name rather than a recorded person (the Kenzi clan genealogy above Qaddal). It is drawn
   like a person, but never counts as a father in a nasab.
