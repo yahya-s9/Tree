@@ -247,8 +247,12 @@
   #panel .dna .skey { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: rgba(240, 244, 248, .7); margin-bottom: 12px; }
   #panel .dna .skey i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: -1px; }
   #panel .dna .row { display: grid; grid-template-columns: minmax(0, 1fr) 160px 46px; gap: 10px; align-items: center;
-    padding: 3px 0 3px var(--ind); font-size: 14px; }
-  #panel .dna .row.l0 { font-weight: 700; margin-top: 8px; border-top: 1px solid rgba(232, 223, 206, .12); padding-top: 8px; }
+    font-size: 14px; }
+  #panel .dna .row { border-top: 1px solid rgba(232, 223, 206, .08); padding: 6px 0; }
+  #panel .dna .dot { display: inline-block; width: 9px; height: 9px; margin-right: 8px; vertical-align: 0; }
+  #panel .dna .regions { padding-left: 17px; }
+  #panel .dna .regions em { font-style: normal; font-size: 11px; }
+  #panel .dna .m-close { color: #9fd3a0; } #panel .dna .m-far { color: rgba(240, 244, 248, .4); }
   #panel .dna .row .bar { height: 7px; background: rgba(232, 223, 206, .1); }
   #panel .dna .row .bar b { display: block; height: 100%; min-width: 2px; }
   #panel .dna .row .pct { text-align: right; color: #e2bb77; font-variant-numeric: tabular-nums; }
@@ -800,21 +804,28 @@ const LINE_NAME = { kenzi: "Kenzi", kassed: "El-Kassed", qteishat: "Qteishat", s
 const DNA_COLOR = ["#e2bb77", "#b5714a", "#7fa7c9", "#9b8fc4", "#8fb18a", "#8a8a8a"];
 function dnaHtml(p) {
   const d = p.dna; if (!d || !(d.groups || []).length) return "";
+  // 23andMe's larger categories are just sums of the ones under them, so list only the smallest pieces (which add up
+  // to 100%), largest first, each coloured by its broad region. Named regions under a piece carry no percentage, only
+  // how closely the DNA matches them.
   const top = d.groups, col = i => DNA_COLOR[i % DNA_COLOR.length];
-  const stack = top.map((g, i) => `<span style="width:${g.pct}%;background:${col(i)}" title="${esc(g.name)} ${g.pct}%"></span>`).join("");
+  const leaves = top.flatMap((g, i) => { const walk = x => x.sub?.length ? x.sub.flatMap(walk) : [{ ...x, ci: i, broad: g.name }]; return walk(g); })
+    .sort((x, y) => y.pct - x.pct);
+  const max = Math.max(...leaves.map(x => x.pct));
+  const stack = [...leaves].sort((x, y) => x.ci - y.ci || y.pct - x.pct).map(x => `<span style="width:${x.pct}%;background:${col(x.ci)}" title="${esc(x.name)} ${x.pct}%"></span>`).join("");
   const skey = top.map((g, i) => `<span><i style="background:${col(i)}"></i>${esc(g.name)} ${g.pct}%</span>`).join("");
-  const rows = (gs, lv, c) => gs.map((g, i) => {
-    const cc = lv ? c : col(i);
-    const chips = (g.lines || []).map(l => `<span class="chip" style="background:${LINE_COLOR[l]}">${LINE_NAME[l]}</span>`).join("");
-    const extra = [...(g.regions || []), ...(g.note ? [g.note] : [])].join(" · ");
-    return `<div class="row l${lv}" style="--ind:${lv * 16}px"><div>${esc(g.name)}${chips}${extra ? `<div class="regions">${esc(extra)}</div>` : ""}</div>` +
-      `<div class="bar"><b style="width:${g.pct}%;background:${cc}"></b></div><div class="pct">${g.pct}%</div></div>` +
-      rows(g.sub || [], lv + 1, cc);
+  const rows = leaves.map(x => {
+    const chips = (x.lines || []).map(l => `<span class="chip" style="background:${LINE_COLOR[l]}">${LINE_NAME[l]}</span>`).join("");
+    const regs = (x.regions || []).map(r => typeof r === "string" ? esc(r) : `${esc(r.name)}${r.match ? ` <em class="m-${r.match === "very close" ? "close" : "far"}">${esc(r.match)}</em>` : ""}`);
+    const extra = [...regs, ...(x.note ? [esc(x.note)] : [])].join(" · ");
+    return `<div class="row"><div><i class="dot" style="background:${col(x.ci)}"></i>${esc(x.name)}${chips}${extra ? `<div class="regions">${extra}</div>` : ""}</div>` +
+      `<div class="bar"><b style="width:${x.pct / max * 100}%;background:${col(x.ci)}"></b></div><div class="pct">${x.pct}%</div></div>`;
   }).join("");
-  return `<h3>DNA</h3><div class="dna"><div class="stack">${stack}</div><div class="skey">${skey}</div>${rows(top, 0)}
+  return `<h3>DNA</h3><div class="dna"><div class="stack">${stack}</div><div class="skey">${skey}</div>${rows}
     <p class="fine">${esc(d.source || "")}${d.updated ? `, updated ${esc(d.updated)}` : ""}. The estimate compares DNA with people
-    living in these regions today, so it suggests where ancestors came from rather than tracing them. The coloured tags mark the
-    grandparent line each population most plausibly comes through; they are a reading of the family tree, not part of the test.</p></div>`;
+    living in these regions today, so it suggests where ancestors came from rather than tracing them. The regions under a
+    population have no percentage of their own; "very close" or "distant" is how closely the DNA matches people there.
+    The coloured tags mark the grandparent line each population most plausibly comes through; they are a reading of the
+    family tree, not part of the test.</p></div>`;
 }
 function isnadHtml(p) {
   if (!(p.teachers || []).length && !studentsOf(p).length) return "";
