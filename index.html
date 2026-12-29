@@ -260,9 +260,6 @@
   #panel .hifz details summary::-webkit-details-marker { display: none; }
   #panel .hifz details summary::before { content: "▸"; display: inline-block; width: 17px; color: #e2bb77; }
   #panel .hifz details[open] summary::before { content: "▾"; }
-  #panel .hifz h4 { margin: 14px 0 4px; font: 700 11px/1 "Silkscreen", monospace; letter-spacing: .06em; text-transform: uppercase; color: #e2bb77; }
-  #panel .hifz ul.plans { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; }
-  #panel .hifz ul.plans .when { color: rgba(240, 244, 248, .55); }
   /* DNA: a person's genetic ancestry estimate (family.json "dna"), as nested bars. */
   #panel .dna .stack { display: flex; height: 14px; margin: 4px 0 6px; border: 1px solid rgba(232, 223, 206, .25); }
   #panel .dna .stack span { display: block; height: 100%; }
@@ -930,7 +927,7 @@ function dnaHtml(p) {
     split (marked ~) works from relatives' reports: a parent passes on half of a person's DNA, and a grandparent about a
     quarter, though a grandparent's real share varies, often between a fifth and a third.` : ` Each grandparent gives about a quarter of a person's DNA.`}` : ""}</p></div>`;
 }
-// Hifz progress ("hifz": { source, since, updated, surahs: [{ n, name, ar, ayahs, known: "1-38,259", count }], plans, practice }).
+// Hifz progress ("hifz": { source, since, updated, surahs: [{ n, name, ar, ayahs, known: "1-38,259", count }], practice }).
 // The strip is the whole mushaf, 6,236 ayahs in order with faint lines at each juz', gold where recited from memory.
 const SURAH_AYAHS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,
   54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,
@@ -954,9 +951,6 @@ function hifzHtml(p) {
   // Complete surahs and the big ones under way are listed; short surahs only partly recited fold away.
   const main = h.surahs.filter(s => s.count === s.ayahs || s.count >= 20), rest = h.surahs.filter(s => !main.includes(s));
   const complete = h.surahs.filter(s => s.count === s.ayahs).length;
-  const verb = { memorize: "Memorizing", review: "Reviewing" };
-  const plans = (h.plans || []).map(q => `<li>${esc(verb[q.action] || q.action)} ${esc(q.what)}: ${esc(q.amount)}
-    <span class="when">· since ${esc(fmtDay(q.since))}${q.rounds > 1 ? `, ${q.rounds} rounds` : ""}</span></li>`).join("");
   const pr = h.practice;
   return `<h3>Hifz</h3><div class="hifz">
     <div class="head"><span><b>${total.toLocaleString()}</b>of 6,236 ayahs (${(100 * total / 6236).toFixed(1)}%)</span>
@@ -964,7 +958,6 @@ function hifzHtml(p) {
     <div class="mushaf">${strip}</div><div class="ends"><span>al-Fatiha</span><span>the whole mushaf, by juz'</span><span>al-Nas</span></div>
     ${main.map(row).join("")}
     ${rest.length ? `<details><summary>Partly recited: ${rest.length} more surahs, ${rest.reduce((t, s) => t + s.count, 0)} ayahs</summary>${rest.map(row).join("")}</details>` : ""}
-    ${plans ? `<h4>Plans</h4><ul class="plans">${plans}</ul>` : ""}
     <p class="fine">From ${esc(h.source)}, ${esc(fmtDay(h.since))} to ${esc(fmtDay(h.updated))}. An ayah counts once it has been recited
     from memory there (with the text hidden, or logged as a memorized recitation); what was memorized before or recited elsewhere
     isn't shown.${pr ? ` ${pr.recitations.toLocaleString()} memorization recitations in all.` : ""}</p></div>`;
