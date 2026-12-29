@@ -1095,6 +1095,9 @@ function relationToMe(id, depth = 0) {
   for (const [a, t] of them) { const m = me.get(a); if (m && (!best || m.d + t.d < best.m.d + best.t.d || (m.d + t.d === best.m.d + best.t.d && m.d < best.m.d))) best = { a, m, t }; }
   if (!best) {   // no shared ancestor: describe through a spouse who is a relative
     if (depth) return "";
+    const wedYahya = q => (q.spouses || []).includes("yahya") || (PEOPLE.yahya.spouses || []).includes(q.id);
+    if (wedYahya(p)) return `Yahya's ${F ? "wife" : "husband"}`;
+    if (Object.values(PEOPLE).some(c => (c.parents || []).includes(id) && wedYahya(c))) return `Yahya's ${F ? "mother" : "father"}-in-law`;
     for (const sid of [...(p.spouses || []), ...Object.values(PEOPLE).filter(q => (q.spouses || []).includes(id)).map(q => q.id)]) {
       const r = relationToMe(sid, 1);
       if (r) return `${F ? "Wife" : "Husband"} of ${r.replace(/ ·.*$/, "")} ${PEOPLE[sid].called || nameOf(PEOPLE[sid]) || ""}`.trim();
