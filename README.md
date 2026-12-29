@@ -52,6 +52,8 @@ Name (the parts of a classical Arabic name)
   tags a population with the grandparent lines it most plausibly comes through (coloured as on the lands map). The
   panel lists only the innermost populations (the larger groups are sums of them), largest first, with those under 1%
   folded away. Regions with lat/lon also glow on the lands map under "Show DNA regions".
+  A population may carry an estimated `"split": [{ "lines", "pct", "note" }]` between lines, worked out from relatives'
+  reports (Sahar's and Mostafa El-Kassed's); the summary bar then counts each part with its line, marked ~.
 - `called`: the name someone is usually called by in the family (Mohamed Gaber), used where a short name could be ambiguous.
 - `clan: true`: a clan or branch name rather than a recorded person (the Kenzi clan genealogy above Qaddal). It is drawn
   like a person, but never counts as a father in a nasab.

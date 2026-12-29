@@ -258,6 +258,10 @@
   #panel .dna details.small summary > span:first-child::before { content: "▸"; display: inline-block; width: 17px; color: #e2bb77; }
   #panel .dna details.small[open] summary > span:first-child::before { content: "▾"; }
   #panel .dna details.small summary .pct { color: #e2bb77; }
+  #panel .dna .split { display: flex; flex-wrap: wrap; gap: 2px 14px; padding-left: 17px; margin-top: 3px; font-size: 12px; color: rgba(240, 244, 248, .8); }
+  #panel .dna .split i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; vertical-align: 0; }
+  #panel .dna .split em { font-style: normal; color: rgba(240, 244, 248, .5); }
+  #panel .dna .row .bar { display: flex; }
   #panel .dna .m-close { color: #9fd3a0; } #panel .dna .m-far { color: rgba(240, 244, 248, .4); }
   #panel .dna .row .bar { height: 7px; background: rgba(232, 223, 206, .1); }
   #panel .dna .row .bar b { display: block; height: 100%; min-width: 2px; }
@@ -821,42 +825,61 @@ const LINE_ORDER = ["kenzi", "kassed", "qteishat", "syrian"], TRACE = "#8a8578";
 // for trace and untagged ones.
 const lineFill = ls => !ls.length ? TRACE : ls.length === 1 ? LINE_COLOR[ls[0]]
   : `repeating-linear-gradient(135deg, ${ls.map((l, i) => `${LINE_COLOR[l]} ${i * 5}px ${(i + 1) * 5}px`).join(", ")})`;
+const POP_COLOR = ["#e2bb77", "#b5714a", "#7fa7c9", "#9b8fc4", "#8fb18a"];
 function dnaHtml(p) {
   const d = p.dna; if (!d || !(d.groups || []).length) return "";
   // 23andMe's larger categories are just sums of the ones under them, so list only the smallest pieces (which add up
   // to 100%), largest first. Named regions under a piece carry no percentage, only how closely the DNA matches them.
-  // The summary bar groups the pieces by the grandparent line they're tagged with; anything under 1% or untagged is trace.
+  // The summary bar groups the pieces by the grandparent line they're tagged with; anything under 1% or untagged is
+  // trace. A piece can carry an estimated "split" between lines (worked out from a relative's report).
   const walk = x => x.sub?.length ? x.sub.flatMap(walk) : [x];
-  const leaves = d.groups.flatMap(walk).map(x => ({ ...x, ls: x.pct >= 1 ? LINE_ORDER.filter(l => (x.lines || []).includes(l)) : [] }))
-    .sort((x, y) => y.pct - x.pct);
+  const ord = ls => LINE_ORDER.filter(l => (ls || []).includes(l));
+  const leaves = d.groups.flatMap(walk).map(x => ({ ...x, ls: x.pct >= 1 ? ord(x.lines) : [] })).sort((x, y) => y.pct - x.pct);
   const max = Math.max(...leaves.map(x => x.pct)), r1 = n => Math.round(n * 10) / 10;
-  const buckets = new Map();
-  for (const x of leaves) { const k = x.ls.join("+"); buckets.set(k, r1((buckets.get(k) || 0) + x.pct)); }
+  const byLine = leaves.some(x => x.ls.length);
+  const parts = x => x.split && x.pct >= 1 ? x.split.map(q => ({ ls: ord(q.lines), pct: q.pct, est: true })) : [{ ls: x.ls, pct: x.pct }];
+  const buckets = new Map();   // key → { pct, est, fill, label }
+  leaves.forEach((x, i) => {
+    for (const q of byLine ? parts(x) : [{ ls: [], pct: x.pct }]) {
+      const k = byLine ? q.ls.join("+") : x.pct >= 1 ? x.name : "";
+      const b = buckets.get(k) || { pct: 0, est: false,
+        fill: byLine || !k ? lineFill(q.ls) : POP_COLOR[buckets.size % POP_COLOR.length],
+        label: !k ? "Trace & other" : byLine ? q.ls.map(l => LINE_NAME[l]).join(" or ") : x.name };
+      b.pct = r1(b.pct + q.pct); b.est ||= !!q.est; buckets.set(k, b);
+    }
+  });
   // Order: by the first line, single lines before shared ones (Kenzi, Kenzi or El-Kassed, ... Syrian), trace last.
-  const rank = k => !k ? 99 : LINE_ORDER.indexOf(k.split("+")[0]) * 2 + (k.includes("+") ? 1 : 0);
+  const rank = k => !k ? 99 : byLine ? LINE_ORDER.indexOf(k.split("+")[0]) * 2 + (k.includes("+") ? 1 : 0) : 0;
   const order = [...buckets.keys()].sort((x, y) => rank(x) - rank(y));
-  const label = k => k ? k.split("+").map(l => LINE_NAME[l]).join(" or ") : "Trace & other";
-  const stack = order.map(k => `<span style="width:${buckets.get(k)}%;background:${lineFill(k ? k.split("+") : [])}" title="${esc(label(k))} ${buckets.get(k)}%"></span>`).join("");
-  const skey = order.map(k => `<span><i style="background:${lineFill(k ? k.split("+") : [])}"></i>${esc(label(k))} ${buckets.get(k)}%</span>`).join("");
+  const fillOf = x => byLine ? lineFill(x.ls) : (buckets.get(x.pct >= 1 ? x.name : "") || {}).fill || TRACE;
+  const stack = order.map(k => { const b = buckets.get(k);
+    return `<span style="width:${b.pct}%;background:${b.fill}" title="${esc(b.label)} ${b.est ? "~" : ""}${b.pct}%"></span>`; }).join("");
+  const skey = order.map(k => { const b = buckets.get(k); return `<span><i style="background:${b.fill}"></i>${esc(b.label)} ${b.est ? "~" : ""}${b.pct}%</span>`; }).join("");
   const row = x => {
     const chips = x.ls.map(l => `<span class="chip" style="background:${LINE_COLOR[l]}">${LINE_NAME[l]}</span>`).join("");
     const regs = (x.regions || []).map(r => typeof r === "string" ? esc(r) : `${esc(r.name)}${r.match ? ` <em class="m-${r.match === "very close" ? "close" : "far"}">${esc(r.match)}</em>` : ""}`);
     const extra = [...regs, ...(x.note ? [esc(x.note)] : [])].join(" · ");
-    return `<div class="row"><div><i class="dot" style="background:${lineFill(x.ls)}"></i>${esc(x.name)}${chips}${extra ? `<div class="regions">${extra}</div>` : ""}</div>` +
-      `<div class="bar"><b style="width:${x.pct / max * 100}%;background:${lineFill(x.ls)}"></b></div><div class="pct">${x.pct}%</div></div>`;
+    const split = byLine && x.split ? `<div class="split">Estimated split: ${x.split.map(q =>
+      `<span><i style="background:${lineFill(ord(q.lines))}"></i>~${q.pct}% ${esc(ord(q.lines).map(l => LINE_NAME[l]).join(" or "))}${q.note ? ` <em>(${esc(q.note)})</em>` : ""}</span>`).join("")}</div>` : "";
+    const bar = byLine && x.split ? x.split.map(q => `<b style="width:${q.pct / max * 100}%;background:${lineFill(ord(q.lines))}"></b>`).join("")
+      : `<b style="width:${x.pct / max * 100}%;background:${fillOf(x)}"></b>`;
+    return `<div class="row"><div><i class="dot" style="background:${byLine && x.split ? lineFill(ord(x.split.flatMap(q => q.lines))) : fillOf(x)}"></i>${esc(x.name)}${chips}${extra ? `<div class="regions">${extra}</div>` : ""}${split}</div>` +
+      `<div class="bar">${bar}</div><div class="pct">${x.pct}%</div></div>`;
   };
   // Populations under 1% fold away under a triangle, so the list isn't busy.
   const big = leaves.filter(x => x.pct >= 1), small = leaves.filter(x => x.pct < 1);
   const smallSum = r1(small.reduce((t, x) => t + x.pct, 0));
-  const rows = big.map(row).join("") + (small.length ? `<details class="small"><summary><span>Trace: ${small.length} populations under 1%</span>` +
+  const rows = big.map(row).join("") + (small.length ? `<details class="small"><summary><span>Trace: ${small.length} population${small.length > 1 ? "s" : ""} under 1%</span>` +
     `<span class="pct">${smallSum}%</span></summary>${small.map(row).join("")}</details>` : "");
+  const hasSplit = leaves.some(x => x.split);
   return `<h3>DNA</h3><div class="dna"><div class="stack">${stack}</div><div class="skey">${skey}</div>${rows}
     <p class="fine">${esc(d.source || "")}${d.updated ? `, updated ${esc(d.updated)}` : ""}. The estimate compares DNA with people
     living in these regions today, so it suggests where ancestors came from rather than tracing them. The regions under a
     population have no percentage of their own; "very close" or "distant" is how closely the DNA matches people there.
-    The split by grandparent line is a reading of the family tree, not part of the test: each population is put with the
-    line it most plausibly comes through, and striped where it could be either of two (the test can't tell, say, the
-    Kenzi side's Egyptian DNA from the El-Kassed side's). Each grandparent gives about a quarter of a person's DNA.</p></div>`;
+    ${byLine ? `The split by grandparent line is a reading of the family tree, not part of the test: each population is put
+    with the line it most plausibly comes through, and striped where it could be either of two.${hasSplit ? ` The estimated
+    split (marked ~) works from relatives' reports: a parent passes on half of a person's DNA, and a grandparent about a
+    quarter, though a grandparent's real share varies, often between a fifth and a third.` : ` Each grandparent gives about a quarter of a person's DNA.`}` : ""}</p></div>`;
 }
 function isnadHtml(p) {
   if (!(p.teachers || []).length && !studentsOf(p).length) return "";
