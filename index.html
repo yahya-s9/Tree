@@ -420,7 +420,7 @@
     <h3>The lands of the line</h3>
     <div class="bigmap"></div>
     <div class="lands-key"><span><i style="background:#4a78c2"></i>Qteishat line, through Mohammed Wagdi (Hejaz, al-Khalil, al-Salt)</span>
-      <span><i style="background:#c0504a"></i>Syrian line, through Fareeha (Hama, Damascus)</span>
+      <span><i style="background:#c0504a"></i>Khayyat line, through Fareeha (Hama, Damascus)</span>
       <span><i style="background:#d79b2c"></i>Kenzi line, through Salwa (Marwaw, Aswan)</span>
       <span><i style="background:#3f9a63"></i>El-Kassed line, through Mohamed Gaber (Monufia, Sohag)</span>
       <span><i style="background:#e2bb77;border-radius:50%"></i>All four meet in Cairo, in Sufyan and Sahar</span>
@@ -846,7 +846,7 @@ const studentsOf = p => [
 // Genetic ancestry ("dna": { source, updated, groups: [{ name, pct, regions, lines, note, sub: [...] }] }).
 // "lines" tags a population with the grandparent lines it most plausibly comes from; the colours match the lands map.
 const LINE_COLOR = { kenzi: "#d79b2c", kassed: "#3f9a63", qteishat: "#4a78c2", syrian: "#c0504a" };
-const LINE_NAME = { kenzi: "Kenzi", kassed: "El-Kassed", qteishat: "Qteishat", syrian: "Syrian" };
+const LINE_NAME = { kenzi: "Kenzi", kassed: "El-Kassed", qteishat: "Qteishat", syrian: "Khayyat" };
 const LINE_ORDER = ["kenzi", "kassed", "qteishat", "syrian"], TRACE = "#8a8578";
 // The colour for a population: its line, diagonal stripes of both when it could come through either of two, and grey
 // for trace and untagged ones.
@@ -875,7 +875,7 @@ function dnaHtml(p) {
       b.pct = r1(b.pct + q.pct); b.est ||= !!q.est; buckets.set(k, b);
     }
   });
-  // Order: by the first line, single lines before shared ones (Kenzi, Kenzi or El-Kassed, ... Syrian), trace last.
+  // Order: by the first line, single lines before shared ones (Kenzi, Kenzi or El-Kassed, ... Khayyat), trace last.
   const rank = k => !k ? 99 : byLine ? LINE_ORDER.indexOf(k.split("+")[0]) * 2 + (k.includes("+") ? 1 : 0) : 0;
   const order = [...buckets.keys()].sort((x, y) => rank(x) - rank(y));
   const fillOf = x => byLine ? lineFill(x.ls) : (buckets.get(x.pct >= 1 ? x.name : "") || {}).fill || TRACE;
@@ -1438,7 +1438,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
       () => showLine("sahar", fatherLine("salwa").length, ["sahar", ...fatherLine("salwa")])],
     ["sahar-father", "El-Kassed line", "Mohamed Gaber El-Kassed's line: Sahar up to her father",
       () => showLine("sahar", Math.max(1, fatherLine("sahar-father").length), ["sahar", ...fatherLine("sahar-father")])],
-    ["fareeha", "Syrian line", "Fareeha's line: Sufyan, his mother Fareeha, and her father Mohamed Ra'eef ibn Hamada al-Khayyat",
+    ["fareeha", "Khayyat line", "Fareeha's Khayyat line: Sufyan, his mother Fareeha, and her father Mohamed Ra'eef ibn Hamada al-Khayyat",
       () => showLine("sufyan", Math.max(1, fatherLine("fareeha").length), fatherLine("fareeha"))],
   ];
   for (const [gp, label, title, fn] of LINES) { lineButton(label, title, fn); LINE_GO[gp] = { title, fn }; }
@@ -1488,7 +1488,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     fitLands(600);
   };
   // Yahya's four grandparents' lines, meeting in Cairo: the Qteishat line from the Hejaz through al-Khalil and al-Salt
-  // (blue), Fareeha's Syrian line from Hama and Damascus (red), Salwa's Kenzi line from Marwaw and Aswan (gold), and
+  // (blue), Fareeha's Khayyat line from Hama and Damascus (red), Salwa's Kenzi line from Marwaw and Aswan (gold), and
   // Mohamed Gaber's El-Kassed side from Monufia and Sohag (green). Each place is a soft glow, with curved arrows.
   const LAND = LINE_COLOR;
   const MEDINA = [39.61, 24.47], KHALIL = [35.0969, 31.5286], SALT = [35.7333, 32.0333], HAMA = [36.75, 35.135], DAMASCUS = [36.3094, 33.5131];
