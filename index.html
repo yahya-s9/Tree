@@ -788,6 +788,33 @@ async function drawMap(el, places) {
       MARKERS.push(new maplibregl.Marker({ element: dot }).setLngLat([q.lon, q.lat]).setPopup(pop).addTo(MAP));
     });
   };
+  // A trip (travels sharing a "trip" name, in the order listed) is chained with teal lines, an arrowhead midway
+  // along each leg pointing to the next city.
+  const legs = [];
+  [...new Set(trips.map(q => q.trip).filter(Boolean))].forEach(name => {
+    const stops = trips.filter(q => q.trip === name);
+    for (let i = 1; i < stops.length; i++) legs.push([stops[i - 1], stops[i]]);
+  });
+  const mercY = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI;
+  const drawLegs = () => {
+    if (!legs.length || MAP.getSource("trip-legs")) return;
+    if (!MAP.hasImage("trip-arrow")) {   // an arrowhead pointing up (north), rotated to each leg's bearing
+      const c = document.createElement("canvas"); c.width = c.height = 24; const g = c.getContext("2d");
+      g.fillStyle = "#3fb3a6"; g.strokeStyle = "rgba(20,24,28,.85)"; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(12, 3); g.lineTo(21, 20); g.lineTo(12, 15.5); g.lineTo(3, 20); g.closePath(); g.stroke(); g.fill();
+      MAP.addImage("trip-arrow", g.getImageData(0, 0, 24, 24), { pixelRatio: 2 });
+    }
+    MAP.addSource("trip-legs", { type: "geojson", data: { type: "FeatureCollection", features: legs.map(([a, b]) =>
+      ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[a.lon, a.lat], [b.lon, b.lat]] } })) } });
+    MAP.addSource("trip-heads", { type: "geojson", data: { type: "FeatureCollection", features: legs.map(([a, b]) => ({
+      type: "Feature", properties: { rot: Math.atan2(b.lon - a.lon, mercY(b.lat) - mercY(a.lat)) * 180 / Math.PI },
+      geometry: { type: "Point", coordinates: [(a.lon + b.lon) / 2, (a.lat + b.lat) / 2] } })) } });
+    MAP.addLayer({ id: "trip-legs", type: "line", source: "trip-legs", layout: { "line-cap": "round" },
+      paint: { "line-color": "#3fb3a6", "line-width": 1.6, "line-opacity": .8 } });
+    MAP.addLayer({ id: "trip-heads", type: "symbol", source: "trip-heads", layout: { "icon-image": "trip-arrow",
+      "icon-rotate": ["get", "rot"], "icon-rotation-alignment": "map", "icon-allow-overlap": true, "icon-ignore-placement": true } });
+  };
+  if (MAP.isStyleLoaded()) drawLegs(); else MAP.once("load", drawLegs);
   if (MAP._pinHandler) MAP.off("zoomend", MAP._pinHandler);
   MAP._pinHandler = renderPins; MAP.on("zoomend", renderPins);
   MAP.resize();
@@ -1061,7 +1088,13 @@ function openPanel(id) {
     return `<li>${name}${when ? ` <span class="when">${esc(when)}</span>` : ""}${q.note ? ` <span class="note">· ${esc(q.note)}</span>` : ""}</li>`;
   };
   const list_ = places.filter(q => q.kind !== "travel").map(placeLi).join("");
-  const travels_ = places.filter(q => q.kind === "travel").map(placeLi).join("");
+  // A trip's cities are one line: "Morocco & Andalusia 2027 · tourism: Casablanca → Rabat → …".
+  const travels_ = places.filter(q => q.kind === "travel").map((q, i, all) => {
+    if (!q.trip) return placeLi(q);
+    if (all.findIndex(r => r.trip === q.trip) !== i) return "";
+    const stops = all.filter(r => r.trip === q.trip);
+    return placeLi({ ...q, place: q.trip, url: "", note: `${q.note ? q.note + ": " : ""}${stops.map(r => r.place.split(",")[0]).join(" → ")}` });
+  }).join("");
   panel.innerHTML = `<button class="close" type="button" aria-label="Close">✕</button>
     <h2>${esc(`${p.prefix ? p.prefix + " " : ""}${head}${p.honorific ? " " + p.honorific : ""}`)}</h2>
     ${arHead ? `<div class="h2ar">${esc(arHead)}</div>` : ""}
@@ -1405,7 +1438,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
       () => showLine("sahar", fatherLine("salwa").length, ["sahar", ...fatherLine("salwa")])],
     ["sahar-father", "El-Kassed line", "Mohamed Gaber El-Kassed's line: Sahar up to her father",
       () => showLine("sahar", Math.max(1, fatherLine("sahar-father").length), ["sahar", ...fatherLine("sahar-father")])],
-    ["fareeha", "Syrian line", "Fareeha's line: Sufyan up to his mother",
+    ["fareeha", "Syrian line", "Fareeha's line: Sufyan, his mother Fareeha, and her father Mohamed Ra'eef ibn Hamada al-Khayyat",
       () => showLine("sufyan", Math.max(1, fatherLine("fareeha").length), fatherLine("fareeha"))],
   ];
   for (const [gp, label, title, fn] of LINES) { lineButton(label, title, fn); LINE_GO[gp] = { title, fn }; }

@@ -47,6 +47,8 @@ Name (the parts of a classical Arabic name)
 - `places[].kind: "travel"`: a place visited rather than lived in. Homes get numbered gold pins;
   travels get small teal pins and their own "Travels" list in the panel. A place may have a `url`
   (e.g. a Google Maps link); its name in the list then links to it.
+- `places[].trip`: a name shared by travels taken as one trip, listed in the order visited. The map chains them
+  with arrows from city to city, and the Travels list shows them as one line ("Name: A → B → C").
 - `dna`: a genetic ancestry estimate shown as bars in the panel: `{ "source", "updated", "groups": [{ "name",
   "pct", "regions": [{ "name", "match": "very close" | "distant", "lat", "lon" }], "lines": ["kenzi" | "kassed" | "qteishat" | "syrian"], "note", "sub": [...] }] }`. `lines`
   tags a population with the grandparent lines it most plausibly comes through (coloured as on the lands map). The
