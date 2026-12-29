@@ -76,6 +76,7 @@ Display
   shows them with their spouse and both sets of parents).
 - `born`, `died`: shown in the panel (the card shows just the years). `bornHijri`, `diedHijri`: the Hijri dates, shown beside them.
 - `bio`: a biography, shown in the panel when the card is clicked; leave a blank line between paragraphs.
+  A paragraph starting with `## ` becomes a small heading (Yahya's bio uses them to split it into parts).
   `ar.bio` for one in Arabic.
 - `sources`: `[{ "title": "al-Zirikli, al-A'lam 4:154", "url": "https://qaf.ai/passages/…" }]`, listed as links under the biography.
 - `places`: where and when they lived, in order, drawn on the panel's map as numbered pins joined by a line:

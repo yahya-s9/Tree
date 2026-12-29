@@ -200,6 +200,8 @@
     font: 400 13px/1.4 "Pixelify Sans", monospace; color: rgba(240, 244, 248, .62); }
   #panel .nasab .more:hover { color: #e2bb77; }   /* a 47-generation nasab scrolls in its box */
   #panel .bio p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; }
+  #panel .bio .bio-h { margin: 14px 0 5px; font: 700 11px/1 "Silkscreen", monospace; letter-spacing: .06em; text-transform: uppercase; color: #e2bb77; }
+  #panel .bio .bio-h:first-child { margin-top: 2px; }
   #panel .bio .ar { font: 400 18px/1.7 "Amiri", serif; direction: rtl; text-align: right; color: #ecd6a4; }
   #panel .map { height: 240px; border: 2px solid rgba(232, 223, 206, .5); background: #efe4cc; position: relative; }
   #panel .map .empty { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none;
@@ -1080,7 +1082,8 @@ function openPanel(id) {
     return `<dt>${label}${gloss ? `<small>${gloss}</small>` : ""}</dt>` +
            `<dd class="${en || ar ? "" : "none"} ${f === "nasab" ? "nasab" + ((en + ar).length > 300 ? " long" : "") : ""}">${body}${more}</dd>`;
   }).join("");
-  const bio = [...paras(p.bio || "").map(t => `<p>${esc(t)}</p>`), ...paras(a.bio || "").map(t => `<p class="ar">${esc(t)}</p>`)].join("");
+  // A paragraph starting "## " is a small heading, splitting a long biography into parts.
+  const bio = [...paras(p.bio || "").map(t => t.startsWith("## ") ? `<h4 class="bio-h">${esc(t.slice(3))}</h4>` : `<p>${esc(t)}</p>`), ...paras(a.bio || "").map(t => `<p class="ar">${esc(t)}</p>`)].join("");
   const places = p.places || [];
   const placeLi = q => {
     const when = [q.from, q.to].filter(Boolean).join("–");
