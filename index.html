@@ -70,6 +70,10 @@
     box-shadow: 0 0 18px rgba(226, 187, 119, .6), 4px 4px 0 rgba(0, 0, 0, .45); }
   /* Anyone who shares no ancestor with Yahya (a spouse who married in) is greyed out. */
   #tree.f3 div.card_cont.nonblood { opacity: .28; filter: grayscale(1); transition: opacity .2s, filter .2s; }
+  /* Yahya's wife isn't greyed out: her card is a light pink instead. */
+  #tree.f3 div.card_cont.wife div.card-inner { background: #f3cbd8; border-color: #f8e3ea; color: #3b1d2a; }
+  #tree.f3 div.card_cont.wife div.card-inner .arabic { color: #6e2f47; }
+  #tree.f3 div.card_cont.wife div.card-inner .info { color: rgba(59, 29, 42, .55); }
   #tree.f3 .link.myline { stroke: #e2bb77; stroke-width: 3px; opacity: 1; }
   nav button.on { background: #e2bb77; color: #141a29; border-color: #e2bb77; }
   #tree.f3 .link.uncertain { stroke-dasharray: 5 5; stroke: rgba(226, 187, 119, .75); }   /* a parent link still to be verified */
@@ -1503,15 +1507,17 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   goTo("yahya", 0);   // redraw the first view now the ↑ arrows have somewhere to go
   markMyLine();   // always on: the paths to Yahya's four grandparents and up their lines are highlighted in gold
   // Yahya's blood relatives: his ancestors (both sides, all the way up) and everyone descended from any of them.
-  // Anyone else in view (a spouse who married in) is always greyed out.
+  // Anyone else in view (a spouse who married in) is always greyed out, except Yahya's wife.
   const BLOOD = new Set();
   { const up = ["yahya"];
     while (up.length) { const id = up.pop(); if (BLOOD.has(id)) continue; BLOOD.add(id); up.push(...(PEOPLE[id].parents || []).filter(q => PEOPLE[q])); }
     const down = [...BLOOD], kids = {};
     for (const p of people) for (const q of p.parents || []) (kids[q] ||= []).push(p.id);
     while (down.length) for (const c of kids[down.pop()] || []) if (!BLOOD.has(c)) { BLOOD.add(c); down.push(c); } }
+  const WIVES = new Set(PEOPLE.yahya.spouses || []);   // Yahya's wife: shown in light pink, not greyed
   const markBlood = () => d3.select(chart.cont).selectAll("div.card_cont")
-    .classed("nonblood", d => !d.data.data.virtual && !BLOOD.has(d.data.id));
+    .classed("nonblood", d => !d.data.data.virtual && !BLOOD.has(d.data.id) && !WIVES.has(d.data.id))
+    .classed("wife", d => WIVES.has(d.data.id));
   AFTER.push(markBlood);
   markBlood();   // the first view was drawn before this was set up
   const mapBtn = document.createElement("button");
