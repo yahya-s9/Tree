@@ -744,6 +744,23 @@ function loadMapLibre() {   // only fetched the first time a panel opens
 // (فلسطين), and place names inside Palestine show their Arabic names instead of Hebrew. No borders are drawn.
 const PALESTINE = { type: "Polygon", coordinates: [[[34.0, 29.4], [35.1, 29.4], [35.7, 31.2], [35.75, 32.75], [35.95, 33.35],
   [35.5, 33.4], [35.0, 33.2], [34.0, 31.6], [34.0, 29.4]]] };
+// [English, Arabic, lon, lat, the zoom it appears from, a big region?]: label points for the deserts and ranges.
+const FEATURES = [
+  ["Sahara", "الصحراء الكبرى", 8, 23, 1.5, true],
+  ["Rub' al-Khali", "الربع الخالي", 50, 19.8, 2.5, true],
+  ["Syrian Desert", "بادية الشام", 39.5, 32.2, 3.5],
+  ["al-Nafud", "النفود", 41.5, 28.3, 4],
+  ["Sinai", "سيناء", 33.8, 29.3, 4.5],
+  ["Atlas Mountains", "جبال الأطلس", -4.2, 32.6, 3.5],
+  ["High Atlas", "الأطلس الكبير", -7.3, 31.05, 6],
+  ["Rif", "الريف", -4.4, 35.05, 5.5],
+  ["Sierra Nevada", "جبل شلير", -3.3, 37.05, 5.5],
+  ["Hejaz Mountains", "جبال الحجاز", 40.6, 22.6, 4],
+  ["Zagros Mountains", "جبال زاغروس", 47.3, 33.6, 4],
+  ["Taurus Mountains", "جبال طوروس", 33.2, 37.3, 4.5],
+  ["Mount Lebanon", "جبل لبنان", 35.95, 34.1, 6.5],
+  ["Sierra Nevada", "سييرا نيفادا", -119.2, 37.7, 5],
+];
 function palestineStyle(st) {
   const ISR = ["literal", ["IL", "PS"]];
   // Modern layers break the old-world feel: no borders (country or province), province names, roads, railways,
@@ -773,6 +790,26 @@ function palestineStyle(st) {
       pt["text-halo-color"] = HALO; pt["text-halo-width"] = 1.2;
     }
   }
+  // The lie of the land: Natural Earth's shaded relief, faded into the parchment, shows the deserts and mountains at
+  // world zoom; closer in, hillshading from elevation tiles takes over. Both sit under the water and the labels.
+  st.sources.dem = { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 12,
+    tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+    attribution: "Terrain: <a href=\"https://registry.opendata.aws/terrain-tiles/\">AWS Terrain Tiles</a>" };
+  st.sources.ne2_shaded.attribution = "Relief: <a href=\"https://www.naturalearthdata.com/\">Natural Earth</a>";
+  const at = st.layers.findIndex(l => l.type !== "background");
+  st.layers.splice(at, 0,
+    { id: "relief", type: "raster", source: "ne2_shaded", paint: { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 4, 0.5, 7, 0],
+      "raster-saturation": -0.35, "raster-contrast": -0.1 } },
+    { id: "hills", type: "hillshade", source: "dem", minzoom: 4, paint: { "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 4, 0, 6, 0.45, 10, 0.3],
+      "hillshade-shadow-color": "#6b5237", "hillshade-highlight-color": "#fbf4e2", "hillshade-accent-color": "#7a6045" } });
+  // The great deserts and mountain ranges, named in English and Arabic: the base map names only peaks.
+  st.sources.features = { type: "geojson", data: { type: "FeatureCollection", features: FEATURES.map(([en, ar, lon, lat, z, big]) =>
+    ({ type: "Feature", properties: { label: `${en}\n${ar}`, z, big: big ? 1 : 0 }, geometry: { type: "Point", coordinates: [lon, lat] } })) } };
+  [...new Set(FEATURES.map(f => f[4]))].forEach(z => st.layers.push({ id: `features-${z}`, type: "symbol", source: "features",
+    minzoom: z, filter: ["==", ["get", "z"], z],   // one layer per starting zoom: a filter can't test the zoom
+    layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Italic"], "text-letter-spacing": 0.15,
+      "text-size": ["interpolate", ["linear"], ["zoom"], 1, ["case", ["==", ["get", "big"], 1], 11, 10], 5, ["case", ["==", ["get", "big"], 1], 16, 11]] },
+    paint: { "text-color": "#8a6a43", "text-halo-color": HALO, "text-halo-width": 1.2 } }));
   st.projection = { type: "globe" };   // true areas: a globe instead of Mercator
   st.sources.palestine = { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [35.0, 31.35] } } };
   st.layers.splice(st.layers.findIndex(l => l.type === "symbol" && l["source-layer"] === "place"), 0, { id: "place_palestine", type: "symbol", source: "palestine",
