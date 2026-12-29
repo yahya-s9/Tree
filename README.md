@@ -49,6 +49,8 @@ Name (the parts of a classical Arabic name)
   (e.g. a Google Maps link); its name in the list then links to it.
 - `places[].trip`: a name shared by travels taken as one trip, listed in the order visited. The map chains them
   with arrows from city to city, and the Travels list shows them as one line ("Name: A → B → C").
+- `places[].sights`: the key places visited in a trip's city, `[{name, url, note}]`. The city becomes a button in the
+  Travels list that opens a little list of them, and the map pin's popup lists them too.
 - `hifz`: Qur'an memorization progress, shown as the "Hifz" section: `{ "source", "since", "updated", "surahs": [{ "n",
   "name", "ar", "ayahs", "known": "1-38,259", "count" }], "practice": {...} }`. Made from a Tarteel data
   export with `python3 -I tools/tarteel_hifz.py <export>/data family.json`; only this summary is kept, not the export.
