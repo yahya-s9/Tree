@@ -241,6 +241,28 @@
   #panel .places .when { color: #e2bb77; }
   #panel .places a { color: inherit; text-decoration: underline; text-decoration-color: rgba(226, 187, 119, .6); }
   #panel .places .note { color: rgba(240, 244, 248, .62); }
+  /* Hifz: Qur'an memorization progress (family.json "hifz", made from a Tarteel export by tools/tarteel_hifz.py). */
+  #panel .hifz .head { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: baseline; margin: 2px 0 8px; font-size: 13px; color: rgba(240, 244, 248, .75); }
+  #panel .hifz .head b { font: 700 22px/1 "Silkscreen", monospace; color: #e2bb77; margin-right: 6px; }
+  #panel .hifz .mushaf { position: relative; height: 16px; background: rgba(232, 223, 206, .08); border: 1px solid rgba(232, 223, 206, .25); }
+  #panel .hifz .mushaf span { position: absolute; top: 0; bottom: 0; min-width: 1px; background: #e2bb77; }
+  #panel .hifz .mushaf .juz { background: none; border-left: 1px solid rgba(232, 223, 206, .14); min-width: 0; }
+  #panel .hifz .ends { display: flex; justify-content: space-between; font-size: 11px; color: rgba(240, 244, 248, .45); margin: 3px 0 12px; }
+  #panel .hifz .row { display: grid; grid-template-columns: minmax(0, 1fr) 160px 62px; gap: 10px; align-items: center;
+    border-top: 1px solid rgba(232, 223, 206, .08); padding: 6px 0; font-size: 14px; }
+  #panel .hifz .row .ar { font: 400 16px/1 "Amiri", serif; color: #ecd6a4; margin-left: 8px; }
+  #panel .hifz .row .done { color: #9fd3a0; font-size: 12px; margin-left: 8px; }
+  #panel .hifz .row .bar { position: relative; height: 7px; background: rgba(232, 223, 206, .1); }
+  #panel .hifz .row .bar span { position: absolute; top: 0; bottom: 0; min-width: 1px; background: #e2bb77; }
+  #panel .hifz .row .n { text-align: right; font-size: 12px; color: rgba(240, 244, 248, .7); }
+  #panel .hifz details summary { cursor: pointer; padding: 7px 0; font-size: 13px; color: rgba(240, 244, 248, .75); list-style: none;
+    border-top: 1px solid rgba(232, 223, 206, .08); }
+  #panel .hifz details summary::-webkit-details-marker { display: none; }
+  #panel .hifz details summary::before { content: "▸"; display: inline-block; width: 17px; color: #e2bb77; }
+  #panel .hifz details[open] summary::before { content: "▾"; }
+  #panel .hifz h4 { margin: 14px 0 4px; font: 700 11px/1 "Silkscreen", monospace; letter-spacing: .06em; text-transform: uppercase; color: #e2bb77; }
+  #panel .hifz ul.plans { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; }
+  #panel .hifz ul.plans .when { color: rgba(240, 244, 248, .55); }
   /* DNA: a person's genetic ancestry estimate (family.json "dna"), as nested bars. */
   #panel .dna .stack { display: flex; height: 14px; margin: 4px 0 6px; border: 1px solid rgba(232, 223, 206, .25); }
   #panel .dna .stack span { display: block; height: 100%; }
@@ -269,7 +291,7 @@
   #panel .dna .regions { font-size: 12px; color: rgba(240, 244, 248, .55); margin-top: 1px; }
   #panel .dna .chip { display: inline-block; font-size: 11px; padding: 1px 6px; margin: 0 0 0 6px; border-radius: 8px;
     color: #141a29; font-weight: 600; vertical-align: 1px; }
-  #panel .dna .fine { font-size: 12px; color: rgba(240, 244, 248, .5); margin: 10px 0 0; line-height: 1.45; }
+  #panel .dna .fine, #panel .hifz .fine { font-size: 12px; color: rgba(240, 244, 248, .5); margin: 10px 0 0; line-height: 1.45; }
   @media (max-width: 640px) { #panel .dna .row { grid-template-columns: minmax(0, 1fr) 70px 42px; } }
   .maplibregl-popup-content { white-space: pre-line; color: #141a29; font: 400 13px/1.4 "Pixelify Sans", monospace; }
   .trip { width: 11px; height: 11px; border-radius: 50%; background: rgba(241, 231, 208, .9); border: 2.5px solid #2f8f86;
@@ -908,6 +930,45 @@ function dnaHtml(p) {
     split (marked ~) works from relatives' reports: a parent passes on half of a person's DNA, and a grandparent about a
     quarter, though a grandparent's real share varies, often between a fifth and a third.` : ` Each grandparent gives about a quarter of a person's DNA.`}` : ""}</p></div>`;
 }
+// Hifz progress ("hifz": { source, since, updated, surahs: [{ n, name, ar, ayahs, known: "1-38,259", count }], plans, practice }).
+// The strip is the whole mushaf, 6,236 ayahs in order with faint lines at each juz', gold where recited from memory.
+const SURAH_AYAHS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,
+  54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,
+  46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+const SURAH_START = SURAH_AYAHS.reduce((a, n) => (a.push(a[a.length - 1] + n), a), [0]);   // ayahs before each surah
+// Where each juz' begins, as [surah, ayah].
+const JUZ = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],
+  [23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+const fmtDay = iso => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+function hifzHtml(p) {
+  const h = p.hifz; if (!h || !(h.surahs || []).length) return "";
+  const runs = k => String(k).split(",").filter(Boolean).map(r => r.split("-").map(Number)).map(([a, b]) => [a, b ?? a]);
+  const pct = (a, of) => `${(100 * a / of).toFixed(3)}%`;
+  const total = h.surahs.reduce((t, s) => t + s.count, 0);
+  const strip = JUZ.slice(1).map(([s, a]) => `<span class="juz" style="left:${pct(SURAH_START[s - 1] + a - 1, 6236)}"></span>`).join("") +
+    h.surahs.flatMap(s => runs(s.known).map(([a, b]) =>
+      `<span style="left:${pct(SURAH_START[s.n - 1] + a - 1, 6236)};width:${pct(b - a + 1, 6236)}" title="${esc(`${s.name} ${a}${b > a ? "–" + b : ""}`)}"></span>`)).join("");
+  const row = s => `<div class="row"><div>${esc(s.name)}<span class="ar">${esc(s.ar)}</span>${s.count === s.ayahs ? `<span class="done">✓ complete</span>` : ""}</div>
+    <div class="bar">${runs(s.known).map(([a, b]) => `<span style="left:${pct(a - 1, s.ayahs)};width:${pct(b - a + 1, s.ayahs)}"></span>`).join("")}</div>
+    <div class="n">${s.count} / ${s.ayahs}</div></div>`;
+  // Complete surahs and the big ones under way are listed; short surahs only partly recited fold away.
+  const main = h.surahs.filter(s => s.count === s.ayahs || s.count >= 20), rest = h.surahs.filter(s => !main.includes(s));
+  const complete = h.surahs.filter(s => s.count === s.ayahs).length;
+  const verb = { memorize: "Memorizing", review: "Reviewing" };
+  const plans = (h.plans || []).map(q => `<li>${esc(verb[q.action] || q.action)} ${esc(q.what)}: ${esc(q.amount)}
+    <span class="when">· since ${esc(fmtDay(q.since))}${q.rounds > 1 ? `, ${q.rounds} rounds` : ""}</span></li>`).join("");
+  const pr = h.practice;
+  return `<h3>Hifz</h3><div class="hifz">
+    <div class="head"><span><b>${total.toLocaleString()}</b>of 6,236 ayahs (${(100 * total / 6236).toFixed(1)}%)</span>
+      <span><b>${complete}</b>surahs complete</span>${pr ? `<span><b>${pr.hours}</b>hours over ${pr.days} days</span>` : ""}</div>
+    <div class="mushaf">${strip}</div><div class="ends"><span>al-Fatiha</span><span>the whole mushaf, by juz'</span><span>al-Nas</span></div>
+    ${main.map(row).join("")}
+    ${rest.length ? `<details><summary>Partly recited: ${rest.length} more surahs, ${rest.reduce((t, s) => t + s.count, 0)} ayahs</summary>${rest.map(row).join("")}</details>` : ""}
+    ${plans ? `<h4>Plans</h4><ul class="plans">${plans}</ul>` : ""}
+    <p class="fine">From ${esc(h.source)}, ${esc(fmtDay(h.since))} to ${esc(fmtDay(h.updated))}. An ayah counts once it has been recited
+    from memory there (with the text hidden, or logged as a memorized recitation); what was memorized before or recited elsewhere
+    isn't shown.${pr ? ` ${pr.recitations.toLocaleString()} memorization recitations in all.` : ""}</p></div>`;
+}
 function isnadHtml(p) {
   if (!(p.teachers || []).length && !studentsOf(p).length) return "";
   return `<h3>Teachers &amp; students</h3><div class="isnad"><div class="graph"></div><div class="info">Click a name for details.</div></div>`;
@@ -1113,6 +1174,7 @@ function openPanel(id) {
     ${list_ ? `<ol class="places">${list_}</ol>` : ""}
     ${travels_ ? `<h4 class="trips-h"><i></i>Travels</h4><ul class="places trips">${travels_}</ul>` : ""}
     </div></div>
+    ${hifzHtml(p)}
     ${dnaHtml(p)}
     ${isnadHtml(p)}`;   // full width under both columns, so a wide graph isn't cut off
   panel.querySelector(".close").onclick = closePanel;
