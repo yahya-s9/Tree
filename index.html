@@ -1195,7 +1195,7 @@ function openPanel(id) {
     return `<li>${name}${when ? ` <span class="when">${esc(when)}</span>` : ""}${q.note ? ` <span class="note">· ${esc(q.note)}</span>` : ""}</li>`;
   };
   const list_ = places.filter(q => q.kind !== "travel").map(placeLi).join("");
-  // A trip's cities are one line: "Morocco & Andalusia 2027 · tourism: Casablanca → Rabat → …".
+  // A trip's cities are one line: "Morocco & Andalusia 2026 · Casablanca → Rabat → …".
   const travels_ = places.filter(q => q.kind === "travel").map((q, i, all) => {
     if (!q.trip) return placeLi(q);
     if (all.findIndex(r => r.trip === q.trip) !== i) return "";
