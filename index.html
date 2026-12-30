@@ -301,6 +301,18 @@
   #panel .trips-h i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 2px solid #2f8f86; margin-right: 7px; vertical-align: -1px; }
   #panel ul.trips { list-style: none; padding-left: 4px; margin-top: 0; }
   #panel ul.trips li { position: relative; }
+  #panel details.masajid summary { list-style: none; cursor: pointer; }
+  #panel details.masajid summary::-webkit-details-marker { display: none; }
+  #panel details.masajid summary h4 { display: inline-block; }
+  #panel details.masajid summary h4::after { content: " ▾"; color: rgba(240, 244, 248, .45); }
+  #panel details.masajid[open] summary h4::after { content: " ▴"; }
+  #panel .masjid-h { color: #8fd0a2; } #panel .masjid-h i { border-color: #3f9a63; background: #3f9a63; }
+  #panel .masjid-h .n { color: rgba(240, 244, 248, .5); letter-spacing: 0; }
+  #panel details.masajid h5 { margin: 10px 0 3px 4px; font-size: 12px; font-weight: 600; color: rgba(240, 244, 248, .55); }
+  #panel button.msj { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+  #panel button.msj:hover { color: #8fd0a2; text-decoration: underline; }
+  #panel details.masajid a.gm { color: rgba(240, 244, 248, .4); text-decoration: none; font-size: 12px; }
+  #panel details.masajid a.gm:hover { color: #8fd0a2; }
   #panel button.city { font: inherit; color: #7fd1c7; background: none; border: 0; padding: 0; cursor: pointer;
     text-decoration: underline dotted rgba(127, 209, 199, .7); text-underline-offset: 3px; }
   #panel button.city:hover, #panel button.city.on { color: #b9ece5; text-decoration-style: solid; }
@@ -817,7 +829,7 @@ function palestineStyle(st) {
     paint: { "text-color": INK, "text-halo-color": HALO, "text-halo-width": 1.4 } });
   return st;
 }
-async function drawMap(el, places) {
+async function drawMap(el, places, masajid = []) {
   await loadMapLibre();
   // MapLibre draws text itself: Arabic needs the RTL plugin to be joined and laid out right to left.
   if (maplibregl.getRTLTextPluginStatus() === "unavailable")
@@ -883,7 +895,20 @@ async function drawMap(el, places) {
     MAP.addLayer({ id: "trip-heads", type: "symbol", source: "trip-heads", layout: { "icon-image": "trip-arrow",
       "icon-rotate": ["get", "rot"], "icon-rotation-alignment": "map", "icon-allow-overlap": true, "icon-ignore-placement": true } });
   };
-  if (MAP.isStyleLoaded()) drawLegs(); else MAP.once("load", drawLegs);
+  // Masajid prayed in ("masajid": [{ name, lat, lon, region, url }]) are small green dots in one map layer, under the
+  // pins; they don't change where the map is framed. A click names the masjid.
+  const drawMasajid = () => {
+    if (!masajid.length || MAP.getSource("masajid")) return;
+    MAP.addSource("masajid", { type: "geojson", data: { type: "FeatureCollection", features: masajid.map((m, i) =>
+      ({ type: "Feature", properties: { i }, geometry: { type: "Point", coordinates: [m.lon, m.lat] } })) } });
+    MAP.addLayer({ id: "masajid", type: "circle", source: "masajid", paint: { "circle-color": "#3f9a63",
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 2.5, 10, 5.5], "circle-stroke-color": "#f1e7d0", "circle-stroke-width": 1 } });
+    MAP.on("click", "masajid", e => masjidPopup(masajid[e.features[0].properties.i]));
+    MAP.on("mouseenter", "masajid", () => MAP.getCanvas().style.cursor = "pointer");
+    MAP.on("mouseleave", "masajid", () => MAP.getCanvas().style.cursor = "");
+  };
+  const drawExtras = () => { drawMasajid(); drawLegs(); };
+  if (MAP.isStyleLoaded()) drawExtras(); else MAP.once("load", drawExtras);
   if (MAP._pinHandler) MAP.off("zoomend", MAP._pinHandler);
   MAP._pinHandler = renderPins; MAP.on("zoomend", renderPins);
   MAP.resize();
@@ -896,10 +921,17 @@ async function drawMap(el, places) {
 }
 
 // The panel map: a globe (MapLibre), so areas aren't stretched as on a flat Mercator map.
-function renderMap(mapEl, places) {
+const MASJID_REGIONS = ["East Bay", "San Francisco", "Peninsula", "South Bay", "North Bay", "Elsewhere in California",
+  "Southern California", "Seattle", "Memphis", "The Haramain"];
+let MASJID_POP = null;
+function masjidPopup(m) {
+  if (MASJID_POP) MASJID_POP.remove();
+  MASJID_POP = new maplibregl.Popup({ offset: 6 }).setLngLat([m.lon, m.lat]).setText(`${m.name}\n${m.region}`).addTo(MAP);
+}
+function renderMap(mapEl, places, masajid = []) {
   if (MAP) { MAP.remove(); MAP = null; }
   const host = document.createElement("div"); host.style.cssText = "position:absolute;inset:0"; mapEl.prepend(host);
-  drawMap(host, places).catch(() => { host.innerHTML = `<div class="empty">The map couldn't load.</div>`; });
+  drawMap(host, places, masajid).catch(() => { host.innerHTML = `<div class="empty">The map couldn't load.</div>`; });
 }
 
 // ---- Intellectual lineage: who someone studied with ("teachers") and who studied with them. Each entry names a family
@@ -1206,6 +1238,13 @@ function openPanel(id) {
     const when = [q.from, q.to].filter(Boolean).join("–");
     return `<li>${esc(q.trip)}${when ? ` <span class="when">${esc(when)}</span>` : ""} <span class="note">· ${q.note ? esc(q.note) + ": " : ""}${stops.map(city).join(" → ")}</span></li>`;
   }).join("");
+  // Masajid, grouped by region in MASJID_REGIONS order (then any others), folded away.
+  const msj = p.masajid || [];
+  const regions = [...new Set([...MASJID_REGIONS.filter(r => msj.some(m => m.region === r)), ...msj.map(m => m.region)])];
+  const masajid_ = msj.length ? `<details class="masajid"><summary><h4 class="trips-h masjid-h"><i></i>Masajid <span class="n">· ${msj.length}</span></h4></summary>
+    ${regions.map(r => `<h5>${esc(r || "Other")}</h5><ul class="places trips">${msj.map((m, k) => [m, k]).filter(([m]) => m.region === r).map(([m, k]) =>
+      `<li><button class="msj" type="button" data-k="${k}">${esc(m.name)}</button>${m.url ? ` <a class="gm" href="${esc(m.url)}" target="_blank" rel="noopener" title="Open in Google Maps">↗</a>` : ""}</li>`).join("")}</ul>`).join("")}
+    ${p.masajidSource ? `<p class="fine"><a href="${esc(p.masajidSource)}" target="_blank" rel="noopener">The list on Google Maps</a></p>` : ""}</details>` : "";
   panel.innerHTML = `<button class="close" type="button" aria-label="Close">✕</button>
     <h2>${esc(`${p.prefix ? p.prefix + " " : ""}${head}${p.honorific ? " " + p.honorific : ""}`)}</h2>
     ${arHead ? `<div class="h2ar">${esc(arHead)}</div>` : ""}
@@ -1223,6 +1262,7 @@ function openPanel(id) {
     <div class="map">${places.length ? "" : `<div class="empty">No places recorded yet.</div>`}</div>
     ${list_ ? `<ol class="places">${list_}</ol>` : ""}
     ${travels_ ? `<h4 class="trips-h"><i></i>Travels</h4><ul class="places trips">${travels_}</ul>` : ""}
+    ${masajid_}
     </div></div>
     ${hifzHtml(p)}
     ${dnaHtml(p)}
@@ -1241,6 +1281,11 @@ function openPanel(id) {
     btn.classList.add("on"); btn.after(pop);
     if (MAP) MAP.flyTo({ center: [q.lon, q.lat], zoom: Math.max(MAP.getZoom(), 6) });
   });
+  panel.querySelectorAll("button.msj").forEach(btn => btn.onclick = () => {
+    const m = msj[+btn.dataset.k]; if (!MAP) return;
+    MAP.flyTo({ center: [m.lon, m.lat], zoom: Math.max(MAP.getZoom(), 11) }); masjidPopup(m);
+    panel.querySelector(".map").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
   panel.onclick = () => { panel.querySelectorAll(".sights-pop").forEach(x => x.remove()); panel.querySelectorAll("button.city.on").forEach(x => x.classList.remove("on")); };
   panel.querySelectorAll("a.go").forEach(a => a.onclick = e => {   // a teacher or student in the family: show them
     e.preventDefault(); document.dispatchEvent(new CustomEvent("tree-go", { detail: a.dataset.go })); openPanel(a.dataset.go);
@@ -1257,7 +1302,7 @@ function openPanel(id) {
   panel.scrollTop = 0;
   drawIsnad(panel.querySelector(".isnad"), p);
   const mapEl = panel.querySelector(".map");
-  renderMap(mapEl, places);
+  renderMap(mapEl, places, p.masajid || []);
 }
 function closePanel() {
   document.getElementById("panel").classList.remove("open"); document.getElementById("panel-backdrop").classList.remove("open");
