@@ -850,17 +850,32 @@ async function drawMap(el, places, masajid = []) {
   const pinText = q => [q.place, [q.from, q.to].filter(Boolean).join("–"), q.note].filter(Boolean).join(" · ");
   const renderPins = () => {
     MARKERS.forEach(m => m.remove()); MARKERS = [];
-    pts.forEach((q, i) => {
+    pts.forEach(q => {
       const dot = document.createElement("div"); dot.className = "pin"; dot.title = q.place;
-      const pop = new maplibregl.Popup({ offset: 9 }).setText(`${i + 1}. ${pinText(q)}`);
-      MARKERS.push(new maplibregl.Marker({ element: dot }).setLngLat([q.lon, q.lat]).setPopup(pop).addTo(MAP));
+      MARKERS.push(new maplibregl.Marker({ element: dot }).setLngLat([q.lon, q.lat]).addTo(MAP));
     });
     trips.forEach(q => {
       const dot = document.createElement("div"); dot.className = "trip"; dot.title = q.place;
-      const pop = new maplibregl.Popup({ offset: 8 }).setText(`Travel: ${pinText(q)}${(q.sights || []).map(t => `\n• ${t.name}`).join("")}`);
-      MARKERS.push(new maplibregl.Marker({ element: dot }).setLngLat([q.lon, q.lat]).setPopup(pop).addTo(MAP));
+      MARKERS.push(new maplibregl.Marker({ element: dot }).setLngLat([q.lon, q.lat]).addTo(MAP));
     });
   };
+  // One popup per click: everything under the pointer (homes, travels and masajid within a few pixels) is listed
+  // together, so dots that sit on one another (Mecca and al-Masjid al-Haram) don't each open their own.
+  const HIT = 10, near = (q, pt) => { const a = MAP.project([q.lon, q.lat]); return Math.hypot(a.x - pt.x, a.y - pt.y) <= HIT; };
+  MAP.on("click", e => {
+    const homes = pts.map((q, i) => [q, i]).filter(([q]) => near(q, e.point)), went = trips.filter(q => near(q, e.point));
+    const ms = MAP.getLayer("masajid") ? [...new Set(MAP.queryRenderedFeatures([[e.point.x - HIT, e.point.y - HIT],
+      [e.point.x + HIT, e.point.y + HIT]], { layers: ["masajid"] }).map(f => f.properties.i))].map(i => masajid[i]) : [];
+    const lines = [
+      ...homes.map(([q, i]) => `${i + 1}. ${pinText(q)}`),
+      ...went.map(q => `Travel: ${pinText(q)}${(q.sights || []).map(t => `\n• ${t.name}`).join("")}`),
+      ...ms.slice(0, 6).map(m => `Masjid: ${m.name}`),
+      ...(ms.length > 6 ? [`…and ${ms.length - 6} more masajid; zoom in`] : []),
+    ];
+    if (!lines.length) return mapPopup(null);
+    const at = homes[0]?.[0] || went[0] || ms[0];
+    mapPopup([at.lon, at.lat], lines.join("\n\n"));
+  });
   // A trip (travels sharing a "trip" name, in the order listed) is chained with teal lines, an arrowhead midway
   // along each leg pointing to the next city.
   const legs = [];
@@ -895,7 +910,6 @@ async function drawMap(el, places, masajid = []) {
       ({ type: "Feature", properties: { i }, geometry: { type: "Point", coordinates: [m.lon, m.lat] } })) } });
     MAP.addLayer({ id: "masajid", type: "circle", source: "masajid", paint: { "circle-color": "#3f9a63",
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 2.5, 10, 5.5], "circle-stroke-color": "#f1e7d0", "circle-stroke-width": 1 } });
-    MAP.on("click", "masajid", e => masjidPopup(masajid[e.features[0].properties.i]));
     MAP.on("mouseenter", "masajid", () => MAP.getCanvas().style.cursor = "pointer");
     MAP.on("mouseleave", "masajid", () => MAP.getCanvas().style.cursor = "");
   };
@@ -913,10 +927,13 @@ async function drawMap(el, places, masajid = []) {
 // The panel map: a globe (MapLibre), so areas aren't stretched as on a flat Mercator map.
 const MASJID_REGIONS = ["East Bay", "San Francisco", "Peninsula", "South Bay", "North Bay", "Elsewhere in California",
   "Southern California", "Seattle", "Memphis", "The Haramain"];
-let MASJID_POP = null;
+let MAP_POP = null;   // the one popup open on the panel map
+function mapPopup(at, text) {
+  if (MAP_POP) MAP_POP.remove();
+  MAP_POP = at ? new maplibregl.Popup({ offset: 8, closeOnClick: false }).setLngLat(at).setText(text).addTo(MAP) : null;
+}
 function masjidPopup(m) {
-  if (MASJID_POP) MASJID_POP.remove();
-  MASJID_POP = new maplibregl.Popup({ offset: 6 }).setLngLat([m.lon, m.lat]).setText(`${m.name}\n${m.region}`).addTo(MAP);
+  mapPopup([m.lon, m.lat], `Masjid: ${m.name}\n${m.region}`);
 }
 function renderMap(mapEl, places, masajid = []) {
   if (MAP) { MAP.remove(); MAP = null; }
