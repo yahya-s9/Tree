@@ -395,14 +395,16 @@
   #map-view h3 { margin: 2px 40px 10px 2px; font: 700 12px/1 "Silkscreen", monospace; letter-spacing: .18em; text-transform: uppercase; color: #e2bb77; }
   #map-view .close { position: absolute; top: 8px; right: 10px; z-index: 2; cursor: pointer; background: none; border: 0;
     color: rgba(240, 244, 248, .8); font: 700 20px/1 "Silkscreen", monospace; padding: 6px; }
+  #panel .dnamap { margin: 14px 0 6px; }
+  #panel .dnamap .lmap { position: relative; height: 500px; background: #0c0f18; border: 1px solid rgba(232, 223, 206, .25); }
   #map-view .bigmap { flex: 1; position: relative; min-height: 0; background: #0c0f18; border: 2px solid rgba(232, 223, 206, .5); }
-  #map-view .lands-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 2px 0; font-size: 12px; color: rgba(240, 244, 248, .75); }
-  #map-view .lands-key i { display: inline-block; width: 14px; height: 6px; margin-right: 6px; vertical-align: middle; }
-  #map-view .dna-toggle { margin-left: auto; font: 600 12px/1 system-ui, sans-serif; padding: 5px 10px; cursor: pointer;
+  #map-view .lands-key, #panel .dnamap .lands-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 2px 0; font-size: 12px; color: rgba(240, 244, 248, .75); }
+  #map-view .lands-key i, #panel .dnamap .lands-key i { display: inline-block; width: 14px; height: 6px; margin-right: 6px; vertical-align: middle; }
+  #map-view .dna-toggle, #panel .dnamap .dna-toggle { margin-left: auto; font: 600 12px/1 system-ui, sans-serif; padding: 5px 10px; cursor: pointer;
     background: none; color: #c4b3f0; border: 1px solid rgba(160, 135, 225, .6); }
-  #map-view .dna-toggle[aria-pressed="true"] { background: #7a5fc4; color: #fff; border-color: #7a5fc4; }
-  #map-view .dna-key { margin: 6px 2px 0; font-size: 12px; color: rgba(240, 244, 248, .65); }
-  #map-view .dna-key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -2px;
+  #map-view .dna-toggle[aria-pressed="true"], #panel .dnamap .dna-toggle[aria-pressed="true"] { background: #7a5fc4; color: #fff; border-color: #7a5fc4; }
+  #map-view .dna-key, #panel .dnamap .dna-key { margin: 6px 2px 0; font-size: 12px; color: rgba(240, 244, 248, .65); }
+  #map-view .dna-key i, #panel .dnamap .dna-key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -2px;
     background: radial-gradient(#8f72e0, rgba(143, 114, 224, 0)); }
   #source-view { position: fixed; inset: 0; z-index: 30; background: rgba(8, 10, 18, .88); display: grid; place-items: center; padding: 16px; }
   #source-view[hidden] { display: none; }
@@ -1059,7 +1061,8 @@ function dnaHtml(p) {
   const rows = big.map(row).join("") + (small.length ? `<details class="small"><summary><span>Trace: ${small.length} population${small.length > 1 ? "s" : ""} under 1%</span>` +
     `<span class="pct">${smallSum}%</span></summary>${small.map(row).join("")}</details>` : "");
   const hasSplit = leaves.some(x => x.split);
-  return `<h3>DNA</h3><div class="dna"><div class="stack">${stack}</div><div class="skey">${skey}</div>${rows}
+  const map = p.id === "yahya" ? `<div class="dnamap"><h4>The lands of the line</h4><div class="lmap"></div></div>` : "";
+  return `<h3>DNA</h3><div class="dna"><div class="stack">${stack}</div><div class="skey">${skey}</div>${map}${rows}
     <p class="fine">${esc(d.source || "")}${d.updated ? `, updated ${esc(d.updated)}` : ""}. The estimate compares DNA with people
     living in these regions today, so it suggests where ancestors came from rather than tracing them. The regions under a
     population have no percentage of their own; "very close" or "distant" is how closely the DNA matches people there.
@@ -1416,6 +1419,7 @@ function openPanel(id) {
       tabs.forEach(x => x.hidden = x !== t);
       nav.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", tabs[i] === t));
       if (t.dataset.tab === "Overview" && MAP) MAP.resize();
+      if (t.dataset.tab === "DNA" && !t.dataset.drawn && window.drawDnaLands) { t.dataset.drawn = 1; drawDnaLands(t); }
       if (t.dataset.tab === "Masajid" && !t.dataset.drawn) { t.dataset.drawn = 1; drawMasjidMap(t, msj); }
       if (t.dataset.tab === "Hiking & running" && !t.dataset.drawn) { t.dataset.drawn = 1; drawHikeMap(t, p); }
       if (t.dataset.tab === "Teachers & students" && !t.dataset.drawn) { t.dataset.drawn = 1; drawIsnad(t.querySelector(".isnad"), p); }
@@ -1807,7 +1811,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
       LMAP = new maplibregl.Map({ container: bigEl, center: [31.5, 27], zoom: 4.6, attributionControl: { compact: true }, renderWorldCopies: false });
       LMAP.setStyle("https://tiles.openfreemap.org/styles/dark", { transformStyle: (_, next) => palestineStyle(next) });
       LMAP.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-      LMAP.once("load", drawLands);
+      LMAP.once("load", () => drawLands());
     } else LMAP.resize();
     fitLands(0);
   }
@@ -1828,7 +1832,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
   const MEDINA = [39.61, 24.47], KHALIL = [35.0969, 31.5286], SALT = [35.7333, 32.0333], HAMA = [36.75, 35.135], DAMASCUS = [36.3094, 33.5131];
   const CAIRO = [31.2358, 30.0444], MARWAW = [32.95, 23.3831], ASWAN = [32.8997, 24.0889];
   const MONUFIA = [31.0119, 30.5586], SOHAG = [31.6948, 26.5569];   // Shibin el-Kom, Sohag city
-  function drawLands() {
+  function drawLands(M = LMAP, showDna = SHOW_DNA) {
     // A gently curved arrow through the given points, stopping short of the last, with a triangular head.
     const arrow = (pts, line, bend = .18) => {
       const path = [];
@@ -1857,8 +1861,8 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
                     pt(SALT, "al-Salt", "السلط", "qteishat", 1), pt(HAMA, "Hama", "حماة", "syrian", 1), pt(DAMASCUS, "Damascus", "دمشق", "syrian", 1),
                     pt(CAIRO, "Cairo · Sufyan & Sahar", "القاهرة", "meet", 0, "right")];
     const color = ["match", ["get", "line"], "kenzi", LAND.kenzi, "kassed", LAND.kassed, "qteishat", LAND.qteishat, "syrian", LAND.syrian, "#e2bb77"];
-    LMAP.addSource("land-places", { type: "geojson", data: { type: "FeatureCollection", features: places } });
-    LMAP.addLayer({ id: "land-glow", type: "circle", source: "land-places", filter: ["==", ["get", "glow"], 1],
+    M.addSource("land-places", { type: "geojson", data: { type: "FeatureCollection", features: places } });
+    M.addLayer({ id: "land-glow", type: "circle", source: "land-places", filter: ["==", ["get", "glow"], 1],
       paint: { "circle-color": color, "circle-opacity": .45, "circle-blur": 1,
                "circle-radius": ["interpolate", ["exponential", 2], ["zoom"], 3, 14, 5, 40, 7, 120] } });
     // Yahya's 23andMe regions (family.json "dna"): a purple glow per region, sized by its population's share and bright
@@ -1867,26 +1871,47 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
     const dnaPts = (PEOPLE.yahya?.dna?.groups || []).flatMap(leaves).flatMap(g => (g.regions || []).filter(r => typeof r.lat === "number")
       .map(r => ({ type: "Feature", properties: { name: r.name, pct: g.pct, close: r.match === "very close" ? 1 : 0 },
                    geometry: { type: "Point", coordinates: [r.lon, r.lat] } })));
-    LMAP.addSource("dna", { type: "geojson", data: { type: "FeatureCollection", features: dnaPts } });
-    const vis = { visibility: SHOW_DNA ? "visible" : "none" };
-    LMAP.addLayer({ id: "dna-glow", type: "circle", source: "dna", layout: vis,
+    M.addSource("dna", { type: "geojson", data: { type: "FeatureCollection", features: dnaPts } });
+    const vis = { visibility: showDna ? "visible" : "none" };
+    M.addLayer({ id: "dna-glow", type: "circle", source: "dna", layout: vis,
       paint: { "circle-color": "#8f72e0", "circle-blur": 1, "circle-opacity": ["case", ["==", ["get", "close"], 1], .55, .32],
                "circle-radius": ["interpolate", ["exponential", 2], ["zoom"], 3, ["*", .9, ["interpolate", ["linear"], ["sqrt", ["get", "pct"]], 1, 18, 7.5, 60]], 5, ["*", 2.2, ["interpolate", ["linear"], ["sqrt", ["get", "pct"]], 1, 18, 7.5, 60]], 7, ["*", 6, ["interpolate", ["linear"], ["sqrt", ["get", "pct"]], 1, 18, 7.5, 60]]] } }, "land-glow");
-    LMAP.addLayer({ id: "dna-names", type: "symbol", source: "dna", layout: { ...vis, "text-field": ["get", "name"],
+    M.addLayer({ id: "dna-names", type: "symbol", source: "dna", layout: { ...vis, "text-field": ["get", "name"],
         "text-font": ["Noto Sans Italic"], "text-size": 11, "text-max-width": 9, "text-offset": [0, 1.4] },
       paint: { "text-color": "#4b3787", "text-halo-color": "rgba(241, 231, 208, .85)", "text-halo-width": 1.5 } });
-    LMAP.addSource("arrows", { type: "geojson", data: { type: "FeatureCollection", features: arrows } });
-    LMAP.addLayer({ id: "arrow-lines", type: "line", source: "arrows", filter: ["==", ["geometry-type"], "LineString"],
+    M.addSource("arrows", { type: "geojson", data: { type: "FeatureCollection", features: arrows } });
+    M.addLayer({ id: "arrow-lines", type: "line", source: "arrows", filter: ["==", ["geometry-type"], "LineString"],
       layout: { "line-cap": "round" }, paint: { "line-color": color, "line-width": 3.5 } });
-    LMAP.addLayer({ id: "arrow-heads", type: "fill", source: "arrows", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": color } });
-    LMAP.addLayer({ id: "land-dots", type: "circle", source: "land-places",
+    M.addLayer({ id: "arrow-heads", type: "fill", source: "arrows", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": color } });
+    M.addLayer({ id: "land-dots", type: "circle", source: "land-places",
       paint: { "circle-radius": ["case", ["==", ["get", "line"], "meet"], 7, 4], "circle-color": color,
                "circle-stroke-color": "#141a29", "circle-stroke-width": 1.5 } });
-    LMAP.addLayer({ id: "land-names", type: "symbol", source: "land-places",
+    M.addLayer({ id: "land-names", type: "symbol", source: "land-places",
       layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Regular"], "text-size": 14, "text-anchor": ["get", "anchor"], "text-offset": ["case", ["==", ["get", "anchor"], "right"], ["literal", [-.9, 0]], ["literal", [.9, 0]]],
                "text-allow-overlap": true },   // ours always show, and hide any base-map name they collide with
       paint: { "text-color": "#2e2112", "text-halo-color": "rgba(241, 231, 208, .95)", "text-halo-width": 2 } });
   }
+  window.drawLands = drawLands;
+  // The same map in the DNA tab, with the DNA regions showing to begin with; the key and toggle are copied from the globe's.
+  window.drawDnaLands = async box => {
+    const el = box.querySelector(".lmap"); if (!el) return;
+    el.after(mapView.querySelector(".lands-key").cloneNode(true), mapView.querySelector(".dna-key").cloneNode(true));
+    const btn = box.querySelector(".dna-toggle"), key = box.querySelector(".dna-key");
+    let on = true; const sync = () => { btn.setAttribute("aria-pressed", on); btn.textContent = on ? "Hide DNA regions" : "Show DNA regions"; key.hidden = !on; };
+    sync();
+    await loadMapLibre();
+    if (maplibregl.getRTLTextPluginStatus() === "unavailable")
+      maplibregl.setRTLTextPlugin("https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js", false);
+    if (window.DMAP) DMAP.remove();
+    const M = window.DMAP = new maplibregl.Map({ container: el, center: [36, 27], zoom: 4, attributionControl: { compact: true }, renderWorldCopies: false });
+    M.setStyle("https://tiles.openfreemap.org/styles/dark", { transformStyle: (_, next) => palestineStyle(next) });
+    M.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    const fit = dur => M.fitBounds(on ? [[26.5, 12], [52, 42]] : [[27.5, 22.6], [40.6, 35.6]], { padding: 8, duration: dur });
+    M.once("load", () => { M.resize(); drawLands(M, on); fit(0); });
+    btn.onclick = () => { on = !on; sync();
+      for (const id of ["dna-glow", "dna-names"]) if (M.getLayer(id)) M.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+      fit(600); };
+  };
   mapView.querySelector(".close").onclick = () => { mapView.hidden = true; };
   mapView.onclick = e => { if (e.target === mapView) mapView.hidden = true; };
   document.addEventListener("keydown", e => { if (e.key === "Escape") mapView.hidden = true; });
