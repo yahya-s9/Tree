@@ -52,8 +52,8 @@ Name (the parts of a classical Arabic name)
 - `places[].sights`: the key places visited in a trip's city, `[{name, url, note}]`. The city becomes a button in the
   Travels list that opens a little list of them, and the map pin's popup lists them too.
 - `masajid`: masajid prayed in, `[{name, lat, lon, region, url}]`, with `masajidSource` linking the Google Maps list
-  they came from. They're small green dots on the panel map and a folded "Masajid" list grouped by region
-  (`MASJID_REGIONS` in index.html sets the order).
+  they came from. They have their own "Masajid" tab: a map of green dots framed on the Bay Area, and the list grouped
+  by region (`MASJID_REGIONS` in index.html sets the order).
 - `strava`: hikes and runs from Strava, `{profile, updated, activities: [{id, name, type, date, place, mi, ft, secs, route}]}`
   (miles, feet and moving seconds, as Strava gives them), shown as the "Hiking & running" section. Refreshed by
   hand through the Strava connector; treadmill and auto-logged walks are left out. A hike's `route` ([[lat, lon], ...],
