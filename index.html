@@ -303,6 +303,10 @@
   #panel .strava .head b { font: 700 22px/1 "Silkscreen", monospace; color: #fc7a45; margin-right: 6px; }
   #panel .strava h4 { margin: 14px 0 4px; font: 700 11px/1 "Silkscreen", monospace; letter-spacing: .04em; text-transform: uppercase; color: #fc9a6e; }
   #panel .strava ul { list-style: none; padding: 0; margin: 0; }
+  #panel .strava .hikemap { position: relative; height: 340px; margin: 6px 0 8px; border: 1px solid rgba(232, 223, 206, .25); }
+  #panel .strava li .sw { position: absolute; left: -16px; top: 12px; width: 9px; height: 9px; border-radius: 50%; }
+  #panel .strava li { position: relative; } #panel .strava li.routed { cursor: pointer; }
+  #panel .strava li.routed:hover { background: rgba(232, 223, 206, .04); }
   #panel .strava li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 6px 0;
     border-top: 1px solid rgba(232, 223, 206, .08); font-size: 14px; }
   #panel .strava li a { color: #f0f4f8; text-decoration: none; } #panel .strava li a:hover { color: #fc9a6e; text-decoration: underline; }
@@ -1073,6 +1077,37 @@ function hifzHtml(p) {
 }
 // Hikes and runs from Strava ("strava": { profile, updated, activities: [{ id, name, type, date, place, mi, ft, secs }] }),
 // in miles and feet as Strava gave them. Totals up top, then the hikes, then the runs, newest first.
+const HIKE_COLORS = ["#fc4c02", "#2f8f86", "#7a5ea8", "#c0504a", "#4a78c2"];
+// The hikes' routes ("route": [[lat, lon], ...] from Strava) on their own small map in the Hiking & running tab, one
+// colour each, matching the swatch by each hike. Clicking a hike in the list frames its route.
+let HMAP = null;
+async function drawHikeMap(box, p) {
+  const el = box.querySelector(".hikemap"); if (!el) return;
+  await loadMapLibre();
+  const hikes = p.strava.activities.filter(a => a.type === "Hike" && (a.route || []).length > 1);
+  if (HMAP) HMAP.remove();
+  HMAP = new maplibregl.Map({ container: el, attributionControl: { compact: true }, renderWorldCopies: false, center: [hikes[0].route[0][1], hikes[0].route[0][0]], zoom: 11 });
+  HMAP.setStyle("https://tiles.openfreemap.org/styles/dark", { transformStyle: (_, next) => { const st = palestineStyle(next); st.projection = { type: "mercator" }; return st; } });
+  HMAP.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  const bounds = r => r.reduce((b, [la, lo]) => b.extend([lo, la]), new maplibregl.LngLatBounds());
+  const all = new maplibregl.LngLatBounds(); hikes.forEach(a => a.route.forEach(([la, lo]) => all.extend([lo, la])));
+  HMAP.fitBounds(all, { padding: 30, duration: 0 });
+  HMAP.once("load", () => {
+    HMAP.resize(); HMAP.fitBounds(all, { padding: { top: 30, right: 56, bottom: 44, left: 30 }, duration: 0 });   // again, once the style's projection is set
+    HMAP.addSource("hikes", { type: "geojson", data: { type: "FeatureCollection", features: hikes.map((a, i) => ({ type: "Feature",
+      properties: { i, color: HIKE_COLORS[i % HIKE_COLORS.length] }, geometry: { type: "LineString", coordinates: a.route.map(([la, lo]) => [lo, la]) } })) } });
+    HMAP.addLayer({ id: "hikes-halo", type: "line", source: "hikes", layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#f1e7d0", "line-width": 6, "line-opacity": .8 } });
+    HMAP.addLayer({ id: "hikes", type: "line", source: "hikes", layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": ["get", "color"], "line-width": 3 } });
+    HMAP.on("click", "hikes", e => { const a = hikes[e.features[0].properties.i];
+      new maplibregl.Popup({ offset: 6 }).setLngLat(e.lngLat).setText(`${a.name}\n${fmtDay(a.date)} · ${a.mi.toFixed(2)} mi`).addTo(HMAP); });
+    HMAP.on("mouseenter", "hikes", () => HMAP.getCanvas().style.cursor = "pointer");
+    HMAP.on("mouseleave", "hikes", () => HMAP.getCanvas().style.cursor = "");
+  });
+  box.querySelectorAll(".strava li[data-id]").forEach(li => { const a = hikes.find(h => h.id === li.dataset.id); if (!a) return;
+    li.classList.add("routed"); li.onclick = e => { if (e.target.closest("a")) return; HMAP.fitBounds(bounds(a.route), { padding: 40 }); }; });
+}
 function stravaHtml(p) {
   const st = p.strava; if (!st || !(st.activities || []).length) return "";
   const hm = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m} min`; };
@@ -1080,14 +1115,16 @@ function stravaHtml(p) {
   const sum = (xs, k) => xs.reduce((t, a) => t + a[k], 0);
   const hikes = st.activities.filter(a => a.type === "Hike"), runs = st.activities.filter(a => /Run$/.test(a.type));
   const longest = [...runs].sort((a, b) => b.mi - a.mi)[0];
-  const row = (a, kind) => `<li><a href="https://www.strava.com/activities/${esc(a.id)}" target="_blank" rel="noopener">${esc(a.name)}</a>
+  const routed = hikes.filter(a => (a.route || []).length > 1);
+  const swatch = a => routed.includes(a) ? `<i class="sw" style="background:${HIKE_COLORS[routed.indexOf(a) % HIKE_COLORS.length]}"></i>` : "";
+  const row = (a, kind) => `<li data-id="${esc(a.id)}">${swatch(a)}<a href="https://www.strava.com/activities/${esc(a.id)}" target="_blank" rel="noopener">${esc(a.name)}</a>
     <span class="meta"><span class="when">${esc(fmtDay(a.date))}</span> <span class="note">· ${esc(a.place.replace(/, California$/, ""))}</span></span>
     <span class="nums">${a.mi.toFixed(2)} mi${a.ft >= 1 ? ` · ${Math.round(a.ft).toLocaleString()} ft up` : ""} · ${kind === "run" ? pace(a) : hm(a.secs)}</span></li>`;
   return `<h3>Hiking &amp; running</h3><div class="strava">
     <div class="head">${hikes.length ? `<span><b>${hikes.length}</b>hikes, ${sum(hikes, "mi").toFixed(1)} mi and ${Math.round(sum(hikes, "ft")).toLocaleString()} ft climbed</span>` : ""}
       ${runs.length ? `<span><b>${runs.length}</b>runs, ${sum(runs, "mi").toFixed(1)} mi</span>` : ""}
       ${longest ? `<span><b>${longest.mi.toFixed(1)}</b>mi, the longest run: ${esc(longest.name)}</span>` : ""}</div>
-    ${hikes.length ? `<h4>Hikes</h4><ul>${hikes.map(a => row(a, "hike")).join("")}</ul>` : ""}
+    ${hikes.length ? `<h4>Hikes</h4>${routed.length ? `<div class="hikemap"></div>` : ""}<ul>${hikes.map(a => row(a, "hike")).join("")}</ul>` : ""}
     ${runs.length ? `<h4>Runs</h4><ul>${runs.map(a => row(a, "run")).join("")}</ul>` : ""}
     <p class="fine">From <a href="${esc(st.profile)}" target="_blank" rel="noopener">Strava</a>, as of ${esc(fmtDay(st.updated))}.
     Distances and climbs are Strava's; run paces are moving time over distance.</p></div>`;
@@ -1326,6 +1363,7 @@ function openPanel(id) {
       tabs.forEach(x => x.hidden = x !== t);
       nav.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", tabs[i] === t));
       if (t.dataset.tab === "Overview" && MAP) MAP.resize();
+      if (t.dataset.tab === "Hiking & running" && !t.dataset.drawn) { t.dataset.drawn = 1; drawHikeMap(t, p); }
       if (t.dataset.tab === "Teachers & students" && !t.dataset.drawn) { t.dataset.drawn = 1; drawIsnad(t.querySelector(".isnad"), p); }
       panel.scrollTop = 0;
     };
