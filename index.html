@@ -1087,7 +1087,7 @@ function hifzHtml(p) {
 }
 // Hikes and runs from Strava ("strava": { profile, updated, activities: [{ id, name, type, date, place, mi, ft, secs }] }),
 // in miles and feet as Strava gave them. Totals up top, then the hikes, then the runs, newest first.
-const HIKE_COLORS = ["#fc4c02", "#2f8f86", "#7a5ea8", "#c0504a", "#4a78c2", "#3f9a63", "#b5892a", "#c2457f"];
+const HIKE_COLORS = ["#fc4c02", "#2f8f86", "#7a5ea8", "#c0504a", "#4a78c2", "#3f9a63", "#b5892a", "#c2457f", "#1f8fbf", "#8a6a43", "#d46fa0", "#5d7a2a"];
 // The routes ("route": [[lat, lon], ...] from Strava, kept for the hikes and for runs over 5 miles) on their own small
 // map in the Hiking & running tab, one colour each, matching the swatch in the list. Clicking one in the list frames it.
 let HMAP = null;
@@ -1133,12 +1133,13 @@ function stravaHtml(p) {
   const pace = a => { const s = a.secs / a.mi; return `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")} /mi`; };
   const sum = (xs, k) => xs.reduce((t, a) => t + a[k], 0);
   const hikes = st.activities.filter(a => a.type === "Hike"), runs = st.activities.filter(a => /Run$/.test(a.type));
+  const other = st.activities.filter(a => a.type === "OffRoad");   // dune driving: a swirl on the map, no stats
   const longest = [...runs].sort((a, b) => b.mi - a.mi)[0];
   const routed = st.activities.filter(a => (a.route || []).length > 1);
   const swatch = a => routed.includes(a) ? `<i class="sw" style="background:${HIKE_COLORS[routed.indexOf(a) % HIKE_COLORS.length]}"></i>` : "";
   const row = (a, kind) => `<li data-id="${esc(a.id)}">${swatch(a)}<a href="${esc(a.url || `https://www.strava.com/activities/${a.id}`)}" target="_blank" rel="noopener">${esc(a.name)}</a>
-    <span class="meta"><span class="when">${esc(fmtDay(a.date))}</span> <span class="note">· ${esc(a.place.replace(/, California$/, ""))}${a.routeNote ? ` · <span title="${esc(a.routeNote)}">${a.secs ? "route" : "not recorded; route"} from the trail map</span>` : ""}${a.source ? ` · from ${esc(a.source)}` : ""}</span></span>
-    <span class="nums">${a.miEstimated ? "~" : ""}${a.mi.toFixed(a.miEstimated ? 1 : 2)} mi${a.ft >= 1 ? ` · ${a.ftEstimated ? "~" : ""}${Math.round(a.ft).toLocaleString()} ft up` : ""}${a.secs ? ` · ${kind === "run" ? pace(a) : hm(a.secs)}` : ""}</span></li>`;
+    <span class="meta"><span class="when">${esc(fmtDay(a.date))}</span> <span class="note">· ${esc(a.place.replace(/, California$/, ""))}${a.routeNote ? ` · <span title="${esc(a.routeNote)}">${a.secs ? "route" : "not recorded; route"} from the trail map</span>` : ""}${a.source ? ` · from ${esc(a.source)}` : ""}${a.swirl ? ` · <span title="Not recorded: the swirls are drawn for fun, not the path driven">swirls for fun</span>` : ""}</span></span>
+    <span class="nums">${a.mi == null ? "" : `${a.miEstimated ? "~" : ""}${a.mi.toFixed(a.miEstimated ? 1 : 2)} mi${a.ft >= 1 ? ` · ${a.ftEstimated ? "~" : ""}${Math.round(a.ft).toLocaleString()} ft up` : ""}${a.secs ? ` · ${kind === "run" ? pace(a) : hm(a.secs)}` : ""}`}</span></li>`;
   return `<h3>Hiking &amp; running</h3><div class="strava">
     <div class="head">${hikes.length ? `<span><b>${hikes.length}</b>hikes, ${sum(hikes, "mi").toFixed(1)} mi and ${Math.round(sum(hikes, "ft")).toLocaleString()} ft climbed</span>` : ""}
       ${runs.length ? `<span><b>${runs.length}</b>runs, ${sum(runs, "mi").toFixed(1)} mi</span>` : ""}
@@ -1147,6 +1148,7 @@ function stravaHtml(p) {
     ${routed.length ? `<div class="hikemap"></div>` : ""}
     ${hikes.length ? `<h4>Hikes</h4><ul>${hikes.map(a => row(a, "hike")).join("")}</ul>` : ""}
     ${runs.length ? `<h4>Runs</h4><ul>${runs.map(a => row(a, "run")).join("")}</ul>` : ""}
+    ${other.length ? `<h4>Off-road</h4><ul>${other.map(a => row(a, "other")).join("")}</ul>` : ""}
     <p class="fine">From <a href="${esc(st.profile)}" target="_blank" rel="noopener">Strava</a>, as of ${esc(fmtDay(st.updated))}.
     Distances and climbs are Strava's; run paces are moving time over distance.${st.activities.some(a => a.source) ?
     ` Hikes marked “from AllTrails” are from their recordings there: distance and time as recorded, and the climb (~) estimated from the recording's elevations.` : ""}${st.activities.some(a => a.routeNote) ?

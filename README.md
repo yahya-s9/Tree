@@ -63,6 +63,8 @@ Name (the parts of a classical Arabic name)
   Hikes recorded on AllTrails go in the same list with `source: "AllTrails"`, `url` (the recording), and `ftEstimated`
   (climb worked out from the GPX elevations, shown with ~); their `id` starts with "at-".
   `miEstimated` marks a distance measured along the mapped trail, not recorded (the Mist Trail hike in Yosemite).
+  `type: "OffRoad"` entries (Oceano Dunes) go in an "Off-road" list with no stats; `swirl: true` marks a route drawn for
+  fun (loops through the dunes), not a recorded path.
 - `parks`: national parks, `{title, list: [{name, url, visited, note}]}`, shown at the top of Hiking & running with
   the National Park Service arrowhead (`img/nps-logo.svg`, public domain, from Wikimedia Commons): in colour once
   `visited` (a date), greyed out until then.
