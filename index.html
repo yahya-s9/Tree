@@ -292,7 +292,18 @@
   #panel .dna .regions { font-size: 12px; color: rgba(240, 244, 248, .55); margin-top: 1px; }
   #panel .dna .chip { display: inline-block; font-size: 11px; padding: 1px 6px; margin: 0 0 0 6px; border-radius: 8px;
     color: #141a29; font-weight: 600; vertical-align: 1px; }
-  #panel .dna .fine, #panel .hifz .fine { font-size: 12px; color: rgba(240, 244, 248, .5); margin: 10px 0 0; line-height: 1.45; }
+  #panel .strava .head { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: baseline; margin: 2px 0 6px; font-size: 13px; color: rgba(240, 244, 248, .75); }
+  #panel .strava .head b { font: 700 22px/1 "Silkscreen", monospace; color: #fc7a45; margin-right: 6px; }
+  #panel .strava h4 { margin: 14px 0 4px; font: 700 11px/1 "Silkscreen", monospace; letter-spacing: .04em; text-transform: uppercase; color: #fc9a6e; }
+  #panel .strava ul { list-style: none; padding: 0; margin: 0; }
+  #panel .strava li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 6px 0;
+    border-top: 1px solid rgba(232, 223, 206, .08); font-size: 14px; }
+  #panel .strava li a { color: #f0f4f8; text-decoration: none; } #panel .strava li a:hover { color: #fc9a6e; text-decoration: underline; }
+  #panel .strava li .meta { grid-column: 1; font-size: 12px; }
+  #panel .strava li .nums { grid-column: 2; grid-row: 1 / span 2; align-self: center; text-align: right; font-size: 12px;
+    color: rgba(240, 244, 248, .7); font-variant-numeric: tabular-nums; }
+  #panel .strava .fine a { color: inherit; }
+  #panel .dna .fine, #panel .hifz .fine, #panel .strava .fine { font-size: 12px; color: rgba(240, 244, 248, .5); margin: 10px 0 0; line-height: 1.45; }
   @media (max-width: 640px) { #panel .dna .row { grid-template-columns: minmax(0, 1fr) 70px 42px; } }
   .maplibregl-popup-content { white-space: pre-line; color: #141a29; font: 400 13px/1.4 "Pixelify Sans", monospace; }
   .trip { width: 11px; height: 11px; border-radius: 50%; background: rgba(241, 231, 208, .9); border: 2.5px solid #2f8f86;
@@ -1051,6 +1062,27 @@ function hifzHtml(p) {
     from memory there (with the text hidden, or logged as a memorized recitation); what was memorized before or recited elsewhere
     isn't shown.${pr ? ` ${pr.recitations.toLocaleString()} memorization recitations in all.` : ""}</p></div>`;
 }
+// Hikes and runs from Strava ("strava": { profile, updated, activities: [{ id, name, type, date, place, mi, ft, secs }] }),
+// in miles and feet as Strava gave them. Totals up top, then the hikes, then the runs, newest first.
+function stravaHtml(p) {
+  const st = p.strava; if (!st || !(st.activities || []).length) return "";
+  const hm = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m} min`; };
+  const pace = a => { const s = a.secs / a.mi; return `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")} /mi`; };
+  const sum = (xs, k) => xs.reduce((t, a) => t + a[k], 0);
+  const hikes = st.activities.filter(a => a.type === "Hike"), runs = st.activities.filter(a => /Run$/.test(a.type));
+  const longest = [...runs].sort((a, b) => b.mi - a.mi)[0];
+  const row = (a, kind) => `<li><a href="https://www.strava.com/activities/${esc(a.id)}" target="_blank" rel="noopener">${esc(a.name)}</a>
+    <span class="meta"><span class="when">${esc(fmtDay(a.date))}</span> <span class="note">· ${esc(a.place.replace(/, California$/, ""))}</span></span>
+    <span class="nums">${a.mi.toFixed(2)} mi${a.ft >= 1 ? ` · ${Math.round(a.ft).toLocaleString()} ft up` : ""} · ${kind === "run" ? pace(a) : hm(a.secs)}</span></li>`;
+  return `<h3>Hiking &amp; running</h3><div class="strava">
+    <div class="head">${hikes.length ? `<span><b>${hikes.length}</b>hikes, ${sum(hikes, "mi").toFixed(1)} mi and ${Math.round(sum(hikes, "ft")).toLocaleString()} ft climbed</span>` : ""}
+      ${runs.length ? `<span><b>${runs.length}</b>runs, ${sum(runs, "mi").toFixed(1)} mi</span>` : ""}
+      ${longest ? `<span><b>${longest.mi.toFixed(1)}</b>mi, the longest run: ${esc(longest.name)}</span>` : ""}</div>
+    ${hikes.length ? `<h4>Hikes</h4><ul>${hikes.map(a => row(a, "hike")).join("")}</ul>` : ""}
+    ${runs.length ? `<h4>Runs</h4><ul>${runs.map(a => row(a, "run")).join("")}</ul>` : ""}
+    <p class="fine">From <a href="${esc(st.profile)}" target="_blank" rel="noopener">Strava</a>, as of ${esc(fmtDay(st.updated))}.
+    Distances and climbs are Strava's; run paces are moving time over distance.</p></div>`;
+}
 function isnadHtml(p) {
   if (!(p.teachers || []).length && !studentsOf(p).length) return "";
   return `<h3>Teachers &amp; students</h3><div class="isnad"><div class="graph"></div><div class="info">Click a name for details.</div></div>`;
@@ -1272,6 +1304,7 @@ function openPanel(id) {
     ${masajid_}
     </div></div>
     ${hifzHtml(p)}
+    ${stravaHtml(p)}
     ${dnaHtml(p)}
     ${isnadHtml(p)}`;   // full width under both columns, so a wide graph isn't cut off
   panel.querySelector(".close").onclick = closePanel;

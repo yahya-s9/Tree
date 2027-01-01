@@ -54,6 +54,9 @@ Name (the parts of a classical Arabic name)
 - `masajid`: masajid prayed in, `[{name, lat, lon, region, url}]`, with `masajidSource` linking the Google Maps list
   they came from. They're small green dots on the panel map and a folded "Masajid" list grouped by region
   (`MASJID_REGIONS` in index.html sets the order).
+- `strava`: hikes and runs from Strava, `{profile, updated, activities: [{id, name, type, date, place, mi, ft, secs}]}`
+  (miles, feet and moving seconds, as Strava gives them), shown as the "Hiking & running" section. Refreshed by
+  hand through the Strava connector; treadmill and auto-logged walks are left out.
 - `hifz`: Qur'an memorization progress, shown as the "Hifz" section: `{ "source", "since", "updated", "surahs": [{ "n",
   "name", "ar", "ayahs", "known": "1-38,259", "count" }], "practice": {...} }`. Made from a Tarteel data
   export with `python3 -I tools/tarteel_hifz.py <export>/data family.json`; only this summary is kept, not the export.
