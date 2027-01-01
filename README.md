@@ -58,7 +58,8 @@ Name (the parts of a classical Arabic name)
   (miles, feet and moving seconds, as Strava gives them), shown as the "Hiking & running" section. Refreshed by
   hand through the Strava connector; treadmill and auto-logged walks are left out. A hike's `route` ([[lat, lon], ...],
   every other point of its Strava GPS stream) is drawn on the map in the Hiking & running tab; runs over 5 miles
-  get a `route` too (shorter runs start at home, so they have none).
+  get a `route` too (shorter runs start at home, so they have none). `routeNote` marks a route that isn't the GPS
+  track (the Crosstown Trail walk: Strava recorded none, so it's the trail as mapped on OpenStreetMap).
 - `hifz`: Qur'an memorization progress, shown as the "Hifz" section: `{ "source", "since", "updated", "surahs": [{ "n",
   "name", "ar", "ayahs", "known": "1-38,259", "count" }], "practice": {...} }`. Made from a Tarteel data
   export with `python3 -I tools/tarteel_hifz.py <export>/data family.json`; only this summary is kept, not the export.

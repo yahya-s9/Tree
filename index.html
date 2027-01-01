@@ -1118,7 +1118,7 @@ function stravaHtml(p) {
   const routed = st.activities.filter(a => (a.route || []).length > 1);
   const swatch = a => routed.includes(a) ? `<i class="sw" style="background:${HIKE_COLORS[routed.indexOf(a) % HIKE_COLORS.length]}"></i>` : "";
   const row = (a, kind) => `<li data-id="${esc(a.id)}">${swatch(a)}<a href="https://www.strava.com/activities/${esc(a.id)}" target="_blank" rel="noopener">${esc(a.name)}</a>
-    <span class="meta"><span class="when">${esc(fmtDay(a.date))}</span> <span class="note">· ${esc(a.place.replace(/, California$/, ""))}</span></span>
+    <span class="meta"><span class="when">${esc(fmtDay(a.date))}</span> <span class="note">· ${esc(a.place.replace(/, California$/, ""))}${a.routeNote ? ` · <span title="${esc(a.routeNote)}">route from the trail map</span>` : ""}</span></span>
     <span class="nums">${a.mi.toFixed(2)} mi${a.ft >= 1 ? ` · ${Math.round(a.ft).toLocaleString()} ft up` : ""} · ${kind === "run" ? pace(a) : hm(a.secs)}</span></li>`;
   return `<h3>Hiking &amp; running</h3><div class="strava">
     <div class="head">${hikes.length ? `<span><b>${hikes.length}</b>hikes, ${sum(hikes, "mi").toFixed(1)} mi and ${Math.round(sum(hikes, "ft")).toLocaleString()} ft climbed</span>` : ""}
@@ -1128,7 +1128,8 @@ function stravaHtml(p) {
     ${hikes.length ? `<h4>Hikes</h4><ul>${hikes.map(a => row(a, "hike")).join("")}</ul>` : ""}
     ${runs.length ? `<h4>Runs</h4><ul>${runs.map(a => row(a, "run")).join("")}</ul>` : ""}
     <p class="fine">From <a href="${esc(st.profile)}" target="_blank" rel="noopener">Strava</a>, as of ${esc(fmtDay(st.updated))}.
-    Distances and climbs are Strava's; run paces are moving time over distance.</p></div>`;
+    Distances and climbs are Strava's; run paces are moving time over distance.${st.activities.some(a => a.routeNote) ?
+    ` Where Strava didn't record a route, the line is the trail as mapped on <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a>.` : ""}</p></div>`;
 }
 function isnadHtml(p) {
   if (!(p.teachers || []).length && !studentsOf(p).length) return "";
