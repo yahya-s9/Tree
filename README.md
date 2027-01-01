@@ -62,6 +62,9 @@ Name (the parts of a classical Arabic name)
   track (the Crosstown Trail walk: Strava recorded none, so it's the trail as mapped on OpenStreetMap).
   Hikes recorded on AllTrails go in the same list with `source: "AllTrails"`, `url` (the recording), and `ftEstimated`
   (climb worked out from the GPX elevations, shown with ~); their `id` starts with "at-".
+- `parks`: national parks, `{title, list: [{name, url, visited, note}]}`, shown at the top of Hiking & running with
+  the National Park Service arrowhead (`img/nps-logo.svg`, public domain, from Wikimedia Commons): in colour once
+  `visited` (a date), greyed out until then.
 - `hifz`: Qur'an memorization progress, shown as the "Hifz" section: `{ "source", "since", "updated", "surahs": [{ "n",
   "name", "ar", "ayahs", "known": "1-38,259", "count" }], "practice": {...} }`. Made from a Tarteel data
   export with `python3 -I tools/tarteel_hifz.py <export>/data family.json`; only this summary is kept, not the export.

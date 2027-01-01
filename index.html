@@ -303,6 +303,16 @@
   #panel .strava .head b { font: 700 22px/1 "Silkscreen", monospace; color: #fc7a45; margin-right: 6px; }
   #panel .strava h4 { margin: 14px 0 4px; font: 700 11px/1 "Silkscreen", monospace; letter-spacing: .04em; text-transform: uppercase; color: #fc9a6e; }
   #panel .strava ul { list-style: none; padding: 0; margin: 0; }
+  #panel .strava h4 .n { color: rgba(240, 244, 248, .5); letter-spacing: 0; }
+  #panel .strava .parks { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin: 6px 0 14px; }
+  #panel .strava .park { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px; padding: 10px 6px 9px;
+    border: 1px solid rgba(232, 223, 206, .14); color: rgba(240, 244, 248, .45); text-decoration: none; font-size: 12px; }
+  #panel .strava .park img { width: 34px; height: auto; filter: grayscale(1); opacity: .3; }
+  #panel .strava .park b { font-weight: 600; }
+  #panel .strava .park span { font-size: 11px; color: rgba(240, 244, 248, .65); line-height: 1.35; }
+  #panel .strava .park.seen { color: #f0f4f8; border-color: #99542c; background: rgba(153, 84, 44, .16); }
+  #panel .strava .park.seen img { filter: none; opacity: 1; }
+  #panel .strava .park:hover { border-color: #e2bb77; }
   #panel .strava .hikemap { position: relative; height: 340px; margin: 6px 0 8px; border: 1px solid rgba(232, 223, 206, .25); }
   #panel .strava li .sw { position: absolute; left: -16px; top: 12px; width: 9px; height: 9px; border-radius: 50%; }
   #panel .strava li { position: relative; } #panel .strava li.routed { cursor: pointer; }
@@ -1108,8 +1118,17 @@ async function drawHikeMap(box, p) {
   box.querySelectorAll(".strava li[data-id]").forEach(li => { const a = hikes.find(h => h.id === li.dataset.id); if (!a) return;
     li.classList.add("routed"); li.onclick = e => { if (e.target.closest("a")) return; HMAP.fitBounds(bounds(a.route), { padding: 40 }); }; });
 }
+// National parks ("parks": { title, list: [{ name, url, visited, note }] }): each with the National Park Service
+// arrowhead, in colour once visited and greyed out until then.
+function parksHtml(p) {
+  const k = p.parks; if (!k || !(k.list || []).length) return "";
+  const seen = k.list.filter(x => x.visited).length;
+  return `<h4>${esc(k.title || "National parks")} <span class="n">· ${seen} of ${k.list.length}</span></h4><div class="parks">${k.list.map(x =>
+    `<a class="park${x.visited ? " seen" : ""}" href="${esc(x.url || "#")}" target="_blank" rel="noopener" title="${esc(x.name)} National Park${x.visited ? "" : " · not yet"}">
+      <img src="/tree/img/nps-logo.svg" alt=""><b>${esc(x.name)}</b>${x.visited ? `<span>${esc(fmtDay(x.visited))}${x.note ? ` · ${esc(x.note)}` : ""}</span>` : ""}</a>`).join("")}</div>`;
+}
 function stravaHtml(p) {
-  const st = p.strava; if (!st || !(st.activities || []).length) return "";
+  const st = p.strava; if (!st || !(st.activities || []).length) return p.parks ? `<div class="strava">${parksHtml(p)}</div>` : "";
   const hm = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m} min`; };
   const pace = a => { const s = a.secs / a.mi; return `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")} /mi`; };
   const sum = (xs, k) => xs.reduce((t, a) => t + a[k], 0);
@@ -1124,6 +1143,7 @@ function stravaHtml(p) {
     <div class="head">${hikes.length ? `<span><b>${hikes.length}</b>hikes, ${sum(hikes, "mi").toFixed(1)} mi and ${Math.round(sum(hikes, "ft")).toLocaleString()} ft climbed</span>` : ""}
       ${runs.length ? `<span><b>${runs.length}</b>runs, ${sum(runs, "mi").toFixed(1)} mi</span>` : ""}
       ${longest ? `<span><b>${longest.mi.toFixed(1)}</b>mi, the longest run: ${esc(longest.name)}</span>` : ""}</div>
+    ${parksHtml(p)}
     ${routed.length ? `<div class="hikemap"></div>` : ""}
     ${hikes.length ? `<h4>Hikes</h4><ul>${hikes.map(a => row(a, "hike")).join("")}</ul>` : ""}
     ${runs.length ? `<h4>Runs</h4><ul>${runs.map(a => row(a, "run")).join("")}</ul>` : ""}
