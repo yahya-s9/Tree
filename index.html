@@ -1128,6 +1128,16 @@ async function drawHikeMap(box, p) {
       paint: { "line-color": "#f1e7d0", "line-width": 6, "line-opacity": .8 } });
     HMAP.addLayer({ id: "hikes", type: "line", source: "hikes", layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": ["get", "color"], "line-width": 3 } });
+    // Zoomed out, a short route (the Mist Trail) is a speck: a dot in its colour marks where each one starts, fading
+    // as the routes themselves get big enough to see.
+    HMAP.addSource("hike-starts", { type: "geojson", data: { type: "FeatureCollection", features: hikes.map((a, i) => ({ type: "Feature",
+      properties: { i, color: HIKE_COLORS[i % HIKE_COLORS.length] }, geometry: { type: "Point", coordinates: [a.route[0][1], a.route[0][0]] } })) } });
+    HMAP.addLayer({ id: "hike-starts", type: "circle", source: "hike-starts", maxzoom: 12, paint: { "circle-color": ["get", "color"],
+      "circle-radius": 5, "circle-stroke-color": "#f1e7d0", "circle-stroke-width": 1.5,
+      "circle-opacity": ["interpolate", ["linear"], ["zoom"], 9, 1, 11.5, 0], "circle-stroke-opacity": ["interpolate", ["linear"], ["zoom"], 9, 1, 11.5, 0] } });
+    HMAP.on("click", "hike-starts", e => { const a = hikes[e.features[0].properties.i]; HMAP.fitBounds(bounds(a.route), { padding: 40 }); });
+    HMAP.on("mouseenter", "hike-starts", () => HMAP.getCanvas().style.cursor = "pointer");
+    HMAP.on("mouseleave", "hike-starts", () => HMAP.getCanvas().style.cursor = "");
     HMAP.on("click", "hikes", e => { const a = hikes[e.features[0].properties.i];
       new maplibregl.Popup({ offset: 6 }).setLngLat(e.lngLat).setText(`${a.name}\n${fmtDay(a.date)} · ${a.mi.toFixed(2)} mi`).addTo(HMAP); });
     HMAP.on("mouseenter", "hikes", () => HMAP.getCanvas().style.cursor = "pointer");
