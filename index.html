@@ -1904,7 +1904,7 @@ fetch(BASE + "family.json").then(r => r.json()).then(people => {
       maplibregl.setRTLTextPlugin("https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js", false);
     if (window.DMAP) DMAP.remove();
     const M = window.DMAP = new maplibregl.Map({ container: el, center: [36, 27], zoom: 4, attributionControl: { compact: true }, renderWorldCopies: false });
-    M.setStyle("https://tiles.openfreemap.org/styles/dark", { transformStyle: (_, next) => palestineStyle(next) });
+    M.setStyle("https://tiles.openfreemap.org/styles/dark", { transformStyle: (_, next) => { const st = palestineStyle(next); st.projection = { type: "mercator" }; return st; } });
     M.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     const fit = dur => M.fitBounds(on ? [[26.5, 12], [52, 42]] : [[27.5, 22.6], [40.6, 35.6]], { padding: 8, duration: dur });
     M.once("load", () => { M.resize(); drawLands(M, on); fit(0); });
