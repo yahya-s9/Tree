@@ -319,11 +319,13 @@
   #panel .trips-h i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 2px solid #2f8f86; margin-right: 7px; vertical-align: -1px; }
   #panel ul.trips { list-style: none; padding-left: 4px; margin-top: 0; }
   #panel ul.trips li { position: relative; }
-  #panel details.masajid summary { list-style: none; cursor: pointer; }
-  #panel details.masajid summary::-webkit-details-marker { display: none; }
-  #panel details.masajid summary h4 { display: inline-block; }
-  #panel details.masajid summary h4::after { content: " ▾"; color: rgba(240, 244, 248, .45); }
-  #panel details.masajid[open] summary h4::after { content: " ▴"; }
+  #panel details.masajid summary, #panel details.travels summary { list-style: none; cursor: pointer; }
+  #panel details.masajid summary::-webkit-details-marker, #panel details.travels summary::-webkit-details-marker { display: none; }
+  #panel details.masajid summary h4, #panel details.travels summary h4 { display: inline-block; }
+  #panel details.masajid summary h4::after, #panel details.travels summary h4::after { content: " ▾"; color: rgba(240, 244, 248, .45); }
+  #panel details.masajid[open] summary h4::after, #panel details.travels[open] summary h4::after { content: " ▴"; }
+  #panel .trips-h .n { color: rgba(240, 244, 248, .5); letter-spacing: 0; }
+  #panel .homes-h { color: #e2bb77; } #panel .homes-h i { border-color: #141a29; background: #e2bb77; box-shadow: 0 0 0 1.5px rgba(226, 187, 119, .55); }
   #panel .masjid-h { color: #8fd0a2; } #panel .masjid-h i { border-color: #3f9a63; background: #3f9a63; }
   #panel .masjid-h .n { color: rgba(240, 244, 248, .5); letter-spacing: 0; }
   #panel details.masajid h5 { margin: 10px 0 3px 4px; font-size: 12px; font-weight: 600; color: rgba(240, 244, 248, .55); }
@@ -1284,6 +1286,7 @@ function openPanel(id) {
     const when = [q.from, q.to].filter(Boolean).join("–");
     return `<li>${esc(q.trip)}${when ? ` <span class="when">${esc(when)}</span>` : ""} <span class="note">· ${q.note ? esc(q.note) + ": " : ""}${stops.map(city).join(" → ")}</span></li>`;
   }).join("");
+  const nTravels = (travels_.match(/<li>/g) || []).length;   // a whole trip counts once
   // Masajid, grouped by region in MASJID_REGIONS order (then any others), folded away.
   const msj = p.masajid || [];
   const regions = [...new Set([...MASJID_REGIONS.filter(r => msj.some(m => m.region === r)), ...msj.map(m => m.region)])];
@@ -1306,8 +1309,9 @@ function openPanel(id) {
     </div><div class="col-b">
     <h3>Where and when</h3>
     <div class="map">${places.length ? "" : `<div class="empty">No places recorded yet.</div>`}</div>
-    ${list_ ? `<ol class="places">${list_}</ol>` : ""}
-    ${travels_ ? `<h4 class="trips-h"><i></i>Travels</h4><ul class="places trips">${travels_}</ul>` : ""}
+    ${list_ ? `${travels_ || masajid_ ? `<h4 class="trips-h homes-h"><i></i>Places lived</h4>` : ""}<ol class="places">${list_}</ol>` : ""}
+    ${travels_ ? `<details class="travels"><summary><h4 class="trips-h"><i></i>Travels <span class="n">· ${nTravels}</span></h4></summary>
+      <ul class="places trips">${travels_}</ul></details>` : ""}
     ${masajid_}
     </div></div></section>
     ${[["Hifz", hifzHtml(p)], ["Hiking & running", stravaHtml(p)], ["DNA", dnaHtml(p)], ["Teachers & students", isnadHtml(p)]]
