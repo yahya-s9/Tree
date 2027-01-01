@@ -1137,8 +1137,8 @@ function stravaHtml(p) {
   const routed = st.activities.filter(a => (a.route || []).length > 1);
   const swatch = a => routed.includes(a) ? `<i class="sw" style="background:${HIKE_COLORS[routed.indexOf(a) % HIKE_COLORS.length]}"></i>` : "";
   const row = (a, kind) => `<li data-id="${esc(a.id)}">${swatch(a)}<a href="${esc(a.url || `https://www.strava.com/activities/${a.id}`)}" target="_blank" rel="noopener">${esc(a.name)}</a>
-    <span class="meta"><span class="when">${esc(fmtDay(a.date))}</span> <span class="note">· ${esc(a.place.replace(/, California$/, ""))}${a.routeNote ? ` · <span title="${esc(a.routeNote)}">route from the trail map</span>` : ""}${a.source ? ` · from ${esc(a.source)}` : ""}</span></span>
-    <span class="nums">${a.mi.toFixed(2)} mi${a.ft >= 1 ? ` · ${a.ftEstimated ? "~" : ""}${Math.round(a.ft).toLocaleString()} ft up` : ""} · ${kind === "run" ? pace(a) : hm(a.secs)}</span></li>`;
+    <span class="meta"><span class="when">${esc(fmtDay(a.date))}</span> <span class="note">· ${esc(a.place.replace(/, California$/, ""))}${a.routeNote ? ` · <span title="${esc(a.routeNote)}">${a.secs ? "route" : "not recorded; route"} from the trail map</span>` : ""}${a.source ? ` · from ${esc(a.source)}` : ""}</span></span>
+    <span class="nums">${a.miEstimated ? "~" : ""}${a.mi.toFixed(a.miEstimated ? 1 : 2)} mi${a.ft >= 1 ? ` · ${a.ftEstimated ? "~" : ""}${Math.round(a.ft).toLocaleString()} ft up` : ""}${a.secs ? ` · ${kind === "run" ? pace(a) : hm(a.secs)}` : ""}</span></li>`;
   return `<h3>Hiking &amp; running</h3><div class="strava">
     <div class="head">${hikes.length ? `<span><b>${hikes.length}</b>hikes, ${sum(hikes, "mi").toFixed(1)} mi and ${Math.round(sum(hikes, "ft")).toLocaleString()} ft climbed</span>` : ""}
       ${runs.length ? `<span><b>${runs.length}</b>runs, ${sum(runs, "mi").toFixed(1)} mi</span>` : ""}
